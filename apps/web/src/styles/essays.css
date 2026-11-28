@@ -1,20 +1,16 @@
 @import './site-tokens.css';
 
 /* Only EssayLayout imports this file. Every selector belongs to its document or body. */
-.essay-document{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.essay-document{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .essay-site{--essay-ink:#1D1D1B;--essay-muted:#6e6c65;--essay-line:#d9d4c9;--essay-serif:"Noto Serif SC Variable",serif;--essay-sans:"Noto Sans SC Variable",sans-serif;--essay-mono:"JetBrains Mono","Noto Sans SC Variable",monospace;margin:0;min-height:100vh;min-height:100svh;background:var(--paper);color:var(--essay-ink);font:400 17px/1.95 var(--essay-serif)}
 .essay-site *,.essay-site *::before,.essay-site *::after{box-sizing:border-box;border-radius:0}
 .essay-site a{color:inherit;text-decoration:none}
 .essay-site a:focus-visible{outline:1px solid var(--essay-ink);outline-offset:6px}
-.essay-site main:focus{outline:0}
 .essay-site ::selection{background:#dedbd3}
-.essay-site .essay-skip{position:fixed;left:24px;top:-80px;z-index:60;padding:10px 18px;background:var(--paper);font:14px/1.5 var(--essay-sans);border:1px solid var(--essay-line)}
-.essay-site .essay-skip:focus{top:12px}
 .essay-site .essay-shell{width:min(1160px,calc(100% - 112px));margin-inline:auto}
-.essay-index{padding-top:var(--header)}
-.essay-site .essay-reader-nav{display:flex;align-items:center;justify-content:space-between;gap:24px;font:12px/1.6 var(--essay-sans);color:var(--essay-muted)}
-.essay-site .essay-reader-nav a,.essay-site .essay-colophon a{display:inline-flex;align-items:center;min-height:44px;transition:color .2s}
-.essay-site .essay-reader-nav a:hover,.essay-site .essay-colophon a:hover{color:var(--essay-ink)}
+.essay-index,.essay-reader{padding-top:var(--header)}
+.essay-site .essay-colophon a{display:inline-flex;align-items:center;min-height:44px;transition:color .2s}
+.essay-site .essay-colophon a:hover{color:var(--essay-ink)}
 .essay-site .essay-masthead{padding:18px 0 28px;border-bottom:1px solid var(--essay-line)}
 .essay-site .essay-masthead h1{font-family:var(--essay-serif);font-size:var(--section-title-size);font-weight:400;line-height:1.35;letter-spacing:.06em;margin:0}
 .essay-site .essay-introduction{max-width:530px;font-size:16px;line-height:1.9;color:var(--essay-muted);margin:14px 0 0}
@@ -39,18 +35,8 @@
 .essay-site .essay-figure figcaption{margin-top:14px;padding-inline:24px;text-align:center;font:12px/1.8 var(--essay-sans);color:var(--essay-muted)}
 .essay-site .essay-progress{position:fixed;z-index:50;inset:0 0 auto;height:1.5px;pointer-events:none}
 .essay-site .essay-progress>span{display:block;width:100%;height:100%;background:var(--essay-ink);transform:scaleX(0);transform-origin:left}
-.essay-site .essay-reader-nav{position:fixed;inset:0 0 auto;z-index:40;padding:10px clamp(24px,4vw,64px);min-height:66px;background:var(--paper);background:color-mix(in srgb,var(--paper) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:0;transition:transform .28s ease}
-.essay-site .essay-reader-nav::after{content:'';position:absolute;inset:auto 0 0;height:1px;background:rgba(29,29,27,.06);opacity:0;transition:opacity .28s ease;pointer-events:none}
-.essay-site .essay-reader-nav.is-returning::after{opacity:1}
-.essay-site .essay-reader-nav a{font-size:14px;gap:9px}
-.essay-site .essay-reader-nav>span{font-family:var(--essay-mono);font-size:12px;letter-spacing:.16em}
 .essay-site .essay-arrow{display:block;flex-shrink:0}
-.essay-site .essay-return-link .essay-arrow-left{transition:transform .24s ease}
-@media(hover:hover){.essay-site .essay-return-link:hover .essay-arrow-left{transform:translateX(-3px)}}
-.essay-site .essay-reader-nav.is-hidden{transform:translateY(-100%)}
-.essay-site .essay-article-head{width:min(920px,calc(100% - 48px));margin:auto;padding:144px 0 64px;text-align:center}
-.essay-site .essay-issue-eyebrow{margin:0;font:400 12px/1.6 var(--essay-mono);letter-spacing:.22em;color:var(--essay-muted)}
-.essay-site .essay-hero-rule{display:block;width:28px;height:1px;background:#D5D2CA;margin:20px auto}
+.essay-site .essay-article-head{width:min(920px,calc(100% - 48px));margin:auto;padding:24px 0 36px;text-align:center}
 .essay-site .essay-article-head h1{font:500 36px/1.5 var(--essay-serif);margin:0;letter-spacing:.04em}
 .essay-site #essay-title:focus{outline:0}
 .essay-site .essay-subtitle{font:400 16px/1.85 var(--essay-serif);margin:14px 0 0;color:#55544F}
@@ -59,7 +45,7 @@
 .essay-site .essay-content>.essay-figure{margin-block:48px 0}
 .essay-site .essay-text-block{width:min(640px,calc(100% - 48px));margin-inline:auto;text-indent:0;text-align:left}
 .essay-site .essay-paragraph{font-size:17px;line-height:1.95;margin-top:0;margin-bottom:1.6em;white-space:pre-line;overflow-wrap:break-word}
-.essay-site .essay-chapter{font-size:21px;line-height:1.65;font-weight:600;margin-top:56px;margin-bottom:24px;scroll-margin-top:92px}
+.essay-site .essay-chapter{font-family:var(--essay-serif);font-size:21px;line-height:1.65;font-weight:600;margin-top:56px;margin-bottom:24px;scroll-margin-top:92px}
 .essay-site .essay-quote{margin-block:40px;padding-left:24px;border-left:1px solid var(--essay-line);font-size:21px;line-height:1.85}
 .essay-site .essay-quote p{margin:0}
 .essay-site .essay-colophon{margin-top:58px;margin-bottom:0;padding-bottom:56px}
@@ -95,11 +81,11 @@
  .essay-site .essay-issue-subtitle{margin-bottom:16px}
  .essay-site .essay-index-footnote{padding:40px 0 48px}
 }
-@media(max-width:700px){.essay-site{font-size:16px;line-height:1.85}.essay-site .essay-article-head{padding:112px 0 44px}.essay-site .essay-article-head h1{font-size:28px}.essay-site .essay-reader .essay-figure{margin-bottom:40px}.essay-site .essay-content>.essay-figure{margin:44px auto 0}.essay-site .essay-paragraph{font-size:16px;line-height:1.85}.essay-site .essay-quote{font-size:19px;padding-left:20px}.essay-site .essay-colophon{padding-bottom:40px}}
+@media(max-width:700px){.essay-site{font-size:16px;line-height:1.85}.essay-site .essay-article-head{padding:16px 0 28px}.essay-site .essay-article-head h1{font-size:28px}.essay-site .essay-reader .essay-figure{margin-bottom:40px}.essay-site .essay-content>.essay-figure{margin:44px auto 0}.essay-site .essay-paragraph{font-size:16px;line-height:1.85}.essay-site .essay-quote{font-size:19px;padding-left:20px}.essay-site .essay-colophon{padding-bottom:40px}}
 .essay-site .essay-reader .essay-annotated{display:grid;grid-template-columns:54% 40%;column-gap:6%;align-items:end}
 .essay-site .essay-annotated .essay-image-note{min-width:0;margin:0;padding:0;color:#55544F;text-align:left;text-indent:0;font:italic 400 14px/1.85 var(--essay-serif);overflow-wrap:break-word}
 .essay-site .essay-image-note p{margin:0}
 .essay-site .essay-image-note p+p{margin-top:1.2em}
 @media(max-width:767px){.essay-site .essay-reader .essay-annotated{grid-template-columns:minmax(0,1fr);gap:24px}.essay-site .essay-annotated .essay-image-note{padding-inline:0}}
 @media(prefers-reduced-motion:reduce){.essay-document{scroll-behavior:auto}.essay-site *{transition:none!important}}
-@media print{.essay-site .essay-reader-nav,.essay-site .essay-progress,.essay-site .essay-skip,.essay-site .essay-colophon nav{display:none}.essay-site .essay-article-head{padding-top:24px}.essay-site .essay-text-block{width:100%;max-width:640px}.essay-site .essay-figure{break-inside:avoid}}
+@media print{.essay-document .site-header,.essay-document .skip-link,.essay-site .essay-progress,.essay-site .essay-colophon nav{display:none}.essay-index,.essay-reader{padding-top:0}.essay-site .essay-text-block{width:100%;max-width:640px}.essay-site .essay-figure{break-inside:avoid}}

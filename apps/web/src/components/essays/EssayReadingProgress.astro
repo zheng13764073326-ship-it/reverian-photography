@@ -1,0 +1,19 @@
+<div class="essay-progress" aria-hidden="true"><span data-reading-progress></span></div>
+<script>
+ const progress = document.querySelector<HTMLElement>('[data-reading-progress]');
+ if (progress) {
+  let frame = 0;
+  const update = () => {
+   frame = 0;
+   const max = document.documentElement.scrollHeight - window.innerHeight;
+   const fraction = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+   progress.style.transform = `scaleX(${fraction})`;
+  };
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+  addEventListener('scroll', schedule, {passive: true});
+  addEventListener('resize', schedule);
+  addEventListener('pageshow', schedule);
+  new ResizeObserver(schedule).observe(document.body);
+  update();
+ }
+</script>
