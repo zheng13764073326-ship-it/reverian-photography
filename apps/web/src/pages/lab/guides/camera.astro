@@ -5,6 +5,7 @@ import {guide,cameras,sensorNames,chapters} from '../../../data/guide01CameraDat
 import '../../../styles/camera-guide.css';
 const defaultSensor = 'FullFrame';
 const firstTierCount = cameras.filter(c=>c.placements.some(p=>p.budgetTier===guide.budgets[0].id)).length;
+const checklist = guide.checklist.map((item,index)=>({...item,number:String(index+1).padStart(2,'0')}));
 ---
 <Base title="相机选购 · 摄影指南" description={guide.intro} lab>
  <div class="camera-guide container" data-camera-guide>
@@ -50,11 +51,25 @@ const firstTierCount = cameras.filter(c=>c.placements.some(p=>p.budgetTier===gui
 
     <section id="genres" class="cg-section" aria-labelledby="genres-heading">
      <p class="cg-kicker">03 / GENRE-BASED CHOICE</p><h2 id="genres-heading">先定题材，再看指标</h2>
-     <p>想一想，未来半年有七成时间会拍什么。不同题材的优先级不一样，不必为用不上的参数买单。</p>
+     <p>先确定未来半年最常拍的题材。不同场景对器材的侧重不同，把预算留在真正影响成片的环节。</p>
      <div class="cg-tabs" role="tablist" aria-label="拍摄题材">{guide.genres.map((g,i)=><button type="button" id={g.id+'-tab'} role="tab" aria-controls={g.id} aria-selected={i===0} tabindex={i===0?0:-1} data-genre={g.id}>{g.name.replace('摄影','')}</button>)}</div>
      {guide.genres.map((g,i)=><div id={g.id} class="cg-genre-panel" role="tabpanel" aria-labelledby={g.id+'-tab'} data-genre-panel={g.id} hidden={i!==0} tabindex="0">
-      <div class="cg-priorities"><p class="cg-kicker">WHAT MATTERS</p>{g.priorities.map(p=><div class="cg-priority"><span>{p.label}</span><span class="cg-ticks" aria-label={`建议关注程度 ${p.weight} / 5`}>{Array.from({length:5},(_,n)=><i class:list={{filled:n<p.weight}}></i>)}</span></div>)}<p class="cg-small">刻度表示选购时的相对关注程度，非机型性能评分。</p></div>
-      <div><h3>{g.name}</h3><p>{g.advice}</p><p class="cg-small">重点看：{g.core}</p><p class="cg-systems"><span>可比较的系统</span>{g.systems}</p></div>
+      <div class="cg-priorities">
+       <p class="cg-kicker">PRIORITY · 关注权重</p>
+       {g.priorities.map(p=><div class="cg-priority">
+        <span>{p.label}</span>
+        <span class="cg-ticks" role="meter" aria-label={p.label} aria-valuemin="0" aria-valuemax="5" aria-valuenow={p.weight}>
+         {Array.from({length:5},(_,n)=><i class:list={{filled:n<p.weight}}></i>)}
+        </span>
+       </div>)}
+      </div>
+      <div>
+       <h3>{g.name}</h3><p>{g.advice}</p>
+       <dl class="cg-genre-index">
+        <dt>推荐系统</dt><dd>{g.systems}</dd>
+        <dt>常用焦段</dt><dd>{g.focalLengths.map((lens,i)=><>{i>0&&' / '}<span class="cg-focal-length">{lens}</span></>)}</dd>
+       </dl>
+      </div>
      </div>)}
     </section>
 
@@ -89,11 +104,34 @@ const firstTierCount = cameras.filter(c=>c.placements.some(p=>p.budgetTier===gui
     </section>
 
     <section id="checklist" class="cg-section" aria-labelledby="checklist-heading">
-     <p class="cg-kicker">05 / SECOND-HAND CHECKLIST</p><h2 id="checklist-heading">到手之前，逐项验机</h2>
+     <p class="cg-kicker">05 / SECOND-HAND CHECKLIST</p><h2 id="checklist-heading">确认收货前，逐项验机</h2>
      <p>{guide.checklistIntro}</p>
-     <div class="cg-check-progress"><div><span data-check-count role="status" aria-live="polite">已完成 0 / 14</span><button type="button" data-check-reset>重置清单 ↺</button></div><progress max="14" value="0" data-check-progress aria-label="验机完成进度"></progress></div>
-     <p class="cg-small" data-storage-status>勾选保存在当前浏览器，回来时可以接着检查。</p>
-     {['before','after'].map((group,i)=><div class="cg-check-group"><h3>{i===0?'交易前 · 筛选卖家与信息':'到手后 · 十项实测'}</h3>{guide.checklist.filter(item=>item.group===group).map((item,j)=><div class="cg-check-row"><label><input type="checkbox" data-check-id={item.id}/><span class="cg-check-number">{String(j+1).padStart(2,'0')}</span><span>{item.title}</span></label><details><summary>查看方法<span aria-hidden="true">＋</span></summary><div><p>{item.method}</p>{item.warning&&<p class="cg-check-warning"><span>留意</span>{item.warning}</p>}</div></details></div>)}</div>)}
+     <div class="cg-check-progress">
+      <div class="cg-check-toolbar">
+       <span data-check-count role="status" aria-live="polite">已完成 0 / {checklist.length}</span>
+       <div class="cg-check-actions">
+        <button type="button" data-check-reset>重置清单 ↺</button>
+        <button type="button" data-check-expand-all aria-controls="cg-check-items" aria-expanded="false">展开全部</button>
+       </div>
+      </div>
+      <progress max={checklist.length} value="0" data-check-progress aria-label="验机完成进度"></progress>
+     </div>
+     <div id="cg-check-items">
+      {['before','after'].map((group,i)=><div class="cg-check-group">
+       <h3>{i===0?'交易前 · 筛选卖家与信息':'到手后 · 十项实测'}</h3>
+       {checklist.filter(item=>item.group===group).map(item=><div class="cg-check-row">
+        <label class="cg-check-hit"><input type="checkbox" data-check-id={item.id} aria-labelledby={'check-title-'+item.id}/></label>
+        <details open={item===checklist[0]}>
+         <summary>
+          <span class="cg-check-number" aria-hidden="true">{item.number}</span>
+          <span id={'check-title-'+item.id}>{item.title}</span>
+          <span class="cg-disclosure-icon" aria-hidden="true"></span>
+         </summary>
+         <div class="cg-check-method"><p>{item.method}</p>{item.warning&&<p class="cg-check-warning"><span>留意</span>{item.warning}</p>}</div>
+        </details>
+       </div>)}
+      </div>)}
+     </div>
      <div class="cg-evidence"><h3>把证据留在平台上</h3><p>{guide.evidence}</p><p class="cg-small">按机型实际支持的功能检查，不支持直充、防抖、耳机口或电子取景器并不属于故障。</p></div>
     </section>
 
@@ -104,7 +142,7 @@ const firstTierCount = cameras.filter(c=>c.placements.some(p=>p.budgetTier===gui
      <div class="cg-table-wrap" tabindex="0" role="region" aria-label="快速决策对照表，可横向滚动"><table><caption>从你的首要诉求出发</caption><thead><tr><th>首要诉求</th><th>优先方向</th><th>别忽略</th></tr></thead><tbody>{guide.decisionTable.map(row=><tr>{row.map((cell,j)=>j===0?<th>{cell}</th>:<td>{cell}</td>)}</tr>)}</tbody></table></div>
      <p class="cg-closing">{guide.closing}</p>
     </section>
-    <details class="cg-sources"><summary>规格核对与图片来源<span aria-hidden="true"></span></summary><p>产品照片来自品牌档案与器材商店。系列机型的照片下方标有图示型号。</p><ul>
+    <details class="cg-sources"><summary>规格核对与图片来源<span class="cg-disclosure-icon" aria-hidden="true"></span></summary><p>产品照片来自品牌档案与器材商店。系列机型的照片下方标有图示型号。</p><ul>
      <li><a href="https://bccamera.com/panasonic-dmc-lx10-black/" target="_blank" rel="noopener">Panasonic LX10 产品图 · Broadway Camera ↗</a></li>
      <li><a href="https://leicastoremiami.com/collections/leica-q-system/products/leica-q-typ-116-black-anodized" target="_blank" rel="noopener">Leica Q 产品图 · Leica Store Miami ↗</a></li>
      <li><a href="https://helpguide.sony.net/ilc/2430/v1/en/contents/232h_specifications_ilc2430.html" target="_blank" rel="noopener">Sony ZV-E10 II 官方规格 ↗</a></li>

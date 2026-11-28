@@ -55,12 +55,49 @@ export function setupCameraGuide(root:HTMLElement){
  conditions.forEach(b=>b.addEventListener('click',()=>{condition=b.dataset.condition!;filter()}));evf.addEventListener('change',filter);
  window.addEventListener('hashchange',fromHash);window.addEventListener('popstate',fromHash);fromHash();filter();
  if(location.hash.startsWith('#budget-'))requestAnimationFrame(()=>root.querySelector('#budget')?.scrollIntoView({block:'start',behavior:'instant'}));
- const checks=all<HTMLInputElement>('[data-check-id]'),key='reverian_guide01_checklist_v1';
- const storageStatus=root.querySelector<HTMLElement>('[data-storage-status]')!;
- function updateChecks(){const count=checks.filter(c=>c.checked).length;root.querySelector<HTMLElement>('[data-check-count]')!.textContent=`已完成 ${count} / ${checks.length}`;const progress=root.querySelector<HTMLProgressElement>('[data-check-progress]')!;progress.max=checks.length;progress.value=count;}
- function save(){try{localStorage.setItem(key,JSON.stringify(checks.filter(c=>c.checked).map(c=>c.dataset.checkId)));}catch{storageStatus.textContent='当前浏览器无法保存进度，本次勾选仍然有效。';}updateChecks();}
- try{const saved:unknown=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))checks.forEach(c=>c.checked=saved.includes(c.dataset.checkId));}catch{storageStatus.textContent='未读取到保存的进度，可以从头开始检查。';}
- checks.forEach(c=>c.addEventListener('change',save));root.querySelector('[data-check-reset]')!.addEventListener('click',()=>{checks.forEach(c=>c.checked=false);save()});updateChecks();
+ const checks=all<HTMLInputElement>('[data-check-id]');
+ const storageKey='reverian_guide01_checklist_v1';
+ const checkCount=root.querySelector<HTMLElement>('[data-check-count]')!;
+ const checkProgress=root.querySelector<HTMLProgressElement>('[data-check-progress]')!;
+ function updateCheckProgress(){
+  const completed=checks.filter(check=>check.checked).map(check=>check.dataset.checkId!);
+  checkCount.textContent=`已完成 ${completed.length} / ${checks.length}`;
+  checkProgress.value=completed.length;
+  return completed;
+ }
+ function saveChecks(){
+  const completed=updateCheckProgress();
+  try{localStorage.setItem(storageKey,JSON.stringify(completed));}
+  catch{ /* The checklist remains usable when browser storage is disabled. */ }
+ }
+ try{
+  const saved:unknown=JSON.parse(localStorage.getItem(storageKey)||'[]');
+  if(Array.isArray(saved))checks.forEach(check=>check.checked=saved.includes(check.dataset.checkId));
+ }catch{ /* Missing or unreadable progress starts a fresh checklist. */ }
+ updateCheckProgress();
+ checks.forEach(check=>check.addEventListener('change',saveChecks));
+ root.querySelector('[data-check-reset]')!.addEventListener('click',()=>{
+  checks.forEach(check=>check.checked=false);
+  saveChecks();
+ });
+
+ const methods=all<HTMLDetailsElement>('.cg-check-row details');
+ const expandAll=root.querySelector<HTMLButtonElement>('[data-check-expand-all]')!;
+ function syncExpansion(){
+  const expanded=methods.every(method=>method.open);
+  expandAll.textContent=expanded?'收起全部':'展开全部';
+  expandAll.setAttribute('aria-expanded',String(expanded));
+ }
+ methods.forEach(method=>method.addEventListener('toggle',()=>{
+  syncExpansion();
+  schedule();
+ }));
+ expandAll.addEventListener('click',()=>{
+  const open=!methods.every(method=>method.open);
+  methods.forEach(method=>method.open=open);
+  syncExpansion();
+ });
+ syncExpansion();
  const header = document.querySelector<HTMLElement>('.site-header');
  const toc = root.querySelector<HTMLElement>('.cg-toc')!;
  const chapters = all<HTMLElement>('.cg-section');

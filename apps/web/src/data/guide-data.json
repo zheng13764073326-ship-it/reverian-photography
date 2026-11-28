@@ -138,53 +138,61 @@
           "weight": 5
         },
         {
-          "label": "弱光画质",
-          "weight": 4
+          "label": "大光圈镜头",
+          "weight": 5
         },
         {
-          "label": "人像镜头",
-          "weight": 5
+          "label": "超高像素",
+          "weight": 2
         }
       ],
-      "core": "眼部识别追焦、直出肤色过渡、暗光高感纯净度、大光圈人像镜头生态。",
-      "advice": "镜头的焦段与光圈对人像质感的影响大于机身。APS-C 搭配 35mm / 56mm 大光圈定焦同样能拍出优秀虚化，不必为虚化盲目透支预算上全画幅；预算充裕再上全画幅配 50mm / 85mm 定焦。",
-      "systems": "Canon EOS R 系列、Sony α6000 / α7 系列、Nikon Z 系列、Fujifilm X 系列。"
+      "advice": "试拍人像时，站在平时和人交谈的距离，看看画面能带进多少环境。用 APS-C 机身，可以先试 35mm 或 56mm 的大光圈定焦，把镜头也算进预算。",
+      "systems": "Canon EOS R、Sony α6000 / α7、Nikon Z、Fujifilm X",
+      "focalLengths": [
+        "50mm",
+        "85mm",
+        "70-200mm"
+      ]
     },
     {
       "id": "genre-1",
       "name": "风光与建筑摄影",
       "priorities": [
         {
-          "label": "RAW 宽容度",
+          "label": "动态范围与 RAW",
           "weight": 5
         },
         {
-          "label": "广角镜头",
+          "label": "镜头解析力",
           "weight": 5
         },
         {
-          "label": "解析力",
+          "label": "广角镜头群",
           "weight": 4
         },
         {
-          "label": "脚架与滤镜",
-          "weight": 3
+          "label": "高速连拍",
+          "weight": 1
         }
       ],
-      "core": "传感器宽容度（暗部提亮与高光找回能力）、RAW 格式后期空间、高像素解析力、广角镜头群素质与三脚架/滤镜兼容性。",
       "advice": "高像素利于大幅裁切与细节呈现，但对镜头解析力和脚架稳定性要求更高。APS-C 同样胜任风光拍摄，把钱留给一支优秀的超广角与稳固脚架回报更大。",
-      "systems": "Nikon Z 系列、Sony α7R / α7 系列、Fujifilm X-T 高像素系列、Canon EOS R 高像素系列。"
+      "systems": "Nikon Z、Sony α7R / α7、富士 X-T 与佳能 EOS R 中的高像素机型",
+      "focalLengths": [
+        "16-35mm",
+        "24-70mm",
+        "70-200mm"
+      ]
     },
     {
       "id": "genre-2",
       "name": "街头与人文摄影",
       "priorities": [
         {
-          "label": "便携与隐蔽",
+          "label": "便携与隐蔽性",
           "weight": 5
         },
         {
-          "label": "开机响应",
+          "label": "开机与抓拍响应",
           "weight": 5
         },
         {
@@ -192,70 +200,80 @@
           "weight": 4
         },
         {
-          "label": "常用人文焦段",
-          "weight": 4
+          "label": "超高像素",
+          "weight": 2
         }
       ],
-      "core": "机身隐蔽性与便携度、开机响应速度、单手操控逻辑、静音快门与 28mm / 35mm / 50mm 常用人文焦段。",
       "advice": "愿意每天带出门的相机，永远比参数强悍却躺在防潮箱里的机器更有价值。钟爱单一视角可选理光 GR 或富士 X100VI；需要灵活构图则选轻便的可换镜头微单。",
-      "systems": "Fujifilm X 系列、Ricoh GR 系列、Sony α6000 / α7C 系列、Nikon Zf。"
+      "systems": "Fujifilm X、Ricoh GR、Sony α6000 / α7C、Nikon Zf",
+      "focalLengths": [
+        "28mm",
+        "35mm",
+        "50mm"
+      ]
     },
     {
       "id": "genre-3",
       "name": "旅行摄影",
       "priorities": [
         {
-          "label": "套组总重",
+          "label": "整套重量",
           "weight": 5
         },
         {
-          "label": "电池与直充",
+          "label": "镜头焦段覆盖",
+          "weight": 5
+        },
+        {
+          "label": "续航与防抖",
           "weight": 4
         },
         {
-          "label": "防抖",
-          "weight": 4
-        },
-        {
-          "label": "实用变焦",
-          "weight": 4
+          "label": "极浅景深",
+          "weight": 2
         }
       ],
-      "core": "机身加镜头的总重量、单电池续航与 Type-C 直充、防抖性能、防尘防溅防护以及一支覆盖广角到中长焦的实用变焦头。",
-      "advice": "决定旅行体验的不是单机身重量，而是挂机套组的总重。一支 20-70mm、24-105mm 或 18-135mm 变焦头，能帮你大幅减少旅途中频繁换镜头的烦恼。",
-      "systems": "Sony α7C 系列、Fujifilm X-S / X-T 系列、Nikon Z50 II / Z5 II、OM SYSTEM OM-5 / OM-1 系列、Panasonic M4/3 或 LUMIX S 系列。"
+      "advice": "试机时装上打算带出门的镜头，把整套器材背一会儿。行程里若很少有机会换镜头，一支从广角覆盖到中长焦的变焦镜头会更省事。",
+      "systems": "Sony α7C、Fujifilm X-S / X-T、Nikon Z50 II / Z5 II、OM-5 / OM-1、松下 M4/3 / LUMIX S",
+      "focalLengths": [
+        "20-70mm",
+        "24-105mm"
+      ]
     },
     {
       "id": "genre-4",
       "name": "鸟类与野生动物摄影",
       "priorities": [
         {
-          "label": "主体追焦",
+          "label": "主体识别与追焦",
           "weight": 5
         },
         {
-          "label": "连拍与缓存",
+          "label": "连拍速度与缓存",
           "weight": 5
         },
         {
-          "label": "长焦选择",
+          "label": "长焦镜头体系",
           "weight": 5
         },
         {
-          "label": "户外防护",
-          "weight": 4
+          "label": "画幅大小",
+          "weight": 3
         }
       ],
-      "core": "鸟眼/动物主体识别、连续追焦咬合度、高速连拍速率与缓存深度、超长焦镜头体积与预算。",
-      "advice": "生态摄影中，追焦、连拍与长焦镜头的权重远高于画幅大小。APS-C 的裁切加成与 M4/3 的轻量长焦体系，能让你以低得多的预算和体力拍到清晰的远景主体。",
-      "systems": "Sony α6700 / α7 系列、Canon EOS R7 / R6 系列、Nikon Z50 II / Z6 III / Z8、OM SYSTEM OM-1 系列。"
+      "advice": "带上常用长焦，跟着飞鸟连续拍一组，回看焦点有没有从主体跳到背景。要背着器材走很远时，也值得试试 APS-C 或 M4/3 的轻量长焦组合。",
+      "systems": "Sony α6700 / α7、Canon EOS R7 / R6、Nikon Z50 II / Z6 III / Z8、OM SYSTEM OM-1",
+      "focalLengths": [
+        "100-400mm",
+        "200-600mm"
+      ]
     },
     {
       "id": "genre-5",
       "name": "夜景与星空摄影",
       "priorities": [
         {
-          "label": "高感画质",
+          "label": "高感控噪",
           "weight": 5
         },
         {
@@ -263,17 +281,19 @@
           "weight": 5
         },
         {
-          "label": "脚架稳定",
-          "weight": 5
+          "label": "长曝光操控",
+          "weight": 4
         },
         {
-          "label": "长曝光表现",
-          "weight": 4
+          "label": "高速连拍",
+          "weight": 1
         }
       ],
-      "core": "高 ISO 控噪能力、长曝光暗电流控制、大光圈超广角镜头选择与稳固的三脚架。",
-      "advice": "全画幅在高感控噪上具备先天物理优势。拍星空时，一支 F1.4 或 F1.8 的大光圈广角定焦，比单纯升级机身更能直接降低噪点、避免星点拖线。",
-      "systems": "Sony α7 系列、Nikon Z 系列、Canon EOS R 系列、Panasonic LUMIX S 系列。"
+      "advice": "拍星空时，大光圈广角能让你缩短曝光，减少星点拖线。若主要拍城市夜景，可以带上三脚架，试试低 ISO 下的长曝光。",
+      "systems": "Sony α7、Nikon Z、Canon EOS R、Panasonic LUMIX S",
+      "focalLengths": [
+        "14mm–24mm F1.4–F2.8"
+      ]
     }
   ],
   "budgets": [
