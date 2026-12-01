@@ -1,23 +1,48 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import Preview from '../../../components/PrintTemplatePreview.astro';
+import StudioNav from '../../../components/PrintStudioNav.astro';
 import {catalog} from '../../../data/print-studio';
-import {templates,editor} from '../../../lib/print-studio/model';
+import {editor,templateFor} from '../../../lib/print-studio/model';
+import {albums,albumProof} from '../../../lib/print-studio/albums';
 import '../../../styles/print-studio.css';
-const fan=[2,3,0,4,1];
+const fan=[2,6,5,0,1,4];
 ---
-<Base title="摄影排版室" description="用自己的照片制作机背取景、双联画和摄影印样，调整纸色与拍摄注脚，保存草稿并导出图片。" lab>
+<Base title="摄影排版室" description="翻阅挽风的摄影画册，选择同款版式，将自己的照片、机背与拍摄参数排成册页。" lab studio="home">
+ <StudioNav active="home"/>
  <div class="folio-home">
-  <nav class="folio-local" aria-label="摄影排版室导航"><a href="/lab/">← 光学实验室</a><span><a href="#templates">精选版式</a><a href={editor}>工作台 ↗</a></span></nav>
   <header class="folio-hero">
-   <p class="folio-kicker">OPTICAL LAB // 05</p>
-   <h1>摄影排版室</h1>
-   <p class="folio-lead">把照片、机身和快门那一刻的参数，排成自己的一页。</p>
-   <a class="folio-enter" href={editor}>进入工作台 <span aria-hidden="true">↗</span></a>
-   <div class="folio-fan" aria-hidden="true">{fan.map((idx,i)=><figure style={'--i:'+i}><img src={catalog.samples[idx].thumb} width="440" height="300" alt={catalog.samples[idx].alt} loading="lazy" decoding="async"/></figure>)}</div>
+   <h1 lang="en" aria-label="Collect the light. Edit the sequence."><span>Collect the light.</span><span>Edit the sequence.</span></h1>
+   <div class="folio-fan" aria-label="画册选片">{fan.map((idx,i)=><a href={'#album-'+albums[i].id} aria-label={'查看'+albums[i].name} style={'--i:'+i}><img src={catalog.samples[idx].thumb} width="440" height="355" alt={catalog.samples[idx].alt} loading="lazy" decoding="async" fetchpriority={i===2?'high':'auto'}/></a>)}</div>
   </header>
-  <section class="folio-templates" id="templates"><div class="folio-section-head"><h2>精选版式</h2><span>任选一张开始编辑</span></div>
-   <div class="folio-cards">{templates.map(t=><a href={editor+'?template='+t.id} class="folio-card"><Preview id={t.id}/><div><h3>{t.name}</h3><span aria-hidden="true">↗</span></div><p>{t.kind} · {t.count} 张照片</p></a>)}</div>
+  <section class="folio-templates" id="templates"><header class="folio-section-head"><h2>精选排版</h2><a href={editor}>进入工作台 ↗</a></header>
+   <div class="folio-cards">{albums.map(album=><article class="folio-card" id={'album-'+album.id} data-album-card data-album-id={album.id} data-spreads={JSON.stringify(album.spreads.map((s,i)=>({image:albumProof(album,i),name:templateFor(s.template).name})))}>
+    <div class="folio-gallery">
+     <a class="folio-gallery-link" href={editor+'?album='+album.id+'&page=1'} aria-label={'使用《'+album.name+'》版式'}><img class="folio-proof" src={albumProof(album,0)} width="640" height="480" alt={album.name+' · '+templateFor(album.spreads[0].template).name} loading="lazy" decoding="async"/></a>
+     <div class="folio-pager" aria-label={album.name+'样张翻页'}><button data-step="-1" aria-label="上一张样张">‹</button><output aria-live="polite">1 / {album.spreads.length}</output><button data-step="1" aria-label="下一张样张">›</button></div>
+    </div>
+    <div class="folio-card-info"><div><h3><a data-open-album href={editor+'?album='+album.id+'&page=1'}>{album.name}</a></h3><p><span class="folio-series">{album.series} · </span><span data-spread-label>{templateFor(album.spreads[0].template).name}</span></p></div><a data-open-album class="folio-use" aria-label={'编辑'+album.name} href={editor+'?album='+album.id+'&page=1'}>使用版式 ↗</a></div>
+   </article>)}</div>
   </section>
  </div>
 </Base>
+<script>
+ for(const card of document.querySelectorAll<HTMLElement>('[data-album-card]')){
+  const spreads:{image:string;name:string}[]=JSON.parse(card.dataset.spreads!);
+  const surface=card.querySelector<HTMLAnchorElement>('.folio-gallery-link')!,img=surface.querySelector('img')!;
+  let index=0,startX=0,startY=0,swiped=false;
+  function flip(step:number){
+   index=(index+step+spreads.length)%spreads.length;
+   img.src=spreads[index].image;img.alt=card.querySelector('h3')!.textContent+' · '+spreads[index].name;
+   card.querySelector('output')!.textContent=(index+1)+' / '+spreads.length;
+   card.querySelector('[data-spread-label]')!.textContent=spreads[index].name;
+   for(const link of card.querySelectorAll<HTMLAnchorElement>('.folio-gallery-link,[data-open-album]')){
+    const url=new URL(link.href);url.searchParams.set('page',String(index+1));link.href=url.href;
+   }
+  }
+  for(const btn of card.querySelectorAll<HTMLButtonElement>('[data-step]'))btn.addEventListener('click',()=>flip(Number(btn.dataset.step)));
+  surface.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();flip(e.key==='ArrowLeft'?-1:1);}});
+  surface.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY;swiped=false;},{passive:true});
+  surface.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.4){swiped=true;flip(dx<0?1:-1);}},{passive:true});
+  surface.addEventListener('click',e=>{if(swiped){e.preventDefault();swiped=false;}});
+ }
+</script>

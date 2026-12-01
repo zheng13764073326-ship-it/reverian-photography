@@ -13,7 +13,7 @@ import {imageUrl} from '../lib/images';
 import '../styles/fonts.css';
 import '../styles/global.css';
 import '../styles/press-feedback.css';
-interface Props {title?:string;description?:string;home?:boolean;shareImage?:string;collection?:boolean;lab?:boolean}
+interface Props {title?:string;description?:string;home?:boolean;shareImage?:string;collection?:boolean;lab?:boolean;studio?:'home'|'editor'}
 const {settings,mode}=await getContent();
 const {title,description=settings.seo.description,home=false,collection=false,lab=false}=Astro.props;
 const siteTitle='挽风 | Reverian Photography';
@@ -32,8 +32,8 @@ const shareImage=Astro.props.shareImage || (settings.seo.shareImage?imageUrl(set
  <ExposureTransition/>
  </head><body id="top" class:list={[{'is-home':home,'is-collection':collection,'is-lab':lab}]}>
  {home && <ApertureIntro name={settings.photographer}/>}
- <a class="skip-link" href="#main">跳到正文</a><Header home={home}/>
+ <a class="skip-link" href="#main">跳到正文</a>{!Astro.props.studio && <Header home={home}/>}
  <main id="main" tabindex="-1"><slot/></main>
- <Footer demo={mode==='demo'}/>
+ {Astro.props.studio!=='editor' && <Footer demo={mode==='demo'}/>}
  <PhotoOptics/><Lightbox/><ImageLoading/><HoverFeedback/><ScrollReveal/>
  </body></html>

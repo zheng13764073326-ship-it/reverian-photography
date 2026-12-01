@@ -3,11 +3,15 @@ export const templates = [
   {id:'finder', name:'机背取景', kind:'机身与画面', width:1080, height:1440, count:1},
   {id:'pair', name:'双联散页', kind:'两张照片的对话', width:1600, height:1080, count:2},
   {id:'contact', name:'接触印样', kind:'四格影像索引', width:1200, height:1440, count:4},
+  {id:'cover', name:'画册封面', kind:'题签与主图', width:1440, height:1080, count:1},
+  {id:'contents', name:'影像目录', kind:'横向照片索引', width:1440, height:1080, count:4},
+  {id:'palette', name:'照片色谱', kind:'影像与取色', width:1440, height:1080, count:1},
+  {id:'essay', name:'图文扉页', kind:'文字与留白', width:1440, height:1080, count:1},
 ] as const;
 export type TemplateId = typeof templates[number]['id'];
 export const W = '/lab/print-studio/';
 export const editor = W+'editor/';
-export const templateProof=(id:TemplateId)=>'/images/print-studio/'+(id==='finder'?'finder-a7c-ii':id)+'.webp';
+export const templateProof=(id:TemplateId)=>'/images/print-studio/'+(id==='finder'?'finder-a7c-ii':id==='note'?'note-settings':id)+'.webp';
 export const templateFor = (id: string) => templates.find(t=>t.id===id) ?? templates[0];
 export const papers = [
  ['瓷白','#ffffff'],['画册纸','#f4f1e9'],['砂岩','#d8cbb9'],['雾蓝','#d4dfe1'],['鼠尾草','#c4c9ba'],['炭黑','#24282b']
@@ -16,7 +20,9 @@ export const marks = [['none','无贴纸'],['corners','取景框'],['film','胶�
 export type Paper = 'plain'|'grain'|'linen';
 export type Mark = typeof marks[number][0];
 export const layers=[['photos','照片'],['camera','机身'],['text','文字'],['sticker','贴纸']] as const;
-export type Layer=typeof layers[number][0];
+export type OverlayId=`overlay:${string}`;
+export type Layer=typeof layers[number][0]|OverlayId;
+export interface Overlay {id:OverlayId;kind:'text'|'image'|'photo';value:string;width:number;color:string}
 export type Offset={x:number;y:number};
 export interface Exposure { camera:string; focal:string; aperture:string; shutter:string; iso:string }
 export const emptyExposure = ():Exposure=>({camera:'',focal:'',aperture:'',shutter:'',iso:''});
@@ -28,11 +34,24 @@ export interface CameraBack {
 }
 export interface Material {id:string; name:string; brand:string; image:string; rear?:CameraBack}
 export interface Catalog {samples:Sample[]; materials:Material[]}
-export interface Sheet {
- version:1; id:string; name:string; template:TemplateId; width:number; height:number; color:string;
+export interface PageDesign {
+ template:TemplateId; width:number; height:number; color:string;
  paper:Paper; grain:number; margin:number; camera:string; showCamera:boolean; showExposure:boolean;
  title:string; signature:string; mark:Mark; photos:Photo[]; offsets?:Partial<Record<Layer,Offset>>;
- finderBody?:string;
+ finderBody?:string; bodyView?:'rear'|'front'; captionStyle?:'journal'|'settings'; background?:string; grainScale?:number; overlays?:Overlay[];
+}
+export interface Sheet extends PageDesign {
+ version:1; id:string; name:string;
+ before?:PageDesign[]; after?:PageDesign[];
+}
+export function pageDesign(sheet:Sheet):PageDesign{
+ const {version,id,name,before,after,...page}=sheet;
+ return page;
+}
+export const pagesOf=(sheet:Sheet)=>[...(sheet.before??[]),pageDesign(sheet),...(sheet.after??[])];
+export const pageNumber=(sheet:Sheet)=>sheet.before?.length??0;
+export function openPage(sheet:Sheet,pages:PageDesign[],index:number):Sheet{
+ return {...pages[index],version:1,id:sheet.id,name:sheet.name,before:pages.slice(0,index),after:pages.slice(index+1)};
 }
 export const cameraKey=(value:string)=>value.normalize('NFKC').toLowerCase().replace(/α|alpha/g,'a').replace(/[^a-z0-9]/g,'');
 function modelKeys(m:Material){
@@ -65,7 +84,7 @@ export const samplePhoto=(s:Sample):Photo=>({src:s.src,title:s.title,exposure:{.
 export function newSheet(id:string,catalog:Catalog):Sheet{
  const t=templateFor(id);
  return {version:1,id:crypto.randomUUID(),name:t.name,template:t.id,width:t.width,height:t.height,color:'#ffffff',paper:'plain',grain:.45,
-  margin:3.5,camera:'auto',finderBody:'auto',showCamera:t.count===1,showExposure:true,title:catalog.samples[0].title,signature:'',mark:'none',
+  margin:3.5,camera:'auto',finderBody:'auto',bodyView:'rear',captionStyle:'settings',showCamera:t.id==='note'||t.id==='finder',showExposure:true,title:catalog.samples[0].title,signature:'',mark:'none',
   photos:catalog.samples.slice(0,4).map(samplePhoto)};
 }
 export const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
