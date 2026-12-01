@@ -1,10 +1,10 @@
 ---
-import {templateFor,type TemplateId} from '../lib/print-studio/model';
+import {templateFor,templateProof,type TemplateId} from '../lib/print-studio/model';
 interface Props {id:TemplateId}
 const {id}=Astro.props;
 const t=templateFor(id);
 const scale=640/Math.max(t.width,t.height);
 ---
 <span class={'folio-mini mini-'+id} aria-hidden="true">
- <img src={'/images/print-studio/'+id+'.webp'} width={Math.round(t.width*scale)} height={Math.round(t.height*scale)} alt={t.name+'成品预览'} loading="lazy" decoding="async"/>
+ <img src={templateProof(id)} width={Math.round(t.width*scale)} height={Math.round(t.height*scale)} alt={t.name+'成品预览'} loading="lazy" decoding="async"/>
 </span>

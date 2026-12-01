@@ -7,6 +7,7 @@ export const templates = [
 export type TemplateId = typeof templates[number]['id'];
 export const W = '/lab/print-studio/';
 export const editor = W+'editor/';
+export const templateProof=(id:TemplateId)=>'/images/print-studio/'+id+'.webp'+(id==='finder'?'?body=ilce-7cm2':'');
 export const templateFor = (id: string) => templates.find(t=>t.id===id) ?? templates[0];
 export const papers = [
  ['瓷白','#ffffff'],['画册纸','#f4f1e9'],['砂岩','#d8cbb9'],['雾蓝','#d4dfe1'],['鼠尾草','#c4c9ba'],['炭黑','#24282b']
@@ -21,18 +22,50 @@ export interface Exposure { camera:string; focal:string; aperture:string; shutte
 export const emptyExposure = ():Exposure=>({camera:'',focal:'',aperture:'',shutter:'',iso:''});
 export interface Photo {src:string; title:string; exposure:Exposure; zoom:number; x:number; y:number}
 export interface Sample {src:string; thumb:string; title:string; alt:string; exposure?:Partial<Exposure>}
-export interface Material {id:string; name:string; brand:string; image:string; back?:'closed'|'open'}
+export interface CameraBack {
+ image:string; screen:[number,number,number,number]; aliases:string[]; source:string; credit:string;
+ corners?:[number,number][];
+}
+export interface Material {id:string; name:string; brand:string; image:string; rear?:CameraBack}
 export interface Catalog {samples:Sample[]; materials:Material[]}
 export interface Sheet {
  version:1; id:string; name:string; template:TemplateId; width:number; height:number; color:string;
  paper:Paper; grain:number; margin:number; camera:string; showCamera:boolean; showExposure:boolean;
  title:string; signature:string; mark:Mark; photos:Photo[]; offsets?:Partial<Record<Layer,Offset>>;
+ finderBody?:string;
+}
+export const cameraKey=(value:string)=>value.normalize('NFKC').toLowerCase().replace(/α|alpha/g,'a').replace(/[^a-z0-9]/g,'');
+function modelKeys(m:Material){
+ const name=m.name.split('（')[0].trim();
+ const short=name.toLowerCase().startsWith(m.brand.toLowerCase()+' ')?name.slice(m.brand.length+1):name;
+ const keys=[name,short,m.id,...(m.rear?.aliases??[])].map(cameraKey);
+ return [...keys,...keys.map(k=>cameraKey(m.brand)+k)];
+}
+export function matchesSearch(m:Material,value:string){
+ const term=value.trim().toLowerCase(),key=cameraKey(term);
+ return !term||m.name.toLowerCase().includes(term)||(key.length>0&&[...modelKeys(m),cameraKey(m.brand)].some(k=>k.includes(key)));
+}
+export function matchBack(model:string,materials:Material[]){
+ const key=cameraKey(model);
+ return key?materials.find(m=>m.rear&&modelKeys(m).includes(key)):undefined;
+}
+export function currentMaterial(s:Sheet,cat:Catalog){
+ const finder=s.template==='finder',choice=finder?s.finderBody:s.camera;
+ if(choice==='auto')return matchBack(s.photos[0].exposure.camera,cat.materials);
+ return cat.materials.find(m=>m.id===choice&&(!finder||m.rear));
+}
+export function restoreSheet(s:Sheet,cat:Catalog):Sheet{
+ if(s.finderBody!==undefined)return s;
+ // Old sessions used an invented closed GH5 as the default for every photograph.
+ const oldDefault=s.template==='finder'?'gh5-closed':'sony-a7c-ii';
+ const explicit=s.camera!==oldDefault&&cat.materials.some(m=>m.id===s.camera&&m.rear);
+ return {...s,finderBody:explicit?s.camera:'auto'};
 }
 export const samplePhoto=(s:Sample):Photo=>({src:s.src,title:s.title,exposure:{...emptyExposure(),...s.exposure},zoom:1,x:.5,y:.5});
 export function newSheet(id:string,catalog:Catalog):Sheet{
  const t=templateFor(id);
  return {version:1,id:crypto.randomUUID(),name:t.name,template:t.id,width:t.width,height:t.height,color:'#ffffff',paper:'plain',grain:.45,
-  margin:3.5,camera:t.id==='finder'?'gh5-closed':'sony-a7c-ii',showCamera:t.count===1,showExposure:true,title:catalog.samples[0].title,signature:'',mark:'none',
+  margin:3.5,camera:'auto',finderBody:'auto',showCamera:t.count===1,showExposure:true,title:catalog.samples[0].title,signature:'',mark:'none',
   photos:catalog.samples.slice(0,4).map(samplePhoto)};
 }
 export const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));

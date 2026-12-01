@@ -41,7 +41,6 @@
 .fe-materials button,.fe-samples button,.fe-template-list button,.fe-stickers button{min-width:0;border:1px solid var(--fl);border-radius:3px;background:#fffefa;padding:5px;text-align:left}
 .fe-materials button[aria-pressed=true],.fe-template-list button[aria-pressed=true],.fe-samples button[aria-pressed=true]{outline:1px solid var(--fg);outline-offset:-1px;background:#f5f0e5}
 .fe-materials img,.fe-samples img{width:100%;height:55px;object-fit:contain}.fe-samples img{object-fit:cover}.fe-materials span,.fe-samples span{display:block;font-size:10px;line-height:1.5;margin-top:4px;overflow-wrap:anywhere}.fe-credit,.fe-small{font-size:11px;line-height:1.7;color:var(--fm)}.fe-credit{display:block;margin-top:18px}
-.fe-back-thumb{height:55px;max-width:78px;margin:auto;overflow:hidden}.fe-materials .fe-back-thumb img{width:163%;height:100%;max-width:none;object-fit:fill;transform:translateX(-38.6%)}
 .fe-wide{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-size:13px}.fe-template-list{display:grid;gap:10px}.fe-template-list button{padding:4px}.fe-template-list button>span:last-child{display:flex;justify-content:space-between;align-items:center;padding:5px;font-size:12px}.fe-template-list small{color:var(--fm)}
 .fe-stickers button{text-align:center;padding:12px 3px;font-size:12px}.fe-stickers button span{display:block;font:15px var(--mono);margin-bottom:8px}
 .fe-draft{display:block;width:100%;padding:10px 0;border-bottom:1px solid var(--fl);text-align:left}.fe-draft small{display:block;color:var(--fm);margin-top:3px}

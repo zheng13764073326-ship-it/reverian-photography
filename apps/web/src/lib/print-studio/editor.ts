@@ -1,4 +1,4 @@
-import {clamp,editor,newSheet,samplePhoto,templateFor,type Catalog,type Exposure,type Layer,type Mark,type Paper,type Photo,type Sheet} from './model';
+import {clamp,currentMaterial,editor,matchesSearch,newSheet,restoreSheet,samplePhoto,templateFor,templateProof,type Catalog,type Exposure,type Layer,type Mark,type Paper,type Photo,type Sheet} from './model';
 import {prepare,draw,previewScale,photoBoxes,crops,positioned,type HitBox} from './render';
 import {importPhoto,readDraft,writeDraft,listDrafts} from './files';
 
@@ -12,17 +12,18 @@ export async function startEditor(root:HTMLElement){
  const defaultTemplate=()=>mobile.matches?'finder':'note';
  let sheet=newSheet(query||defaultTemplate(),catalog),storageOK=true;
  const proof=q<HTMLImageElement>('.fe-proof');
- const setProof=()=>{const src='/images/print-studio/'+sheet.template+'.webp';if(proof.getAttribute('src')!==src)proof.src=src;proof.style.aspectRatio=sheet.width+'/'+sheet.height;};
+ const setProof=()=>{const src=templateProof(sheet.template);if(proof.getAttribute('src')!==src)proof.src=src;proof.style.aspectRatio=sheet.width+'/'+sheet.height;};
  setProof();
  try{
   const saved=await readDraft('session');
   if(saved?.sheet.version===1&&saved.sheet.photos.length===4){
-   if(query)await writeDraft(saved.sheet.id,saved.sheet);else sheet=saved.sheet;
+   if(query)await writeDraft(saved.sheet.id,saved.sheet);else {sheet=restoreSheet(saved.sheet,catalog);proof.hidden=true;}
   }
  }catch{storageOK=false;}
  setProof();
- let slot=0,tool='materials',brand=catalog.materials.find(m=>m.id===sheet.camera)?.brand??'全部',viewZoom=1,frame=0,renderVersion=0,saveTimer=0,group='',uploadVersion=0;
+ let slot=0,tool='materials',brand='全部',materialView='',viewZoom=1,frame=0,renderVersion=0,saveTimer=0,group='',uploadVersion=0;
  let assets:Awaited<ReturnType<typeof prepare>>|undefined;
+ let paintedSheet:Sheet|undefined,paintedBody:string|undefined;
  let moving=false,hits:HitBox[]=[],selected=new Set<Layer>(['photos']);
  const undo:Sheet[]=[],redo:Sheet[]=[];
  const status=(s:string)=>q('[data-status]').textContent=s;
@@ -39,9 +40,16 @@ export async function startEditor(root:HTMLElement){
   cancelAnimationFrame(frame);
   frame=requestAnimationFrame(async()=>{
    const snapshot=sheet;
+   const bodyId=snapshot.showCamera?currentMaterial(snapshot,catalog)?.id:undefined;
+   if(paintedSheet&&assets&&paintedBody!==bodyId){
+    const samePhotos=paintedSheet.template===snapshot.template&&snapshot.photos.every((p,i)=>p.src===paintedSheet!.photos[i].src);
+    if(samePhotos)hits=draw(canvas,snapshot,{...assets,camera:undefined,rear:undefined},previewScale(snapshot));
+    else {canvas.getContext('2d')!.clearRect(0,0,canvas.width,canvas.height);hits=[];}
+    paintedBody=undefined;outlines();
+   }
    try{
     const ready=await prepare(snapshot,catalog,true);if(version!==renderVersion)return;
-    assets=ready;hits=draw(canvas,snapshot,ready,previewScale(snapshot));outlines();
+    assets=ready;hits=draw(canvas,snapshot,ready,previewScale(snapshot));paintedSheet=snapshot;paintedBody=bodyId;outlines();
     if(q('.fe-sheet').hasAttribute('data-preview')){
      q('.fe-sheet').removeAttribute('data-preview');
      if(q('[data-status]').textContent==='正在准备画布…')status(storageOK?'就绪 · 照片在本机处理':'浏览器无法保存草稿，仍可导出图片。');
@@ -90,7 +98,7 @@ export async function startEditor(root:HTMLElement){
   q('[data-color-label]').textContent=sheet.color.toUpperCase();input('[data-field=grain]').disabled=sheet.paper==='plain';
   const dir=sheet.width===sheet.height?'square':sheet.width>sheet.height?'landscape':'portrait';
   pressed('[data-orient]',b=>b.dataset.orient===dir);pressed('[data-color]',b=>b.dataset.color===sheet.color);
-  pressed('[data-paper]',b=>b.dataset.paper===sheet.paper);pressed('[data-material]',b=>b.dataset.material===sheet.camera&&sheet.showCamera);
+  pressed('[data-paper]',b=>b.dataset.paper===sheet.paper);syncMaterials();
   pressed('[data-template]',b=>b.dataset.template===sheet.template);pressed('[data-mark]',b=>b.dataset.mark===sheet.mark);
   pressed('[data-sample]',b=>catalog.samples[Number(b.dataset.sample)].src===sheet.photos[slot].src);
   q<HTMLButtonElement>('[data-act=undo]').disabled=!undo.length;q<HTMLButtonElement>('[data-act=redo]').disabled=!redo.length;
@@ -125,15 +133,29 @@ export async function startEditor(root:HTMLElement){
   if(refocus)q<HTMLButtonElement>('[data-tool="'+tool+'"]')?.focus();
  }
  function materials(){
-  const search=input('#fe-search').value.trim().toLowerCase(),matches=catalog.materials.filter(m=>(brand==='全部'||m.brand===brand)&&(!search||(m.name+' '+m.brand).toLowerCase().includes(search)));
+  const finder=sheet.template==='finder',available=catalog.materials.filter(m=>!finder||m.rear);
+  const search=input('#fe-search').value,active=currentMaterial(sheet,catalog);
+  if(brand!=='全部'&&!available.some(m=>m.brand===brand))brand='全部';
+  const matches=available.filter(m=>(brand==='全部'||m.brand===brand)&&matchesSearch(m,search));
   const host=q('[data-material-list]');host.replaceChildren();q('[data-material-empty]').hidden=!!matches.length;
   for(const m of matches){
-   const b=document.createElement('button'),im=new Image(),label=document.createElement('span');b.dataset.material=m.id;b.setAttribute('aria-pressed',String(sheet.showCamera&&sheet.camera===m.id));
-   im.loading='lazy';im.decoding='async';im.fetchPriority='low';im.alt='';im.width=110;im.height=65;im.src=m.image;
-   if(m.back==='closed'){const clip=document.createElement('div');clip.className='fe-back-thumb';clip.append(im);b.append(clip);}else b.append(im);
+   const b=document.createElement('button'),im=new Image(),label=document.createElement('span');b.dataset.material=m.id;b.setAttribute('aria-pressed',String(sheet.showCamera&&active?.id===m.id));
+   im.loading='lazy';im.decoding='async';im.fetchPriority='low';im.alt='';im.width=110;im.height=65;im.src=finder?m.rear!.image:m.image;b.append(im);
    label.textContent=m.name;b.append(label);host.append(b);
   }
   pressed('[data-brand]',b=>b.dataset.brand===brand);
+  for(const b of all<HTMLButtonElement>('[data-brand]'))b.hidden=b.dataset.brand!=='全部'&&!available.some(m=>m.brand===b.dataset.brand);
+ }
+ function syncMaterials(){
+  const finder=sheet.template==='finder',active=currentMaterial(sheet,catalog),follow=sheet.finderBody==='auto';
+  const view=finder?'rear':'body';
+  if(view!==materialView){brand='全部';input('#fe-search').value='';materialView=view;materials();}
+  pressed('[data-material]',b=>sheet.showCamera&&b.dataset.material===active?.id);
+  q('[data-follow-label]').hidden=!finder;input('#fe-follow').checked=follow;
+  const note=q('[data-finder-model]'),camera=sheet.photos[0].exposure.camera.trim();note.hidden=!finder;
+  note.textContent=active?(follow?'已匹配 · ':'手动机背 · ')+active.name:camera?'尚无「'+camera+'」的机背，可从下方手动选择。':'照片没有机型信息，可从下方手动选择机背。';
+  const credit=q<HTMLAnchorElement>('[data-rear-credit]'),rear=(finder||active?.id==='gh5-open')&&active?.rear;
+  credit.hidden=!rear;if(rear){credit.href=rear.source;credit.textContent=rear.credit+' ↗';}
  }
  async function drafts(){
   const host=q('[data-drafts]');host.textContent='读取中…';
@@ -158,8 +180,7 @@ export async function startEditor(root:HTMLElement){
  }
  function chooseTemplate(id:string){
   const t=templateFor(id);slot=0;viewZoom=1;
-  edit({template:t.id,width:t.width,height:t.height,offsets:{},showCamera:t.id==='finder'||t.id==='note',
-   camera:t.id==='finder'&&!catalog.materials.find(m=>m.id===sheet.camera)?.back?'gh5-closed':sheet.camera});
+  edit({template:t.id,width:t.width,height:t.height,offsets:{},showCamera:t.id==='finder'||t.id==='note'});
   if(mobile.matches)closePanel();
  }
  function selectSample(index:number){
@@ -187,7 +208,7 @@ export async function startEditor(root:HTMLElement){
   try{
    const doc=id?(await readDraft(id))?.sheet:newSheet(defaultTemplate(),catalog);if(!doc)return;
    if(undo.length)await writeDraft(sheet.id,sheet);
-   undo.length=redo.length=0;group='';sheet=doc;slot=0;viewZoom=1;sync();autosave();window.history.replaceState(null,'',editor);
+   undo.length=redo.length=0;group='';sheet=restoreSheet(doc,catalog);slot=0;viewZoom=1;sync();autosave();window.history.replaceState(null,'',editor);
    status(id?'已打开草稿。':'已新建作品。');if(mobile.matches)closePanel();else void drafts();
   }catch{status('无法切换草稿，请先导出当前作品。');}
  }
@@ -223,8 +244,8 @@ export async function startEditor(root:HTMLElement){
   if(d.act)action(d.act);
   else if(d.tool){if(mobile.matches&&root.dataset.sheetOpen&&d.tool===tool)closePanel();else selectTool(d.tool);}
   else if(d.template)chooseTemplate(d.template);
-  else if(d.brand){brand=d.brand;materials();}
-  else if(d.material){edit({camera:d.material,showCamera:true});if(mobile.matches)closePanel();}
+  else if(d.brand){brand=d.brand;input('#fe-search').value='';materials();}
+  else if(d.material){edit({camera:d.material,finderBody:d.material,showCamera:true});if(mobile.matches)closePanel();}
   else if(d.slot!==undefined){slot=Number(d.slot);sync();}
   else if(d.sample!==undefined)selectSample(Number(d.sample));
   else if(d.color)edit({color:d.color});
@@ -241,7 +262,11 @@ export async function startEditor(root:HTMLElement){
  });
  root.addEventListener('input',e=>{
   const el=e.target;if(!(el instanceof HTMLInputElement))return;
-  if(el.id==='fe-search'){materials();return;}
+  if(el.id==='fe-search'){if(el.value.trim())brand='全部';materials();return;}
+  if(el.id==='fe-follow'){
+   const choice=el.checked?'auto':currentMaterial(sheet,catalog)?.id??'';
+   edit({finderBody:choice,camera:choice,showCamera:true});return;
+  }
   const {field,crop,exif}=el.dataset;
   if(field)edit({[field]:el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value},field);
   else if(crop)changeSlot(slot,{[crop]:Number(el.value)},'crop-'+crop);

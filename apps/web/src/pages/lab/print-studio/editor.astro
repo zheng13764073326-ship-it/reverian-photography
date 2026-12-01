@@ -27,9 +27,11 @@ const exposure=[['camera','拍摄机型','Sony α7C II'],['focal','焦距 mm','8
       <input type="search" id="fe-search" placeholder="搜索品牌或型号" aria-label="搜索品牌或型号"/>
       <div class="fe-filters" aria-label="按品牌筛选">{['全部',...brands].map(b=><button data-brand={b}>{b==='Panasonic'?'LUMIX':b}</button>)}</div>
       <label class="fe-check"><input type="checkbox" data-field="showCamera"/>显示机身素材</label>
+      <label class="fe-check" data-follow-label hidden><input type="checkbox" id="fe-follow"/>跟随照片机型</label>
+      <p class="fe-small" data-finder-model role="status" hidden></p>
       <div class="fe-materials" data-material-list></div>
       <p class="fe-small" data-material-empty hidden>没有匹配的机型。</p>
-      <a class="fe-credit" href="https://commons.wikimedia.org/wiki/File:Panasonic.Lumix.DC-GH5.back.jpg" target="_blank" rel="noopener">GH5 机背摄影 · Bautsch / CC0 ↗</a>
+      <a class="fe-credit" data-rear-credit hidden target="_blank" rel="noopener"></a>
      </div>
      <div data-panel="photos" hidden>
       <div class="fe-slots" data-slot-buttons aria-label="选择照片位置"></div>

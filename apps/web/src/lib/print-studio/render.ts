@@ -1,4 +1,4 @@
-import {clamp,templateFor,type Catalog,type Layer,type Material,type Photo,type Sheet} from './model';
+import {clamp,currentMaterial,templateFor,type Catalog,type Layer,type CameraBack,type Photo,type Sheet} from './model';
 export type Rect={x:number;y:number;w:number;h:number};
 export type HitBox=Rect&{layer:Layer};
 export function positioned(s:Sheet,id:Layer,b:Rect):Rect{
@@ -63,16 +63,24 @@ function texture(c:CanvasRenderingContext2D,s:Sheet){
  }
  c.save();c.globalAlpha=s.grain;c.fillStyle=c.createPattern(tile,'repeat')!;c.fillRect(0,0,s.width,s.height);c.restore();
 }
-function cameraArt(c:CanvasRenderingContext2D,material:Material,im:HTMLImageElement,photo:HTMLImageElement,p:Photo,b:Rect){
- const iw=im.naturalWidth,ih=im.naturalHeight,closed=material.back==='closed';
- const sx=closed?iw*.386:0,sw=iw-sx,scale=Math.min(b.w/sw,b.h/ih);
- const x=b.x+(b.w-sw*scale)/2,y=b.y+(b.h-ih*scale)/2;
- c.drawImage(im,sx,0,sw,ih,x,y,sw*scale,ih*scale);
- if(!material.back)return;
- const lcd=closed?[.478,.448,.317,.46]:[.063,.49,.29,.365];
- const screen=box(x+(lcd[0]*iw-sx)*scale,y+lcd[1]*ih*scale,lcd[2]*iw*scale,lcd[3]*ih*scale);
- c.fillStyle='#121415';c.fillRect(screen.x-2*scale,screen.y-2*scale,screen.w+4*scale,screen.h+4*scale);
- cover(c,photo,p,screen);
+function cameraArt(c:CanvasRenderingContext2D,rear:CameraBack|undefined,im:HTMLImageElement,photo:HTMLImageElement,p:Photo,b:Rect){
+ const scale=Math.min(b.w/im.naturalWidth,b.h/im.naturalHeight);
+ const w=im.naturalWidth*scale,h=im.naturalHeight*scale,x=b.x+(b.w-w)/2,y=b.y+(b.h-h)/2;
+ c.drawImage(im,x,y,w,h);
+ if(rear){
+  const [left,top,width,height]=rear.screen;
+  if(!rear.corners){cover(c,photo,p,box(x+left*w,y+top*h,width*w,height*h));return;}
+  // The RX100 and the articulated GH5 screen are photographed at a slight angle.
+  const [tl,tr,br,bl]=rear.corners.map(([px,py])=>({x:x+px*w,y:y+py*h}));
+  const sw=width*w,sh=height*h;
+  function face(points:{x:number;y:number}[],origin:{x:number;y:number},right:{x:number;y:number},bottom:{x:number;y:number}){
+   c.save();c.beginPath();points.forEach((v,i)=>i?c.lineTo(v.x,v.y):c.moveTo(v.x,v.y));c.closePath();c.clip();
+   c.transform((right.x-origin.x)/sw,(right.y-origin.y)/sw,(bottom.x-origin.x)/sh,(bottom.y-origin.y)/sh,origin.x,origin.y);
+   cover(c,photo,p,box(0,0,sw,sh));c.restore();
+  }
+  face([tl,tr,br,bl],tl,tr,bl);
+  face([tr,br,bl],{x:tr.x+bl.x-br.x,y:tr.y+bl.y-br.y},tr,bl);
+ }
 }
 function exposure(s:Sheet){
  const e=s.photos[0].exposure;
@@ -96,12 +104,13 @@ function sticker(c:CanvasRenderingContext2D,s:Sheet,b:Rect){
  c.restore();
 }
 export async function prepare(s:Sheet,cat:Catalog,preview=false){
- const material=cat.materials.find(m=>m.id===s.camera)??cat.materials[0];
+ const material=currentMaterial(s,cat);
+ const rear=s.template==='finder'||material?.image===material?.rear?.image?material?.rear:undefined;
  const count=templateFor(s.template).count;
- const drawCamera=s.showCamera;
+ const cameraImage=s.showCamera&&(rear?.image??material?.image);
  const photosToLoad=s.photos.slice(0,count).map(p=>preview?(cat.samples.find(sample=>sample.src===p.src)?.thumb??p.src):p.src);
- const [photos,camera]=await Promise.all([Promise.all(photosToLoad.map(loadImage)),drawCamera?loadImage(material.image):undefined]);
- return {photos,material,camera};
+ const [photos,camera]=await Promise.all([Promise.all(photosToLoad.map(loadImage)),cameraImage?loadImage(cameraImage):undefined]);
+ return {photos,rear,camera};
 }
 export function draw(canvas:HTMLCanvasElement,s:Sheet,assets:Awaited<ReturnType<typeof prepare>>,scale=1){
  canvas.width=Math.max(1,Math.round(s.width*scale));canvas.height=Math.max(1,Math.round(s.height*scale));
@@ -120,7 +129,7 @@ export function draw(canvas:HTMLCanvasElement,s:Sheet,assets:Awaited<ReturnType<
   if(s.mark==='proof')hits.push({...box(actual.x+k,actual.y+k,k*6,k*2),layer:'sticker'});
   else for(const edge of [actual.y,actual.y+actual.h-k*2])hits.push({...box(actual.x,edge,actual.w,k*2),layer:'sticker'});
  }
- const body=(b:Rect)=>{if(assets.camera)cameraArt(c,assets.material,assets.camera,assets.photos[0],s.photos[0],place('camera',b));};
+ const body=(b:Rect)=>{if(assets.camera)cameraArt(c,assets.rear,assets.camera,assets.photos[0],s.photos[0],place('camera',b));};
  function caption(value:string,x:number,y:number,size:number,max:number,family=mono,align:CanvasTextAlign='left'){
   if(!value)return;
   c.font='400 '+size+'px '+family;
@@ -139,8 +148,8 @@ export function draw(canvas:HTMLCanvasElement,s:Sheet,assets:Awaited<ReturnType<
   const top=boxes[0].y;
   caption(s.title,w/2,top*.14,u*.044,w-left*2,serif,'center');
   body(box(w*.19,top*.25,w*.62,top*.49));
-  if(!assets.camera)caption(s.signature||model,w/2,top*.51,u*.034,w-left*2,serif,'center');
-  c.fillStyle=muted;caption([assets.camera?s.signature:'',model,meta].filter(Boolean).join('   ·   '),w/2,top*.86,u*.023,w-left*2,mono,'center');
+  if(!assets.camera)caption(model,w/2,top*.51,u*.034,w-left*2,serif,'center');
+  c.fillStyle=muted;caption([s.signature,assets.camera?model:'',meta].filter(Boolean).join('   ·   '),w/2,top*.86,u*.023,w-left*2,mono,'center');
  }else{
   caption(s.title,left,m+u*.052,u*.048,w*.70,serif);
   c.fillStyle=muted;caption(s.template==='pair'?'DIPTYCH':'CONTACT SHEET',w-left,m+u*.052,u*.019,w*.26,mono,'right');
