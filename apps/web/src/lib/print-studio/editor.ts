@@ -11,16 +11,16 @@ export async function startEditor(root:HTMLElement){
  const query=new URLSearchParams(location.search).get('template');
  const defaultTemplate=()=>mobile.matches?'finder':'note';
  let sheet=newSheet(query||defaultTemplate(),catalog),storageOK=true;
- const proof=q<HTMLImageElement>('.fe-proof');
+ const proof=q<HTMLImageElement>('.fe-proof');let showProof=true;
  const setProof=()=>{const src=templateProof(sheet.template);if(proof.getAttribute('src')!==src)proof.src=src;proof.style.aspectRatio=sheet.width+'/'+sheet.height;};
  setProof();
  try{
   const saved=await readDraft('session');
   if(saved?.sheet.version===1&&saved.sheet.photos.length===4){
-   if(query)await writeDraft(saved.sheet.id,saved.sheet);else {sheet=restoreSheet(saved.sheet,catalog);proof.hidden=true;}
+   if(query)await writeDraft(saved.sheet.id,saved.sheet);else {sheet=restoreSheet(saved.sheet,catalog);showProof=false;}
   }
  }catch{storageOK=false;}
- setProof();
+ setProof();proof.hidden=!showProof;
  let slot=0,tool='materials',brand='全部',materialView='',viewZoom=1,frame=0,renderVersion=0,saveTimer=0,group='',uploadVersion=0;
  let assets:Awaited<ReturnType<typeof prepare>>|undefined;
  let paintedSheet:Sheet|undefined,paintedBody:string|undefined;

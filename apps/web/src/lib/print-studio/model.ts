@@ -7,7 +7,7 @@ export const templates = [
 export type TemplateId = typeof templates[number]['id'];
 export const W = '/lab/print-studio/';
 export const editor = W+'editor/';
-export const templateProof=(id:TemplateId)=>'/images/print-studio/'+id+'.webp'+(id==='finder'?'?body=ilce-7cm2':'');
+export const templateProof=(id:TemplateId)=>'/images/print-studio/'+(id==='finder'?'finder-a7c-ii':id)+'.webp';
 export const templateFor = (id: string) => templates.find(t=>t.id===id) ?? templates[0];
 export const papers = [
  ['瓷白','#ffffff'],['画册纸','#f4f1e9'],['砂岩','#d8cbb9'],['雾蓝','#d4dfe1'],['鼠尾草','#c4c9ba'],['炭黑','#24282b']
