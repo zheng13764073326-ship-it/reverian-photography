@@ -93,15 +93,15 @@ function setFace(value:boolean){
 function sizePaper(){
  if(!dialog.open)return;
  const a=links[index],ratio=Number(a.dataset.photoWidth)/Number(a.dataset.photoHeight)||1.5;
- const narrow=innerWidth<=600,short=innerHeight<=500,border=narrow?8:12;
+ const narrow=innerWidth<=600,short=innerHeight<=500;
  // Leave room for captions on photographs without a separate note back.
  const baseBottom=short?70:narrow?94:80;
  const footerSpace=isStory?0:Math.ceil(footer.getBoundingClientRect().height+(parseFloat(getComputedStyle(footer).bottom)||0)+24);
  dialog.style.setProperty('--viewer-footer-space',`${footerSpace}px`);
  const extraBottom=Math.max(0,footerSpace-baseBottom);
  const availableWidth=Math.min(1120,innerWidth-(short?140:narrow?40:160)),availableHeight=Math.max(100,innerHeight-(short?150:narrow?230:160)-extraBottom);
- const w=Math.min(availableWidth,(availableHeight-border*2)*ratio+border*2);
- frontHeight=(w-border*2)/ratio+border*2;
+ const w=Math.min(availableWidth,availableHeight*ratio);
+ frontHeight=w/ratio;
  backHeight=Math.min(availableHeight,Math.max(frontHeight,Math.min(540,availableHeight)));
  frontWidth=w;backWidth=short?availableWidth:w;
  stage.style.width=`${flipped?backWidth:frontWidth}px`;stage.style.height=`${flipped?backHeight:frontHeight}px`;
@@ -231,8 +231,8 @@ image.addEventListener('touchend',event=>{if(!start)return;const t=event.changed
  #lightbox.paper-view #photo-paper{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.22,.75,.2,1)}
  #lightbox.story-view #photo-paper{cursor:pointer}
  #lightbox.paper-view #photo-paper.is-flipped{transform:rotateY(180deg)}
- #lightbox.paper-view #paper-front,#lightbox.paper-view #paper-back{display:flex;position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 20px 65px rgba(57,47,30,.19),0 1px 3px rgba(57,47,30,.12);border:12px solid #fffcf7}
- #lightbox.paper-view #paper-front{align-items:center;justify-content:center;background-color:#EAE8E0;background-size:contain;background-repeat:no-repeat;background-position:center}
+ #lightbox.paper-view #paper-front,#lightbox.paper-view #paper-back{display:flex;position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 20px 65px rgba(57,47,30,.19),0 1px 3px rgba(57,47,30,.12)}
+ #lightbox.paper-view #paper-front{align-items:center;justify-content:center;background-size:contain;background-repeat:no-repeat;background-position:center}
  #lightbox.paper-view #viewer-image{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
  #lightbox.paper-view #paper-back{transform:rotateY(180deg);background:#f2eee4;isolation:isolate;flex-direction:column;padding:clamp(20px,3vw,44px);overflow:hidden;gap:22px}
  #paper-back::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.19;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23847760' filter='url(%23n)' opacity='.18' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
@@ -254,7 +254,6 @@ image.addEventListener('touchend',event=>{if(!start)return;const t=event.changed
  @media(max-width:600px){
   #lightbox.paper-view{padding:76px 20px 94px;padding-bottom:max(94px,var(--viewer-footer-space,0px))}
   #lightbox.paper-view footer{bottom:65px;left:22px;right:22px}
-  #lightbox.paper-view #paper-front,#lightbox.paper-view #paper-back{border-width:8px}
   #lightbox.paper-view #paper-back{padding:22px;gap:18px}
   #paper-stamp{width:58px;height:58px}
   #paper-story{font-size:17px;line-height:1.9}
