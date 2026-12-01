@@ -1,9 +1,0 @@
----
-import {W,editor} from '../lib/print-studio/model';
-interface Props {active:'home'|'editor'}
-const {active}=Astro.props;
----
-<header class="folio-nav">
- <a class="folio-brand" href={W} aria-label="Reverian 摄影排版室主页"><span class="folio-monogram" aria-hidden="true">R</span><strong>Reverian</strong><span class="folio-brand-caption">摄影排版室</span></a>
- <nav aria-label="排版室导航"><a href={W} aria-current={active==='home'?'page':undefined}>主页</a><a href={editor} aria-current={active==='editor'?'page':undefined}>工作台</a><a class="folio-lab-link" href="/lab/" aria-label="返回光学实验室">实验室 ↗</a></nav>
-</header>

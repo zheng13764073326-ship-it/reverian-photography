@@ -148,7 +148,7 @@ export async function startEditor(root:HTMLElement){
    status('已导入 '+imported.length+' 张照片。');if(mode==='place'&&mobile.matches)closePanel();
   }catch{status('照片读取失败，请尝试 JPEG、PNG、WebP 或 AVIF。');}
  }
- function setTheme(dark:boolean){root.toggleAttribute('data-dark',dark);root.closest('main')?.toggleAttribute('data-studio-dark',dark);q('[data-act=theme]').setAttribute('aria-pressed',String(dark));}
+ function setTheme(dark:boolean){root.toggleAttribute('data-dark',dark);q('[data-act=theme]').setAttribute('aria-pressed',String(dark));}
  try{setTheme(localStorage.getItem('reverian-studio-theme')==='dark');}catch{setTheme(false);}
  function pageControls(){
   const index=pageNumber(sheet),count=index+1+(sheet.after?.length??0),signature=index+'/'+count;

@@ -32,8 +32,8 @@ const shareImage=Astro.props.shareImage || (settings.seo.shareImage?imageUrl(set
  <ExposureTransition/>
  </head><body id="top" class:list={[{'is-home':home,'is-collection':collection,'is-lab':lab}]}>
  {home && <ApertureIntro name={settings.photographer}/>}
- <a class="skip-link" href="#main">跳到正文</a>{!Astro.props.studio && <Header home={home}/>}
- <main id="main" tabindex="-1"><slot/></main>
+ <a class="skip-link" href="#main">跳到正文</a><Header home={home}/>
+ <main id="main" tabindex="-1" class:list={[{'studio-main':Astro.props.studio}]}><slot/></main>
  {Astro.props.studio!=='editor' && <Footer demo={mode==='demo'}/>}
  <PhotoOptics/><Lightbox/><ImageLoading/><HoverFeedback/><ScrollReveal/>
  </body></html>

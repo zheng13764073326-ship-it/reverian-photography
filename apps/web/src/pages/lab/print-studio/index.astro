@@ -1,6 +1,5 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import StudioNav from '../../../components/PrintStudioNav.astro';
 import {catalog} from '../../../data/print-studio';
 import {editor,templateFor} from '../../../lib/print-studio/model';
 import {albums,albumProof} from '../../../lib/print-studio/albums';
@@ -8,7 +7,6 @@ import '../../../styles/print-studio.css';
 const fan=[2,6,5,0,1,4];
 ---
 <Base title="摄影排版室" description="翻阅挽风的摄影画册，选择同款版式，将自己的照片、机背与拍摄参数排成册页。" lab studio="home">
- <StudioNav active="home"/>
  <div class="folio-home">
   <header class="folio-hero">
    <h1 lang="en" aria-label="Collect the light. Edit the sequence."><span>Collect the light.</span><span>Edit the sequence.</span></h1>
