@@ -1,0 +1,38 @@
+export const templates = [
+  {id:'note', name:'光影注脚', kind:'照片与参数', width:1440, height:1120, count:1},
+  {id:'finder', name:'机背取景', kind:'机身与画面', width:1080, height:1440, count:1},
+  {id:'pair', name:'双联散页', kind:'两张照片的对话', width:1600, height:1080, count:2},
+  {id:'contact', name:'接触印样', kind:'四格影像索引', width:1200, height:1440, count:4},
+] as const;
+export type TemplateId = typeof templates[number]['id'];
+export const W = '/lab/print-studio/';
+export const editor = W+'editor/';
+export const templateFor = (id: string) => templates.find(t=>t.id===id) ?? templates[0];
+export const papers = [
+ ['瓷白','#ffffff'],['画册纸','#f4f1e9'],['砂岩','#d8cbb9'],['雾蓝','#d4dfe1'],['鼠尾草','#c4c9ba'],['炭黑','#24282b']
+] as const;
+export const marks = [['none','无贴纸'],['corners','取景框'],['film','胶片齿孔'],['proof','校样章']] as const;
+export type Paper = 'plain'|'grain'|'linen';
+export type Mark = typeof marks[number][0];
+export const layers=[['photos','照片'],['camera','机身'],['text','文字'],['sticker','贴纸']] as const;
+export type Layer=typeof layers[number][0];
+export type Offset={x:number;y:number};
+export interface Exposure { camera:string; focal:string; aperture:string; shutter:string; iso:string }
+export const emptyExposure = ():Exposure=>({camera:'',focal:'',aperture:'',shutter:'',iso:''});
+export interface Photo {src:string; title:string; exposure:Exposure; zoom:number; x:number; y:number}
+export interface Sample {src:string; thumb:string; title:string; alt:string; exposure?:Partial<Exposure>}
+export interface Material {id:string; name:string; brand:string; image:string; back?:'closed'|'open'}
+export interface Catalog {samples:Sample[]; materials:Material[]}
+export interface Sheet {
+ version:1; id:string; name:string; template:TemplateId; width:number; height:number; color:string;
+ paper:Paper; grain:number; margin:number; camera:string; showCamera:boolean; showExposure:boolean;
+ title:string; signature:string; mark:Mark; photos:Photo[]; offsets?:Partial<Record<Layer,Offset>>;
+}
+export const samplePhoto=(s:Sample):Photo=>({src:s.src,title:s.title,exposure:{...emptyExposure(),...s.exposure},zoom:1,x:.5,y:.5});
+export function newSheet(id:string,catalog:Catalog):Sheet{
+ const t=templateFor(id);
+ return {version:1,id:crypto.randomUUID(),name:t.name,template:t.id,width:t.width,height:t.height,color:'#ffffff',paper:'plain',grain:.45,
+  margin:3.5,camera:t.id==='finder'?'gh5-closed':'sony-a7c-ii',showCamera:t.count===1,showExposure:true,title:catalog.samples[0].title,signature:'',mark:'none',
+  photos:catalog.samples.slice(0,4).map(samplePhoto)};
+}
+export const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));

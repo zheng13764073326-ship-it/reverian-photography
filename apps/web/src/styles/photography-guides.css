@@ -125,7 +125,7 @@
 .photography-guides .pg-tools{position:relative;background:var(--pg-dark);color:var(--pg-light);padding:62px 0 68px;box-shadow:0 0 0 100vmax var(--pg-dark);clip-path:inset(0 -100vmax)}
 .photography-guides .pg-tools .pg-section-heading{margin-bottom:32px}
 .photography-guides .pg-tools .pg-section-heading p{font:400 13px/1.8 var(--sans);letter-spacing:0;color:var(--pg-dark-muted)}
-.photography-guides .pg-tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.photography-guides .pg-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .photography-guides .pg-tool-card{display:flex;flex-direction:column;border:1px solid #ffffff1f;border-radius:3px;padding:28px;transition:transform .3s,border-color .3s;min-width:0}
 .photography-guides .pg-tool-index{font:400 10px/1.8 var(--mono);letter-spacing:.08em;color:var(--pg-dark-muted)}
 .photography-guides .pg-tool-card h3{font:400 25px/1.5 var(--serif-zh);margin:20px 0 14px}

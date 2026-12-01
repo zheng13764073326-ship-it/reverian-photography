@@ -1,0 +1,23 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Preview from '../../../components/PrintTemplatePreview.astro';
+import {catalog} from '../../../data/print-studio';
+import {templates,editor} from '../../../lib/print-studio/model';
+import '../../../styles/print-studio.css';
+const fan=[2,3,0,4,1];
+---
+<Base title="摄影排版室" description="用自己的照片制作机背取景、双联画和摄影印样，调整纸色与拍摄注脚，保存草稿并导出图片。" lab>
+ <div class="folio-home">
+  <nav class="folio-local" aria-label="摄影排版室导航"><a href="/lab/">← 光学实验室</a><span><a href="#templates">精选版式</a><a href={editor}>工作台 ↗</a></span></nav>
+  <header class="folio-hero">
+   <p class="folio-kicker">OPTICAL LAB // 05</p>
+   <h1>摄影排版室</h1>
+   <p class="folio-lead">把照片、机身和快门那一刻的参数，排成自己的一页。</p>
+   <a class="folio-enter" href={editor}>进入工作台 <span aria-hidden="true">↗</span></a>
+   <div class="folio-fan" aria-hidden="true">{fan.map((idx,i)=><figure style={'--i:'+i}><img src={catalog.samples[idx].thumb} width="440" height="300" alt={catalog.samples[idx].alt} loading="lazy" decoding="async"/></figure>)}</div>
+  </header>
+  <section class="folio-templates" id="templates"><div class="folio-section-head"><h2>精选版式</h2><span>任选一张开始编辑</span></div>
+   <div class="folio-cards">{templates.map(t=><a href={editor+'?template='+t.id} class="folio-card"><Preview id={t.id}/><div><h3>{t.name}</h3><span aria-hidden="true">↗</span></div><p>{t.kind} · {t.count} 张照片</p></a>)}</div>
+  </section>
+ </div>
+</Base>

@@ -56,7 +56,7 @@ test('weather requests abort on timeout and reject HTTP failures',async()=>{
 });
 test('guide outlines and AI studies include real source/artwork pairs',async()=>{
   const guides=JSON.parse(await readFile(new URL('guides.json',dataDir),'utf8'));
-  assert.deepEqual(guides.map((g:any)=>g.title),['相机选择','镜头选择','焦距逻辑','曝光三角']);
+  assert.deepEqual(guides.map((g:any)=>g.title),['相机选购','镜头搭配','焦距与视角','曝光控制']);
   assert.equal(new Set(guides.map((g:any)=>g.id)).size,4);
   for(const guide of guides){assert.ok(guide.summary&&guide.tag&&guide.readTime);assert.ok(guide.content.length>=3);assert.ok(guide.content.every((section:any)=>section.heading&&section.points.length));}
   const prompts=JSON.parse(await readFile(new URL('prompts.json',dataDir),'utf8'));
