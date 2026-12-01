@@ -51,6 +51,7 @@
 .fe-orient,.fe-zoom{justify-content:flex-start;gap:4px}.fe-orient button{padding:5px 9px;border-radius:2px;font-size:12px}.fe-zoom output{font-size:11px;min-width:35px;text-align:center}.fe-zoom button{font-size:16px}
 .fe-board-tools .fe-move{font-size:12px;padding:5px 8px;border:1px solid var(--fl);border-radius:3px;margin-left:auto;white-space:nowrap}.fe-move[aria-pressed=true]{background:#e9e0cd}
 .fe-sheet{position:relative}.fe-outlines{position:absolute;inset:0;pointer-events:none;overflow:hidden}.fe-outlines i{position:absolute;border:1px dashed #ae8644;box-shadow:inset 0 0 0 1px #fff8}
+.fe-proof{width:100%;height:auto;object-fit:contain;background:#fff;box-shadow:0 2px 9px #34322425}.fe-sheet[data-preview=loading] #fe-canvas,.fe-sheet:not([data-preview]) .fe-proof{display:none}
 .fe-layer-options{margin-top:18px;padding:12px 0 0;border-top:1px solid var(--fl)}.fe-layer-options summary{font-size:13px;cursor:pointer}.fe-nudge{display:flex;gap:4px}.fe-nudge button{border:1px solid var(--fl);padding:3px 6px;font-size:12px}
 .fe-board{min-width:0;min-height:0;position:relative;background:var(--desk)}.fe-board-scroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain}
 .fe-mat{min-width:100%;min-height:100%;width:max-content;display:grid;place-items:center;padding:22px 16px}

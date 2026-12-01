@@ -95,11 +95,12 @@ function sticker(c:CanvasRenderingContext2D,s:Sheet,b:Rect){
  }
  c.restore();
 }
-export async function prepare(s:Sheet,cat:Catalog){
+export async function prepare(s:Sheet,cat:Catalog,preview=false){
  const material=cat.materials.find(m=>m.id===s.camera)??cat.materials[0];
  const count=templateFor(s.template).count;
  const drawCamera=s.showCamera;
- const [photos,camera]=await Promise.all([Promise.all(s.photos.slice(0,count).map(p=>loadImage(p.src))),drawCamera?loadImage(material.image):undefined]);
+ const photosToLoad=s.photos.slice(0,count).map(p=>preview?(cat.samples.find(sample=>sample.src===p.src)?.thumb??p.src):p.src);
+ const [photos,camera]=await Promise.all([Promise.all(photosToLoad.map(loadImage)),drawCamera?loadImage(material.image):undefined]);
  return {photos,material,camera};
 }
 export function draw(canvas:HTMLCanvasElement,s:Sheet,assets:Awaited<ReturnType<typeof prepare>>,scale=1){

@@ -9,14 +9,19 @@ export async function startEditor(root:HTMLElement){
  const input=(s:string)=>q<HTMLInputElement>(s),canvas=q<HTMLCanvasElement>('#fe-canvas'),stage=q('.fe-board-scroll');
  const mobile=matchMedia('(max-width:850px)'),dialog=q<HTMLDialogElement>('#fe-export');
  const query=new URLSearchParams(location.search).get('template');
- let sheet=newSheet(query||'note',catalog),storageOK=true;
+ const defaultTemplate=()=>mobile.matches?'finder':'note';
+ let sheet=newSheet(query||defaultTemplate(),catalog),storageOK=true;
+ const proof=q<HTMLImageElement>('.fe-proof');
+ const setProof=()=>{const src='/images/print-studio/'+sheet.template+'.webp';if(proof.getAttribute('src')!==src)proof.src=src;proof.style.aspectRatio=sheet.width+'/'+sheet.height;};
+ setProof();
  try{
   const saved=await readDraft('session');
   if(saved?.sheet.version===1&&saved.sheet.photos.length===4){
    if(query)await writeDraft(saved.sheet.id,saved.sheet);else sheet=saved.sheet;
   }
  }catch{storageOK=false;}
- let slot=0,tool='materials',brand='全部',viewZoom=1,frame=0,renderVersion=0,saveTimer=0,group='',uploadVersion=0;
+ setProof();
+ let slot=0,tool='materials',brand=catalog.materials.find(m=>m.id===sheet.camera)?.brand??'全部',viewZoom=1,frame=0,renderVersion=0,saveTimer=0,group='',uploadVersion=0;
  let assets:Awaited<ReturnType<typeof prepare>>|undefined;
  let moving=false,hits:HitBox[]=[],selected=new Set<Layer>(['photos']);
  const undo:Sheet[]=[],redo:Sheet[]=[];
@@ -34,7 +39,14 @@ export async function startEditor(root:HTMLElement){
   cancelAnimationFrame(frame);
   frame=requestAnimationFrame(async()=>{
    const snapshot=sheet;
-   try{const ready=await prepare(snapshot,catalog);if(version!==renderVersion)return;assets=ready;hits=draw(canvas,snapshot,ready,previewScale(snapshot));outlines();}
+   try{
+    const ready=await prepare(snapshot,catalog,true);if(version!==renderVersion)return;
+    assets=ready;hits=draw(canvas,snapshot,ready,previewScale(snapshot));outlines();
+    if(q('.fe-sheet').hasAttribute('data-preview')){
+     q('.fe-sheet').removeAttribute('data-preview');
+     if(q('[data-status]').textContent==='正在准备画布…')status(storageOK?'就绪 · 照片在本机处理':'浏览器无法保存草稿，仍可导出图片。');
+    }
+   }
    catch{if(version===renderVersion)status('有一张图像未能载入，请重新选择照片或机身。');}
   });
  }
@@ -117,7 +129,7 @@ export async function startEditor(root:HTMLElement){
   const host=q('[data-material-list]');host.replaceChildren();q('[data-material-empty]').hidden=!!matches.length;
   for(const m of matches){
    const b=document.createElement('button'),im=new Image(),label=document.createElement('span');b.dataset.material=m.id;b.setAttribute('aria-pressed',String(sheet.showCamera&&sheet.camera===m.id));
-   im.src=m.image;im.loading='lazy';im.decoding='async';im.alt='';im.width=110;im.height=65;
+   im.loading='lazy';im.decoding='async';im.fetchPriority='low';im.alt='';im.width=110;im.height=65;im.src=m.image;
    if(m.back==='closed'){const clip=document.createElement('div');clip.className='fe-back-thumb';clip.append(im);b.append(clip);}else b.append(im);
    label.textContent=m.name;b.append(label);host.append(b);
   }
@@ -139,6 +151,7 @@ export async function startEditor(root:HTMLElement){
   if(id!=='canvas'){
    q('[data-panel-title]').textContent=q('[data-tool="'+id+'"]').getAttribute('aria-label');
    for(const p of all('[data-panel]'))p.hidden=p.dataset.panel!==id;
+   if(id==='materials'&&!q('[data-material-list]').childElementCount)materials();
    if(id==='drafts')void drafts();
   }
   pressed('[data-tool]',b=>b.dataset.tool===id);
@@ -172,7 +185,7 @@ export async function startEditor(root:HTMLElement){
  }
  async function load(id?:string){
   try{
-   const doc=id?(await readDraft(id))?.sheet:newSheet('note',catalog);if(!doc)return;
+   const doc=id?(await readDraft(id))?.sheet:newSheet(defaultTemplate(),catalog);if(!doc)return;
    if(undo.length)await writeDraft(sheet.id,sheet);
    undo.length=redo.length=0;group='';sheet=doc;slot=0;viewZoom=1;sync();autosave();window.history.replaceState(null,'',editor);
    status(id?'已打开草稿。':'已新建作品。');if(mobile.matches)closePanel();else void drafts();
@@ -292,8 +305,8 @@ export async function startEditor(root:HTMLElement){
  mobile.addEventListener('change',()=>{closePanel();if(!mobile.matches)selectTool('materials');});
  new ResizeObserver(fit).observe(stage);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveTimer)void flush();});
- materials();if(!mobile.matches)selectTool('materials');else closePanel();sync();
+ if(!mobile.matches)selectTool('materials');else closePanel();sync();
  const fontText=()=>sheet.title+sheet.signature+sheet.photos[0].exposure.camera+'摄影排版光影0123456789';
  await Promise.allSettled([document.fonts.load('16px "Noto Serif SC Variable"',fontText()),document.fonts.load('12px "JetBrains Mono"','ISO 80 mm 1/500')]);
- document.fonts.addEventListener('loadingdone',paint);paint();status(storageOK?'就绪 · 照片在本机处理':'浏览器无法保存草稿，仍可导出图片。');
+ document.fonts.addEventListener('loadingdone',paint);paint();
 }
