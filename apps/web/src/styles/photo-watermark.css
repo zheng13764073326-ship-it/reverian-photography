@@ -29,10 +29,12 @@
 .wm legend { margin-bottom: 12px; }
 .wm-field { display: grid; gap: 4px; margin-bottom: 10px; }
 .wm-field span, .wm-height, .wm-exposure summary { font: 14px/1.55 var(--sans); }
-.wm-field input {
+.wm-field input, .wm-field select {
   width: 100%; min-width: 0; padding: 8px 11px; color: #262b26; border: 1px solid #d3d3c8;
   background: #fcfbf6; border-radius: 4px; font: 15px/1.5 var(--sans);
 }
+.wm-field[hidden] { display: none; }
+#wm-date-field { grid-column: 1 / -1; }
 .wm-field input:disabled { color: #61645c; opacity: 1; }
 .wm-exposure { padding: 7px 0; margin-top: 4px; border-block: 1px solid var(--line); }
 .wm-exposure summary { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; cursor: pointer; }
@@ -56,12 +58,12 @@
   display: block; width: auto; height: auto; max-width: 100%; max-height: 58vh;
   box-shadow: 0 6px 22px #27342421;
 }
-.wm :is(button, input, summary):focus-visible { outline: 2px solid #587361; outline-offset: 3px; }
+.wm :is(button, input, select, summary):focus-visible { outline: 2px solid #587361; outline-offset: 3px; }
 @media (max-width: 720px) {
   .wm { width: calc(100% - 36px); padding-top: calc(var(--header) + 20px); }
   .wm-heading { margin-bottom: 16px; }
   .wm-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "upload" "preview" "settings"; gap: 22px; }
   .wm-mat { min-height: 160px; padding: 14px; }
   #wm-preview { max-height: 48vh; }
-  .wm-settings input[type=text] { font-size: 16px; }
+  .wm-settings input[type=text], .wm-field select { font-size: 16px; }
 }

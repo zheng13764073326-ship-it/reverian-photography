@@ -1,21 +1,22 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import '../../../styles/photo-watermark.css';
+import {frameStyles} from '../../../lib/watermark-brands';
 const fields = [
  ['brand','品牌或署名','输入品牌或你的名字'],
- ['camera','相机型号','相机型号'],
+ ['camera','设备型号','设备型号'],
  ['lens','镜头型号','镜头型号'],
 ];
 const exposure = [['focal','焦距','mm'],['aperture','光圈','f/'],['shutter','快门','秒或分数'],['iso','感光度','ISO']];
 ---
 <Base title="摄影排版室" description="为照片添加底部水印，读取相机、镜头和拍摄参数，保存为 JPG。" lab>
  <article class="wm" id="watermark-studio">
-  <header class="wm-heading"><h1>摄影排版室</h1><p>为照片加一条底部水印。</p></header>
+  <header class="wm-heading"><h1>摄影排版室</h1><p>按相机或手机品牌，为照片加一条底部水印。</p></header>
   <div class="wm-layout">
    <section class="wm-import" aria-label="导入照片">
-    <input id="wm-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden />
+    <input id="wm-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic,.heif,image/heic,image/heif" hidden />
     <div class="wm-actions"><button type="button" id="wm-pick">选择照片</button><button type="button" id="wm-save" disabled>保存 JPG</button></div>
-    <span>JPG、PNG、WebP · 在本机处理</span>
+    <span>JPG、PNG、WebP · HEIC 取决于浏览器支持 · 在本机处理</span>
     <p id="wm-status" role="status" aria-live="polite"></p>
    </section>
    <figure class="wm-preview">
@@ -25,11 +26,16 @@ const exposure = [['focal','焦距','mm'],['aperture','光圈','f/'],['shutter',
     </div>
    </figure>
    <section class="wm-settings" aria-label="水印设置">
+    <label class="wm-field"><span>底栏样式</span><select id="wm-frame">
+     <option value="auto">自动匹配品牌</option>
+     {Object.entries(frameStyles).map(([id,profile])=><option value={id}>{profile.label}</option>)}
+    </select></label>
     <fieldset id="wm-fields" disabled>
      <legend>水印内容</legend>
      {fields.map(([key,label,hint])=><label class="wm-field"><span>{label}</span><input type="text" data-meta={key} maxlength="100" placeholder={hint} autocomplete="off" /></label>)}
      <details class="wm-exposure"><summary>拍摄参数</summary><div>
       {exposure.map(([key,label,hint])=><label class="wm-field"><span>{label}</span><input type="text" data-meta={key} maxlength="32" placeholder={hint} autocomplete="off" /></label>)}
+      <label class="wm-field" id="wm-date-field" hidden><span>拍摄时间</span><input type="text" data-meta="captured" maxlength="32" autocomplete="off" /></label>
      </div></details>
      <label class="wm-height"><span>水印高度 <output id="wm-percent" for="wm-height">12%</output></span><input id="wm-height" type="range" min="8" max="16" step="1" value="12" /></label>
     </fieldset>

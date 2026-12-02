@@ -1,33 +1,15 @@
-type Metadata = {
- brand: string; camera: string; lens: string;
- focal: string; aperture: string; shutter: string; iso: string;
-};
-type Source = { image: HTMLImageElement; name: string; url: string };
+import {frameStyles,type FrameId,type WatermarkMetadata as Metadata} from './watermark-brands';
+import {readMetadata} from './watermark-metadata';
+import {paintFrame,exposureLine} from './watermark-frame';
+
+type Source = { device:FrameId; originalModel:string; image: HTMLImageElement; name: string; url: string };
 const demo: Metadata = {
  brand:'SONY', camera:'ILCE-7CM2', lens:'E 28-200mm F2.8-5.6 A071',
- focal:'80', aperture:'11', shutter:'1/500', iso:'100'
+ focal:'80', aperture:'11', shutter:'1/500', iso:'100', captured:''
 };
 
-async function readMetadata(file: File): Promise<Metadata> {
- const exif = await import('exifr')
-  .then(reader => reader.parse(file, ['Make','Model','LensModel','FocalLength','FNumber','ExposureTime','ISO']))
-  .catch(() => undefined);
- const text = (value: unknown) => typeof value === 'string' ? value.trim() : '';
- const number = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value > 0
-  ? String(Number(value.toFixed(3))) : '';
- const make = text(exif?.Make), seconds = Number(exif?.ExposureTime);
- const reciprocal = 1 / seconds, denominator = Math.round(reciprocal);
- const shutter = seconds > 0 && seconds < 1 && Math.abs(reciprocal-denominator) < reciprocal*.015
-  ? '1/'+denominator : number(seconds);
- return {
-  brand: /^NIKON CORPORATION$/i.test(make) ? 'Nikon' : make,
-  camera: text(exif?.Model), lens: text(exif?.LensModel), focal: number(exif?.FocalLength),
-  aperture: number(exif?.FNumber), shutter, iso: number(exif?.ISO)
- };
-}
-
 // Use the same coordinates for the screen proof and the full-resolution JPEG.
-function render(canvas: HTMLCanvasElement, image: HTMLImageElement, meta: Metadata, percent: number, preview: boolean) {
+function render(canvas: HTMLCanvasElement, image: HTMLImageElement, meta: Metadata, percent: number, preview: boolean, frame:FrameId, device:FrameId, originalModel:string) {
  const sourceWidth = image.naturalWidth, sourceHeight = image.naturalHeight;
  const strip = Math.max(1, Math.round(sourceWidth * percent / 100));
  const scale = preview ? Math.min(1, 1600 / Math.max(sourceWidth, sourceHeight+strip)) : 1;
@@ -44,6 +26,10 @@ function render(canvas: HTMLCanvasElement, image: HTMLImageElement, meta: Metada
  const unit = width / 1000, barHeight = (canvas.height-photoHeight)/unit, mid = barHeight/2;
  ctx.translate(0,photoHeight);
  ctx.scale(unit,unit);
+ if(frame!=='sony'){
+  paintFrame(ctx,meta,frame,device,originalModel,barHeight);
+  return;
+ }
  ctx.fillStyle = '#dedede';
  ctx.fillRect(0,0,1000,barHeight);
  ctx.textBaseline = 'middle';
@@ -51,12 +37,7 @@ function render(canvas: HTMLCanvasElement, image: HTMLImageElement, meta: Metada
  const typography = Math.min(1.15,barHeight/120);
  const sans = 'Arial, sans-serif';
  const font = (size: number, bold=false) => (bold?'700 ':'500 ')+(size*typography)+'px '+sans;
- const params = [
-  meta.focal && (/mm$/i.test(meta.focal)?meta.focal:meta.focal+'mm'),
-  meta.aperture && 'f/'+meta.aperture.replace(/^[fƒ]\s*\/?\s*/i,''),
-  meta.shutter && (/^\d+(?:[.,]\d+)?$/.test(meta.shutter)?meta.shutter+'s':meta.shutter),
-  meta.iso && 'ISO'+meta.iso.replace(/^ISO\s*/i,'')
- ].filter(Boolean).join('  ');
+ const params = exposureLine(meta);
  const pad = 33, right = 1000-pad;
  ctx.font = font(19);
  const paramWidth = Math.min(400, ctx.measureText(params).width);
@@ -108,17 +89,24 @@ export function startWatermarkStudio() {
  const save=get<HTMLButtonElement>('save'), fields=get<HTMLFieldSetElement>('fields');
  const preview=get<HTMLCanvasElement>('preview'), height=get<HTMLInputElement>('height');
  const percent=get<HTMLOutputElement>('percent'), caption=get('caption'), status=get('status');
+ const frame=get<HTMLSelectElement>('frame');
+ const activeFrame=():FrameId=>frame.value==='auto'?source?.device??'sony':frame.value as FrameId;
+ const dateField=get('date-field');
+ const usesCaptureDate=(id:FrameId)=>['film','mobile','imprint','split'].includes(frameStyles[id].layout);
  const inputs=[...fields.querySelectorAll<HTMLInputElement>('[data-meta]')];
  let metadata={...demo}, source:Source|undefined, revision=0, loading=false, exporting=false;
  const example=new Image();
  const draw=()=>{
   const image=source?.image ?? example;
-  if (image.complete && image.naturalWidth) render(preview,image,metadata,Number(height.value),true);
+  const id=activeFrame();
+  if (image.complete && image.naturalWidth) render(preview,image,metadata,Number(height.value),true,id,source?.device??id,source?.originalModel??metadata.camera);
+  dateField.hidden=!usesCaptureDate(id);
   percent.value=height.value+'%';
  };
  function sync(){
   fields.disabled=!source || loading || exporting;
-  save.disabled=fields.disabled || !Object.values(metadata).some(Boolean);
+  frame.disabled=loading||exporting;
+  save.disabled=fields.disabled || !inputs.some(input=>!input.closest('[hidden]')&&input.value.trim());
   pick.disabled=exporting;
   pick.textContent=source?'更换照片':'选择照片';
  }
@@ -130,25 +118,40 @@ export function startWatermarkStudio() {
  example.onerror=()=>{if(!source&&!loading)status.textContent='请选择照片以查看水印预览。';};
  example.src='/images/ai-creations/coastal-atlas-original_thumb.webp';
 
+ frame.addEventListener('change',()=>{
+  const id=activeFrame();
+  if(!source){
+   metadata=id==='sony'?{...demo}:{...demo,brand:id==='neutral'?'Reverian':frameStyles[id].label,camera:frameStyles[id].sample,lens:''};
+   caption.textContent='示例 · '+frameStyles[id].label;
+   fill();
+  }else status.textContent='';
+  draw();sync();
+ });
+
  async function open(file:File){
   if(exporting)return;
   const id=++revision;
   loading=true;sync();status.textContent='正在读取照片…';
   const url=URL.createObjectURL(file);
+  const heic=/^image\/hei[cf](?:-sequence)?$/i.test(file.type)||/\.hei[cf]$/i.test(file.name);
   try {
-   if(!['image/jpeg','image/png','image/webp'].includes(file.type) &&
+   if(!heic && !['image/jpeg','image/png','image/webp'].includes(file.type) &&
       (file.type || !/\.(jpe?g|png|webp)$/i.test(file.name))) throw new Error('Unsupported format');
    const image=new Image();
    image.src=url;
    const [,tags]=await Promise.all([image.decode(),readMetadata(file)]);
    if(id!==revision)return;
-   render(preview,image,tags,Number(height.value),true);
+   render(preview,image,tags.metadata,Number(height.value),true,tags.device,tags.device,tags.metadata.camera);
    if(source)URL.revokeObjectURL(source.url);
-   source={image,name:file.name,url};metadata=tags;fill();
+   source={image,name:file.name,url,device:tags.device,originalModel:tags.metadata.camera};metadata=tags.metadata;
+   frame.value='auto';
+   frame.options[0].text='自动匹配 · '+frameStyles[tags.device].label;
+   fill();dateField.hidden=!usesCaptureDate(tags.device);
    caption.textContent=file.name;
-   status.textContent=Object.values(tags).some(Boolean)?'已读取拍摄信息，可直接保存或修改。':'这张照片没有可读的拍摄信息，填入署名即可保存。';
+   status.textContent=tags.device!=='neutral'?'已匹配 '+frameStyles[tags.device].label+' 底栏。':
+    Object.values(metadata).some(Boolean)?'未识别出品牌，已使用通用底栏。':'照片没有可读的拍摄信息，填入署名即可保存。';
   }catch{
-   if(id===revision)status.textContent='照片读取失败，请选择可打开的 JPG、PNG 或 WebP 文件。';
+   if(id===revision)status.textContent=heic?'此浏览器无法打开这张 HEIC / HEIF 照片，请转为保留拍摄信息的 JPG 后导入。':'照片读取失败，请选择可打开的 JPG、PNG 或 WebP 文件。';
   }finally{
    if(source?.url!==url)URL.revokeObjectURL(url);
    if(id===revision){loading=false;sync();}
@@ -169,7 +172,7 @@ export function startWatermarkStudio() {
   exporting=true;sync();status.textContent='正在生成 JPG…';
   const canvas=document.createElement('canvas');
   try {
-   render(canvas,source.image,metadata,Number(height.value),false);
+   render(canvas,source.image,metadata,Number(height.value),false,activeFrame(),source.device,source.originalModel);
    const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(
     result=>result && result.type==='image/jpeg'?resolve(result):reject(new Error('JPEG encoding failed')), 'image/jpeg',.96));
    const url=URL.createObjectURL(blob), link=document.createElement('a');
