@@ -57,7 +57,7 @@ export function setupOpticalLab(root:HTMLElement) {
     if(id==='sunset'){
       weather??=import('./lab-weather').then(module=>module.setupLabWeather(root.querySelector<HTMLElement>('[data-lab-panel="sunset"]')!));
       void weather.then(controller=>controller.ensure()).catch(()=>{
-        weather=undefined;root.querySelector<HTMLElement>('[data-weather-status]')!.textContent='观测模块暂未加载，请重新选择火烧云栏目或刷新页面。';
+        weather=undefined;root.querySelector<HTMLElement>('[data-weather-status]')!.textContent='观测模块暂未加载，请重新选择火烧云预测栏目或刷新页面。';
       });
     }
   }
