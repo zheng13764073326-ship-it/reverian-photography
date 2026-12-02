@@ -1,11 +1,79 @@
 ---
 import Photo from './Photo.astro';
+import {getArchiveStats} from '../lib/archive-stats';
+import {imageUrl} from '../lib/images';
 import type {Album} from '../lib/types';
-interface Props {album:Album;showExcerpt?:boolean}
-const {album,showExcerpt=true}=Astro.props;
-const count=new Set([album.cover.photo.id,...album.spreads.flatMap(s=>s.photos.map(p=>p.id))]).size;
+
+interface Props {
+ album: Album;
+ lead?: boolean;
+ compact?: boolean;
+ archive?: boolean;
+ sizes?: string;
+}
+const {album,lead=false,compact=false,archive=false}=Astro.props;
+const {frames}=getArchiveStats([album]);
+const sizes=Astro.props.sizes ?? (lead
+ ? '(max-width: 600px) calc(100vw - 40px), (max-width: 1000px) calc(100vw - 48px), (max-width: 1280px) calc(100vw - 80px), 1200px'
+ : '(max-width: 600px) calc(100vw - 40px), (max-width: 760px) calc(100vw - 48px), (max-width: 1000px) calc((100vw - 72px) / 2), (max-width: 1280px) calc((100vw - 104px) / 2), 588px');
 ---
-<article class="album-card"><a href={`/albums/${album.slug}/`}>
- <Photo photo={album.cover.photo} cover={album.cover} ratio={3/2} fit={album.slug==='kunming-2025'?'contain':'cover'} lightbox={false} caption={false} sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 1000px) calc(100vw - 48px), (max-width: 1280px) calc(100vw - 80px), 1200px"/>
- <div class="album-meta"><h3>{album.title}</h3><span>{album.date.slice(0,4)}</span></div><p class="album-location">{album.country} / {album.city} · {count} 张作品</p>{showExcerpt&&<p class="album-excerpt">{album.excerpt}</p>}
-</a></article>
+<article class:list={['album-card',{'album-card-lead':lead,'album-card-compact':compact}]}>
+ <a class="album-card-link" href={`/albums/${album.slug}/`} aria-label={`翻开影集：${album.title}，${frames} 张作品`}>
+  {compact ? <img class="album-thumbnail" src={imageUrl(album.cover.photo,480,album.cover,4/3)} width="480" height="360" loading="lazy" decoding="async" alt={album.cover.photo.alt}/>
+   : <Photo photo={album.cover.photo} cover={album.cover} ratio={3/2} fit={album.slug==='kunming-2025'?'contain':'cover'} lightbox={false} caption={false} sizes={sizes}/>}
+  <div class="album-card-caption">
+   <div class="album-card-copy">
+    <h3>{album.title}</h3>
+    <p class="album-card-count">{frames} 张作品</p>
+   </div>
+   <span class="album-card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 18 18 6M6 6h12v12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  </div>
+ </a>
+ {archive&&<div class="album-archive-note">
+  <p class="album-origin">{album.country} / {album.city} · {album.date.slice(0,4)}</p>
+  {album.excerpt&&<p>{album.excerpt}</p>}
+ </div>}
+</article>
+
+<style>
+ .album-card{min-width:0;container-type:inline-size}
+ .album-card-lead{grid-column:1/-1}
+ .album-card-link{
+  display:grid;position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid rgb(68 58 41 / .22);border-radius:8px;
+  background:#272921;background-clip:padding-box;color:#fff;
+ }
+ .album-card-link > :global(figure),.album-thumbnail,.album-card-caption,.album-card-link::before{grid-area:1/1}
+ .album-card-link::before{
+  content:"";z-index:1;pointer-events:none;
+  background:linear-gradient(0deg,rgb(12 14 13 / .88),rgb(12 14 13 / .70) 18%,rgb(12 14 13 / .30) 45%,transparent 78%);
+ }
+ .album-thumbnail{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+ .album-card-caption{
+  align-self:end;position:relative;z-index:2;display:flex;align-items:end;justify-content:space-between;
+  gap:clamp(12px,3cqw,24px);padding:clamp(19px,5.5cqw,42px);pointer-events:none;
+ }
+ .album-card-copy{min-width:0}
+ .album-card h3{
+  margin:0;color:#fffaf2;font:600 clamp(23px,5.6cqw,40px)/1.28 var(--serif-zh);
+  letter-spacing:.025em;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 8px rgb(0 0 0 / .28);
+ }
+ .album-card-count{margin:8px 0 0;color:#f0d390;font:500 clamp(12px,2.5cqw,15px)/1.5 var(--sans);letter-spacing:.09em}
+ .album-card-arrow{
+  flex:none;display:grid;place-items:center;width:clamp(34px,8cqw,50px);aspect-ratio:1;
+  border:1px solid rgb(255 250 242 / .52);border-radius:50%;background:rgb(16 18 16 / .22);color:#fffaf2;
+  transition:color .2s,background-color .2s,border-color .2s;
+ }
+ .album-card-arrow svg{width:43%;height:auto}
+ .album-card-link:focus-visible .album-card-arrow{color:#28251c;background:#dac28c;border-color:#dac28c}
+ @media(hover:hover){.album-card-link:hover .album-card-arrow{color:#28251c;background:#dac28c;border-color:#dac28c}}
+ @media(min-width:761px){.album-card-lead :global(.image-frame){aspect-ratio:2!important}}
+ .album-card-compact .album-card-caption{padding:12px;gap:8px}
+ .album-card-compact h3{font-size:clamp(16px,5.6cqw,22px)}
+ .album-card-compact .album-card-count{margin-top:4px;font-size:11px}
+ .album-card-compact .album-card-arrow{width:28px}
+ .album-archive-note{margin:12px 2px 0;color:var(--muted);font:400 14px/1.7 var(--serif-zh)}
+ .album-archive-note p{margin:0}
+ .album-archive-note .album-origin{margin-bottom:4px;font:400 12px/1.6 var(--sans);letter-spacing:.06em}
+ @media(prefers-reduced-motion:reduce){.album-card-arrow{transition:none}}
+</style>

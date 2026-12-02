@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import AlbumCard from '../../components/AlbumCard.astro';
 import Photo from '../../components/Photo.astro';
 import ErhaiAmbience from '../../components/ErhaiAmbience.astro';
 import RichText from '../../components/RichText.astro';
@@ -50,10 +51,11 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
   </div>
   <div class="album-colophon"><p class="eyebrow">END OF THIS JOURNEY</p><span>{photoCount} 张作品 / REVERIAN</span></div>
   <nav class="album-next" aria-label="继续浏览影集">
-   {related?<a class="next-story" href={`/albums/${related.slug}/`}>
-    <Photo photo={related.cover.photo} cover={related.cover} ratio={3/2} lightbox={false} caption={false} sizes="(max-width: 600px) calc(100vw - 40px), 360px"/>
-    <div><p class="eyebrow">{next?'NEXT JOURNEY':'ANOTHER JOURNEY'}</p><h2>{related.title}</h2><p>{related.excerpt}</p><span>继续翻阅 →</span></div>
-   </a>:<a class="return-stories" href="/albums/"><span class="eyebrow">PHOTO ARCHIVE</span><span>回到光影存档 <span aria-hidden="true">↗</span></span></a>}
+   {related?<div class="related-album">
+    <h2 class="related-heading">{next?'下一本影集':'另一本影集'}</h2>
+    <AlbumCard album={related} sizes="(max-width: 760px) calc(100vw - 40px), 580px"/>
+    {related.excerpt&&<p class="related-excerpt">{related.excerpt}</p>}
+   </div>:<a class="return-stories" href="/albums/"><span class="eyebrow">PHOTO ARCHIVE</span><span>回到光影存档 <span aria-hidden="true">↗</span></span></a>}
   </nav>
  </article>
 </Base>
@@ -97,10 +99,11 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
  .album-colophon{text-align:center;margin:96px auto 80px}
  .album-colophon p{margin:20px 0}
  .album-next{border-top:1px solid var(--line);padding-top:36px}
- .next-story{display:grid;grid-template-columns:360px 1fr;gap:60px;align-items:center}
- .next-story h2{font-family:var(--serif-zh);font-variant-numeric:lining-nums;font-size:32px;margin-bottom:12px}.next-story p:not(.eyebrow){color:var(--muted);font-size:16px}.next-story span{font-size:16px}
+ .related-album{max-width:580px}
+ .related-heading{margin:0 0 16px;font:500 20px/1.5 var(--serif-zh);color:var(--ink)}
+ .related-excerpt{margin:14px 0 0;font:400 16px/1.9 var(--serif-zh);color:var(--muted)}
  .return-stories{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0}.return-stories>span:last-child{font-family:var(--serif);font-size:26px}
- @media(max-width:800px){.album-preface{gap:36px;margin-block:64px}.next-story{grid-template-columns:1fr 1fr;gap:30px}.album-detail :global(.spread-text .prose){padding-inline:12px}}
+ @media(max-width:800px){.album-preface{gap:36px;margin-block:64px}.album-detail :global(.spread-text .prose){padding-inline:12px}}
  @media(max-width:600px){
   .album-detail{padding-top:calc(var(--header) + 24px)}.album-topline{font-size:17px;letter-spacing:0;margin-bottom:22px;gap:12px}.album-topline>span{font-size:14px;letter-spacing:.02em;text-align:right}
   .album-heading{display:block;margin-bottom:26px}.album-subtitle{font-size:22px;letter-spacing:.08em;margin-top:12px}.album-edition{text-align:left;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;margin-top:24px}
@@ -111,6 +114,6 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
   .album-detail :global(.spread-quiet .photograph){width:100%;max-width:none}
   .album-detail :global(.spread-portrait .photograph){width:78%;max-width:320px}
   .album-detail :global(.spread-portrait-pair){gap:12px}
-  .album-colophon{margin:64px auto 48px}.next-story{grid-template-columns:1fr;gap:24px}.next-story h2{font-size:28px}.return-stories>span:last-child{font-size:22px}.return-stories .eyebrow{font-size:12px}
+  .album-colophon{margin:64px auto 48px}.return-stories>span:last-child{font-size:22px}.return-stories .eyebrow{font-size:12px}
  }
 </style>

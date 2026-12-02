@@ -198,7 +198,7 @@ try {
         const columns = await evaluate(
           "getComputedStyle(document.querySelector('.album-grid')).gridTemplateColumns.split(' ').length",
         );
-        assert.equal(columns, width > 1000 ? 3 : 2);
+        assert.equal(columns, width > 760 ? 2 : 1);
         await screenshot(`albums-${width}.png`);
       }
     }

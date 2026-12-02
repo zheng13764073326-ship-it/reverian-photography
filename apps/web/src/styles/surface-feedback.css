@@ -20,8 +20,8 @@
  }
  [data-cover-reflection][data-reflecting] .cover-specular { opacity:1; }
  [data-cover-reflection][data-reflecting] .cover-sheen { animation:cover-light-sweep 1.1s cubic-bezier(.2,.75,.25,1) both; }
- .album-card a:hover [data-cover-reflection] img,.next-story:hover [data-cover-reflection] img { transform:scale(1.018); }
- .album-card a:focus-visible .cover-specular,.next-story:focus-visible .cover-specular { opacity:.65; }
+ .album-card a:hover [data-cover-reflection] img { transform:scale(1.018); }
+ .album-card a:focus-visible .cover-specular { opacity:.65; }
 }
 @keyframes cover-light-sweep {
  0% { transform:translateX(-80%);opacity:0; }

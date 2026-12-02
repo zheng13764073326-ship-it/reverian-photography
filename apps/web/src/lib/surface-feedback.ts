@@ -18,7 +18,7 @@ export function setupSurfaceFeedback(){
   activeCover.style.setProperty('--cover-ry',`${((x-.5)*3.2).toFixed(3)}deg`);
   activeCover.setAttribute('data-reflecting','');
  }
- for(const link of document.querySelectorAll<HTMLElement>('.album-card > a,.next-story')){
+ for(const link of document.querySelectorAll<HTMLElement>('.album-card > a')){
   const frame=link.querySelector<HTMLElement>('.image-frame'),figure=frame?.closest('figure');
   if(!frame||!figure||frame.hasAttribute('data-cover-reflection'))continue;
   frame.setAttribute('data-cover-reflection','');

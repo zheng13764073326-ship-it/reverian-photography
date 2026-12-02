@@ -19,8 +19,8 @@
   if(!enabled.matches||!target||target.closest('dialog[open],input,textarea,select,[contenteditable="true"]')){hide();return;}
   const link=target.closest('a,button,summary,[role="button"]');
   const photo=target.closest('a[data-lightbox]');
-  const album=target.closest('.album-card a,.next-story,.drift-card');
-  const imageSurface=target.closest('.editorial-cover,.album-card,.photograph,.next-story,.reel-frame,.drift-photo-link,.optical-photo-frame');
+  const album=target.closest('.album-card-link,.drift-card');
+  const imageSurface=target.closest('.editorial-cover,.album-card-link,.photograph,.reel-frame,.drift-photo-link,.optical-photo-frame');
   ring.dataset.surface=imageSurface?'image':'paper';
   ring.dataset.kind=photo||album?'photo':link?'link':'idle';
   ring.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
@@ -82,9 +82,9 @@
   html.pointer-ready:has(dialog[open]) .focus-cursor{opacity:0}
   .site-header nav>a,.portfolio-nav summary,.portfolio-panel a,.section-heading h2 a,.section-heading>a,.text-link,.back-link,.album-topline>a,.return-stories>span:last-child{display:inline-block;transform-origin:left center;transition:transform .22s ease,color .22s ease}
   .site-header nav>a:hover,.portfolio-nav summary:hover,.portfolio-panel a:hover,.section-heading h2 a:hover,.section-heading>a:hover,.text-link:hover,.back-link:hover,.album-topline>a:hover,.return-stories:hover>span:last-child{transform:scale(1.045)}
-  .album-meta h3,.journal-row h3{transform-origin:left center;transition:transform .25s ease}
-  .album-card a:hover h3,.journal-row:hover h3{transform:scale(1.025)}
-  .album-card img,.photograph a img,.next-story img,.reel-frame img,.drift-photo-link img{transition:transform .5s ease}
+  .journal-row h3{transform-origin:left center;transition:transform .25s ease}
+  .journal-row:hover h3{transform:scale(1.025)}
+  .album-card img,.photograph a img,.reel-frame img,.drift-photo-link img{transition:transform .5s ease}
   .photograph a:hover img,.reel-frame:hover img,.drift-photo-link:hover img{transform:scale(1.018);animation:photo-exposure .48s ease-out 1}
  }
  @keyframes photo-exposure{0%,100%{filter:var(--photo-optics-filter, brightness(1)) brightness(1)}40%{filter:var(--photo-optics-filter, brightness(1)) brightness(var(--photo-exposure-peak, 1.12))}}
