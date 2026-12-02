@@ -102,10 +102,9 @@ export function setupLabWeather(root:HTMLElement){
     shell.dataset.sky=weatherTone+'-'+event;
     shell.dataset.source=!r?'unavailable':real?.source??(loading?'loading':'astronomy');
     const past=r&&Date.now()>Date.parse(r.eventTime);
-    const verdict=!r?'当日无'+sky(event):!real?(loading?'正在获取预报':'仅有天文时刻'):weatherTone==='ember'?'值得提前到场':weatherTone==='amber'?'可以就近等一等':'不必专程等霞';
-    put('verdict',verdict);
+    put('verdict',real?.copy?.title??(!r?'当日无'+sky(event):loading?'正在获取预报':'仅有天文时刻'));
     if(past)put('period',period+' · 已过');
-    put('advice',!r?'当地没有对应的太阳事件，可切换日期或地点。':real?real.advice:loading?'正在读取云层与能见度，可先按下方时刻选机位。':'云量预报暂缺，当前无法判断霞光条件。到场时刻和朝向仍可参考。');
+    put('advice',real?.copy?.desc??(!r?'当地没有对应的太阳事件，可切换日期或地点。':loading?'正在读取云层与能见度，可先按下方时刻选机位。':'云量预报暂缺，当前无法判断霞光条件。到场时刻和朝向仍可参考。'));
     paintScore(real?.score??null);compass(r);atmosphere(real);paintSpectrum(root,r,place.timezone);
     chart(real,place.timezone,!r?'当日无对应太阳事件。':loading?'正在获取逐小时预报。':'暂无该时段的逐小时预报。');
     status.textContent=!r?'当日无对应太阳事件':loading?'正在更新天气预报…':real?`${real.source==='cache'?'缓存预报':'Open-Meteo 预报'} · 当地 ${localTime(real.fetchedAt)} 获取`:'天气数据暂不可用 · 天文时刻已就绪';

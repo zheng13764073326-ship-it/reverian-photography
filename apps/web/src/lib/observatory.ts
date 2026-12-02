@@ -1,12 +1,13 @@
 import {addTime,getTimes,times} from 'suncalc';
 import {CACHE_AGE,scoreSunset,sunsetBearing,type Atmosphere,type City} from './sunset.ts';
 import {civilNoon,dateAt,offsetMinutes,timeAt,validTimezone} from './local-time.ts';
+import {selectAfterglowCopy,type AfterglowCopy,type SkyMode} from './afterglow-copy.ts';
 
-export type EventKind='sunrise'|'sunset';
+export type EventKind=SkyMode;
 export type Place=Pick<City,'id'|'name'|'latitude'|'longitude'> & {timezone:string;english?:string;sample?:Atmosphere};
 export interface Hour extends Atmosphere {time:string;temperature:number|null;visibility:number|null}
 export interface ForecastData {date:string;timezone:string;hours:Hour[];days:{date:string;sunrise:string;sunset:string}[];fetchedAt:number;source:'forecast'|'cache'}
-export interface Reading {date:string;event:EventKind;eventTime:string;bearing:number;goldenBearing:number|null;metrics:Atmosphere;score:number;advice:string;hours:Hour[];source:'forecast'|'cache'|'sample';fetchedAt:number;visibility:number|null;temperature:number|null;golden:[string,string]|null;blue:[string,string]|null;arrival:string}
+export interface Reading {date:string;event:EventKind;eventTime:string;bearing:number;goldenBearing:number|null;metrics:Atmosphere;score:number;copy:AfterglowCopy|null;hours:Hour[];source:'forecast'|'cache'|'sample';fetchedAt:number;visibility:number|null;temperature:number|null;golden:[string,string]|null;blue:[string,string]|null;arrival:string}
 for(const [angle,rise,set] of [[-4,'obsBlueMorningEnd','obsBlueEveningStart'],[-8,'obsBlueMorningStart','obsBlueEveningEnd']] as const){if(!times.some(row=>row[1]===rise))addTime(angle,rise,set);}
 export const dayDate=(offset:number,now=new Date(),timezone='Asia/Shanghai')=>new Date(Date.parse(dateAt(now,timezone)+'T12:00:00Z')+offset*86400_000).toISOString().slice(0,10);
 export const LAST_PLACE_KEY='reverian-observatory-place-v1';
@@ -63,22 +64,18 @@ export function observation(place:Place,date:string,event:EventKind,forecast:For
  const arrival=new Date(Math.min(eventMs-40*60_000,new Date((event==='sunrise'?blue?.[0]:golden?.[0])||eventTime).getTime()-15*60_000)).toISOString();
  const {score}=scoreSunset(metrics),visibility=optionalMean('visibility');
  const goldenBearing=golden?sunsetBearing(new Date(golden[event==='sunset'?0:1]),place):null;
- return {date,event,eventTime,bearing:sunsetBearing(new Date(eventTime),place),goldenBearing,metrics,score,advice:shootingAdvice(metrics,visibility,event),hours,source:valid?forecast!.source:'sample',fetchedAt:forecast?.fetchedAt||now.getTime(),visibility,temperature:optionalMean('temperature'),golden,blue,arrival};
+ const copy=valid&&forecast?selectAfterglowCopy({
+  city:place.id,date,mode:event,score,metrics,visibility,
+  overcastAllDay:window.every(denseCloud)&&daylongOvercast(forecast.hours,date,place.timezone),
+ }):null;
+ return {date,event,eventTime,bearing:sunsetBearing(new Date(eventTime),place),goldenBearing,metrics,score,copy,hours,source:valid?forecast!.source:'sample',fetchedAt:forecast?.fetchedAt||now.getTime(),visibility,temperature:optionalMean('temperature'),golden,blue,arrival};
 }
 
-export function shootingAdvice({high,mid,low,rain}:Atmosphere,visibility:number|null,event:EventKind){
- const sun=event==='sunset'?'日落':'日出';
- if(rain>=60)return '降水概率较高，先找有遮蔽的机位。雨歇时留意云缝里的光，也可以把湿路面的倒影纳入画面。';
- if(low>60)return '低云可能挡住太阳。先看地平线有没有缺口，再决定是否出发；若云层连成一片，可就近拍云底的明暗。';
- if(visibility!==null&&visibility<5000)return '远景容易消失在雾气里。选近处的树或屋脊做前景，把层次留给逐渐变淡的天际线。';
- if(high<25&&mid<25&&low<30)return visibility!==null&&visibility>=15000
-   ? '高中云稀少，满天红霞的机会小。远处轮廓清楚，适合拍'+sun+'剪影，也值得留一张蓝调天际线。'
-   : '给霞光着色的高中云偏少。可用建筑或树梢勾出轮廓，拍地平线附近的渐变色。';
- if((high>=30&&high<=70)||(mid>=30&&mid<=70))return low<30
-   ? '地平线附近低云少，'+(high>=30&&high<=70?'高云':'中云')+'有机会接住斜射光。提前架好广角，把云层延展的方向留进画面。'
-   : '高中云有受光的层次，但低云也占了一部分天空。先找地平线的缺口，等云边亮起时收紧构图。';
- if(high>70||mid>70)return '高中云铺得较满。留意云层边缘的透光处，用长焦截取局部比等整片天空泛红更合适。';
- return '云层较零散，可先在附近观察。把前景对准'+sun+'方位，等薄云经过太阳附近再拍。';
+function denseCloud(hour:Hour){return hour.low>=90||hour.mid>=90;}
+function daylongOvercast(hours:Hour[],date:string,zone:string){
+ const day=hours.filter(hour=>dateAt(hour.time,zone)===date);
+ // The parser guarantees contiguous UTC hours. Check both ends of the local day as well.
+ return day.length>=23&&timeAt(day[0].time,zone)==='00:00'&&timeAt(day[day.length-1].time,zone)==='23:00'&&day.every(denseCloud);
 }
 export function readObservatoryCache(raw:string|null,place:Place,now=new Date()):ForecastData|null{
  try{const saved=JSON.parse(raw||'null');if(!saved||saved.place!==placeKey(place)||!Number.isFinite(saved.at)||now.getTime()<saved.at||now.getTime()-saved.at>CACHE_AGE)return null;return {...parseObservatory(saved.data,now,place.timezone),fetchedAt:saved.at,source:'cache'};}catch{return null;}

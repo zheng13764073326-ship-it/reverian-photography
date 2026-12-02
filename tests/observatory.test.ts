@@ -3,16 +3,54 @@ import assert from 'node:assert/strict';
 import {coordinates,geocodingUrl,dayDate,directionLabel,fetchObservatory,observation,observatoryUrl,parseObservatory,parsePlaces,placeKey,readObservatoryCache,type Place} from '../apps/web/src/lib/observatory.ts';
 import {CACHE_AGE,shanghaiDate} from '../apps/web/src/lib/sunset.ts';
 import {civilNoon,dateAt,timeAt,offsetMinutes,zoneLabel} from '../apps/web/src/lib/local-time.ts';
-import {shootingAdvice} from '../apps/web/src/lib/observatory.ts';
+import {selectAfterglowCopy,SCORE_COPIES,CONDITION_OVERRIDES,type SkyMode,type ScoreTier} from '../apps/web/src/lib/afterglow-copy.ts';
 import {spectrumScale} from '../apps/web/src/lib/observatory-spectrum.ts';
 const place:Place={id:'shanghai',name:'上海',latitude:31.23,longitude:121.47,timezone:'Asia/Shanghai'};
 const now=new Date('2026-11-23T04:00:00Z');
-test('a clear horizon and good visibility suggest silhouettes while poor visibility suggests near subjects',()=>{
- const clear={high:2,mid:9,low:0,rain:0,wind:2};
- assert.match(shootingAdvice(clear,20000,'sunrise'),/日出剪影/);
- assert.match(shootingAdvice(clear,2000,'sunset'),/近处/);
- assert.doesNotMatch(shootingAdvice(clear,null,'sunset'),/远处轮廓清楚/);
- assert.match(shootingAdvice({...clear,low:85},20000,'sunrise'),/低云可能挡住/);
+const neutral={city:place.id,date:'2026-12-02',mode:'sunset' as SkyMode,score:48,
+ metrics:{high:22,mid:9,low:30,rain:20},visibility:null,overcastAllDay:false};
+test('each score boundary selects a complete copy pair from the right mode and tier',()=>{
+ const edges:[ScoreTier,number[]][]=[['poor',[0,20]],['weak',[21,40]],['fair',[41,60]],['good',[61,80]],['epic',[81,100]]];
+ for(const [tier,scores] of edges)for(const mode of ['sunrise','sunset'] as const)for(const score of scores){
+  const copy=selectAfterglowCopy({...neutral,mode,score});
+  assert.ok(SCORE_COPIES[tier][mode].some(pair=>pair.title===copy.title&&pair.desc===copy.desc));
+ }
+});
+test('copy is stable on refresh and all alternatives are reachable across cities and local dates',()=>{
+ const variantsByDate=new Set(),variantsByCity=new Set();
+ for(let i=1;i<=28;i++){
+  const input={...neutral,date:'2026-12-'+String(i).padStart(2,'0')};
+  const copy=selectAfterglowCopy(input);
+  assert.deepEqual(selectAfterglowCopy({...input}),copy);
+  variantsByDate.add(copy.title);
+  variantsByCity.add(selectAfterglowCopy({...neutral,city:'geo-'+i}).title);
+ }
+ assert.equal(variantsByDate.size,3);assert.equal(variantsByCity.size,3);
+});
+test('conditions replace the description in priority order, with rain replacing both fields',()=>{
+ const clear={...neutral,metrics:{high:3,mid:14,low:0,rain:14},visibility:19700};
+ const base=selectAfterglowCopy(neutral);
+ assert.deepEqual(selectAfterglowCopy(clear),{title:base.title,desc:CONDITION_OVERRIDES.clear_sky.desc});
+ assert.deepEqual(selectAfterglowCopy({...clear,visibility:null}),base);
+ const fog={...clear,visibility:4000};
+ assert.deepEqual(selectAfterglowCopy(fog),{title:base.title,desc:CONDITION_OVERRIDES.hazy_humid.desc});
+ const wall={...fog,metrics:{...fog.metrics,low:65}};
+ assert.deepEqual(selectAfterglowCopy(wall),{title:base.title,desc:CONDITION_OVERRIDES.low_cloud_wall.desc});
+ assert.deepEqual(selectAfterglowCopy({...wall,metrics:{...wall.metrics,rain:75}}),CONDITION_OVERRIDES.rain_or_overcast);
+ const canvas={...neutral,score:81,metrics:{high:65,mid:40,low:16,rain:15}};
+ assert.equal(selectAfterglowCopy(canvas).desc,CONDITION_OVERRIDES.high_cloud_canvas.desc);
+ assert.notEqual(selectAfterglowCopy({...canvas,score:80}).desc,CONDITION_OVERRIDES.high_cloud_canvas.desc);
+});
+test('daylong overcast needs a full local day of dense cloud, and caches choose the same copy',()=>{
+ const data=parseObservatory(fixture(),now);
+ data.hours.forEach(h=>{h.low=95;});
+ const read=()=>observation(place,data.date,'sunset',data,now).copy;
+ assert.deepEqual(read(),CONDITION_OVERRIDES.rain_or_overcast);
+ data.hours[2].low=45;
+ const windowOnly=read();
+ assert.equal(windowOnly?.desc,CONDITION_OVERRIDES.low_cloud_wall.desc);
+ data.source='cache';assert.deepEqual(read(),windowOnly);
+ data.hours[2].low=95;data.hours.shift();assert.deepEqual(read(),windowOnly);
 });
 test('spectrum and golden bearing follow the selected event and handle absent twilight',()=>{
  for(const event of ['sunrise','sunset'] as const){
@@ -44,7 +82,7 @@ test('astronomical windows and directions use morning/evening ordering and UTC+8
  assert.equal(dayDate(0,new Date('2026-11-23T16:01Z')),'2026-11-24');assert.equal(dayDate(2,new Date('2026-12-31T16:01Z')),'2027-01-03');
 });
 test('sample fallback never invents hourly forecasts, temperature or visibility',()=>{
- const r=observation(place,dayDate(1,now),'sunrise',null,now);assert.equal(r.source,'sample');assert.deepEqual(r.hours,[]);assert.equal(r.visibility,null);assert.equal(r.temperature,null);assert.equal(r.advice.includes('西侧'),false);
+ const r=observation(place,dayDate(1,now),'sunrise',null,now);assert.equal(r.source,'sample');assert.deepEqual(r.hours,[]);assert.equal(r.visibility,null);assert.equal(r.temperature,null);assert.equal(r.copy,null);
 });
 test('missing cloud data, stale dates, invalid percentages, timezone or units reject the forecast',()=>{
  const edits=[(d:ReturnType<typeof fixture>)=>{d.hourly.cloud_cover_low[42]=null;},(d:ReturnType<typeof fixture>)=>{d.hourly.cloud_cover_high[1]=101;},(d:ReturnType<typeof fixture>)=>{d.hourly_units.wind_speed_10m='km/h';},(d:ReturnType<typeof fixture>)=>{d.utc_offset_seconds=0;},(d:ReturnType<typeof fixture>)=>{d.hourly.time[3]=d.hourly.time[2];}];
