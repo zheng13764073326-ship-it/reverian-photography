@@ -21,33 +21,33 @@ const rows=[[35,9,22,11,34,28],[10,36,19,23,33,12]].map(ids=>ids.map(id=>issue.p
  </button>
 </div>
 <style>
- .film-reel{position:relative;margin:0 0 32px;--reel-height:clamp(164px,17vw,232px);--reel-gap:14px;--reel-gold:var(--accent)}
+ .film-reel{position:relative;margin:0 0 32px;--reel-height:clamp(164px,17vw,232px);--reel-gap:14px;--reel-gold:#c7a065}
  .drift-card{display:block;color:var(--reel-gold)}
- .reel-row{position:relative;overflow:hidden;background:var(--surface);padding:25px 0 31px;isolation:isolate}
+ .reel-row{position:relative;overflow:hidden;background:#1c1b18;padding:25px 0 31px;isolation:isolate}
  .reel-row+.reel-row{margin-top:12px}
- .reel-row::before,.reel-row::after{content:'';position:absolute;inset-inline:0;height:10px;z-index:1;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 10px,var(--paper) 10px 19px,transparent 19px 29px);opacity:.9}
+ .reel-row::before,.reel-row::after{content:'';position:absolute;inset-inline:0;height:10px;z-index:1;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 10px,#f2f0e9 10px 19px,transparent 19px 29px);opacity:.9}
  .reel-row::before{top:7px}.reel-row::after{bottom:7px}
  .reel-track{display:flex;width:max-content;animation:film-travel 72s linear infinite;animation-play-state:paused;will-change:transform}
  .reel-reverse{animation-direction:reverse;animation-duration:80s}
  .reel-copy{display:flex;gap:var(--reel-gap);padding-right:var(--reel-gap);flex-shrink:0}
  /* Caption text must not widen portrait frames beyond the photograph. */
  .reel-frame{margin:0;flex:none;width:calc(var(--reel-height)*var(--frame-ratio))}
- .reel-image{display:block;height:var(--reel-height);overflow:hidden;background:var(--surface)}
- .reel-frame img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;background:var(--surface)}
+ .reel-image{display:block;height:var(--reel-height);overflow:hidden;background:#1c1b18}
+ .reel-frame img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;background:#1c1b18}
  .reel-frame figcaption{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:6px 2px 0;font:10px/1.2 var(--typewriter);letter-spacing:.13em;color:var(--reel-gold)}
  .reel-frame figcaption>span:first-child{font-size:12px}.reel-arrow{padding-left:8px}
  .reel-frame.reel-frame-portrait figcaption{gap:6px;font-size:8px;letter-spacing:.04em;white-space:nowrap}
  .reel-frame.reel-frame-portrait figcaption>span:first-child{font-size:10px}.reel-frame-portrait .reel-arrow{display:none}
  [data-visible="true"][data-paused="false"] .reel-track{animation-play-state:running}
  .drift-card:focus-visible .reel-track{animation-play-state:paused}
- .reel-toggle{position:absolute;right:12px;bottom:40px;z-index:2;display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(23,23,23,.94);color:var(--ink);cursor:pointer}
+ .reel-toggle{position:absolute;right:12px;bottom:40px;z-index:2;display:grid;place-items:center;width:36px;height:36px;border:1px solid #c7a06580;border-radius:50%;background:#1c1b18e8;color:#e8d6b4;cursor:pointer}
  .reel-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}.reel-toggle .reel-play{display:none}
  [data-paused="true"] .reel-toggle .reel-play{display:block}[data-paused="true"] .reel-toggle .reel-pause{display:none}
- .drift-card:focus-visible,.reel-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+ .drift-card:focus-visible,.reel-toggle:focus-visible{outline:2px solid #aa7d42;outline-offset:4px}
  @media(hover:hover){.drift-card:hover .reel-track{animation-play-state:paused}}
  @keyframes film-travel{to{transform:translateX(-50%)}}
  @media(max-width:600px){.film-reel{--reel-height:154px;--reel-gap:10px}.reel-row+.reel-row{margin-top:10px}.reel-frame figcaption{font-size:8px;letter-spacing:.07em}.reel-toggle{right:8px;width:34px;height:34px}}
- @media(prefers-reduced-motion:reduce){.reel-track{animation:none;transform:none;will-change:auto}.reel-copy:nth-child(2){display:none}.reel-row{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--quiet) var(--surface)}.reel-toggle{display:none}}
+ @media(prefers-reduced-motion:reduce){.reel-track{animation:none;transform:none;will-change:auto}.reel-copy:nth-child(2){display:none}.reel-row{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#9c8155 #1c1b18}.reel-toggle{display:none}}
 </style>
 <script>
  document.querySelectorAll<HTMLElement>('[data-film-reel]').forEach(reel=>{

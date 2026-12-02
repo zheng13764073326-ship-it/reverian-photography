@@ -12,15 +12,15 @@ const photo=issue.photos.find(photo=>photo.id===id)!;
 </figure>
 <style>
  .drift-photo{margin:0;min-width:0;width:100%}
- .drift-photo-link{display:block;overflow:hidden;background:var(--surface);border:10px solid var(--surface);box-shadow:0 5px 18px #0000004a,0 1px 3px #00000050}
- .drift-photo-link img{display:block;width:100%;height:auto;max-width:100%;background:var(--surface)}
- .drift-photo figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:var(--muted);font:12px/1.7 var(--typewriter);letter-spacing:.1em}
- .drift-photo-link:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+ .drift-photo-link{display:block;overflow:hidden;background:#EAE8E0;border:10px solid #fffcf7;box-shadow:0 5px 18px #201d1610,0 1px 3px #201d1612}
+ .drift-photo-link img{display:block;width:100%;height:auto;max-width:100%;background:#EAE8E0}
+ .drift-photo figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:#8c8881;font:12px/1.7 var(--typewriter);letter-spacing:.1em}
+ .drift-photo-link:focus-visible{outline:2px solid #9d713b;outline-offset:5px}
  /* Compact frames follow the photograph; fixed-width cells create letterboxing. */
  .drift-photo-compact{width:calc(var(--drift-frame-height)*var(--drift-photo-ratio))}
- .drift-photo-compact .drift-photo-link{border:0;background:var(--surface);box-shadow:none}
- .drift-photo-compact img{background:var(--surface)}
- .drift-photo-compact figcaption{color:var(--accent);font-size:11px;margin-top:10px;white-space:nowrap}
+ .drift-photo-compact .drift-photo-link{border:0;background:#161615;box-shadow:none}
+ .drift-photo-compact img{background:#161615}
+ .drift-photo-compact figcaption{color:#d2a365;font-size:11px;margin-top:10px;white-space:nowrap}
  .drift-photo-compact.drift-photo-portrait figcaption{gap:6px;font-size:10px;letter-spacing:.04em}
  @media(max-width:600px){.drift-photo-link{border-width:7px}.drift-photo figcaption{font-size:11px}}
 </style>

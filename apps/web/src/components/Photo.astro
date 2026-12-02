@@ -8,7 +8,7 @@ const story=(lightboxCaption??photo.caption)?.trim()||'';
 // Older captions can be location credits alone, rather than a shooting note.
 const hasStory=storyMark && hasPhotoStory(story);
 const sourceRatio=fit==='contain'?undefined:ratio;
-const style=`aspect-ratio:${ratio||photo.image.width/photo.image.height};`;
+const style=`background:#EAE8E0;aspect-ratio:${ratio||photo.image.width/photo.image.height};`;
 const innerStyle=(cover?`object-position:${cover.focusX*100}% ${cover.focusY*100}%;`:'')+(fit==='contain'?'object-fit:contain;transform:none;':'')||undefined;
 ---
 <figure id={anchorId} class:list={['photograph',{'cover-photo':!!ratio}]}>
@@ -22,9 +22,9 @@ const innerStyle=(cover?`object-position:${cover.focusX*100}% ${cover.focusY*100
 <style>
  .photograph[id]{scroll-margin-top:calc(var(--header) + 24px)}
  .image-frame{position:relative}
- .photo-story-mark{position:absolute;right:18px;bottom:18px;display:inline-flex;align-items:center;gap:7px;padding:7px 11px 7px 8px;border:1px solid rgba(255,255,255,.48);border-radius:999px;background:rgba(12,12,12,.82);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.12);font-family:var(--serif-zh);font-size:11px;line-height:1;letter-spacing:.14em;pointer-events:none;transition:background .2s,border-color .2s}
+ .photo-story-mark{position:absolute;right:18px;bottom:18px;display:inline-flex;align-items:center;gap:7px;padding:7px 11px 7px 8px;border:1px solid rgba(218,196,154,.65);border-radius:999px;background:rgba(30,29,24,.78);color:#ead8b7;box-shadow:0 2px 10px rgba(0,0,0,.12);font-family:var(--serif-zh);font-size:11px;line-height:1;letter-spacing:.14em;pointer-events:none;transition:background .2s,border-color .2s}
  .photo-story-mark svg{width:20px;height:20px;flex-shrink:0}
- .image-frame:hover .photo-story-mark,.image-frame:focus-visible .photo-story-mark{background:rgba(12,12,12,.95);border-color:var(--ink)}
+ .image-frame:hover .photo-story-mark,.image-frame:focus-visible .photo-story-mark{background:rgba(30,29,24,.94);border-color:#ead8b7}
  @media(max-width:600px){.photo-story-mark{right:10px;bottom:10px;padding:5px 8px 5px 6px;gap:5px;font-size:10px}.photo-story-mark svg{width:18px;height:18px}}
  @media(prefers-reduced-motion:reduce){.photo-story-mark{transition:none}}
 </style>
