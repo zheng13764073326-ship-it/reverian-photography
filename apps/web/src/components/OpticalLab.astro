@@ -17,7 +17,7 @@ import '../styles/ai-creations.css';
   <div class="lab-page container" data-optical-lab data-active-tab={initialTab}>
     <header class="lab-heading" hidden={!isAI}>
       <p class="lab-eyebrow">OPTICAL LAB <span data-lab-guide-number>// 01</span><span data-lab-count hidden={!isAI}>· 已收录 {creations.length} 组</span></p>
-      <h1 data-lab-title>{isAI?'AI 提示词库':'摄影指南'}</h1>
+      <h1 id="lab-page-title" data-lab-title>{isAI?'AI 提示词库':'摄影指南'}</h1>
       <p class="lab-subtitle" data-lab-subtitle>{introductions[initialTab]}</p>
     </header>
     <section id="lab-panel-guides" class="lab-panel" aria-labelledby="lab-section-guides" data-lab-panel="guides" hidden={isAI}>
@@ -32,7 +32,7 @@ import '../styles/ai-creations.css';
       <AICreations/>
     </section>
 
-    <section id="lab-panel-sunset" class="lab-panel" aria-labelledby="lab-section-sunset" data-lab-panel="sunset" hidden>
+    <section id="lab-panel-sunset" class="lab-panel" aria-labelledby="lab-page-title" data-lab-panel="sunset" hidden>
       <SunsetObservatory/>
     </section>
     <section id="lab-panel-critique" class="lab-panel" aria-labelledby="lab-section-critique" data-lab-panel="critique" hidden><DarkroomCritique/></section>

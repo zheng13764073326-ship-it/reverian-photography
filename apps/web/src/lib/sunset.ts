@@ -30,7 +30,7 @@ export function scoreSunset(metrics:Atmosphere) {
   return {score,advice};
 }
 
-export function sunsetBearing(sunset:Date,city:City) {
+export function sunsetBearing(sunset:Date,city:Pick<City,'latitude'|'longitude'>) {
   // SunCalc 2 uses degrees clockwise from north (not the old v1 radians convention).
   return Math.round((getPosition(sunset,city.latitude,city.longitude).azimuth+360)%360)%360;
 }

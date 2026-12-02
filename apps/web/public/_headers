@@ -10,3 +10,7 @@
 
 /_photos/*
   Cache-Control: public, max-age=31536000, immutable
+
+/lab/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self)

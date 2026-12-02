@@ -3,8 +3,28 @@ import assert from 'node:assert/strict';
 import {coordinates,geocodingUrl,dayDate,directionLabel,fetchObservatory,observation,observatoryUrl,parseObservatory,parsePlaces,placeKey,readObservatoryCache,type Place} from '../apps/web/src/lib/observatory.ts';
 import {CACHE_AGE,shanghaiDate} from '../apps/web/src/lib/sunset.ts';
 import {civilNoon,dateAt,timeAt,offsetMinutes,zoneLabel} from '../apps/web/src/lib/local-time.ts';
+import {shootingAdvice} from '../apps/web/src/lib/observatory.ts';
+import {spectrumScale} from '../apps/web/src/lib/observatory-spectrum.ts';
 const place:Place={id:'shanghai',name:'上海',latitude:31.23,longitude:121.47,timezone:'Asia/Shanghai'};
 const now=new Date('2026-11-23T04:00:00Z');
+test('a clear horizon and good visibility suggest silhouettes while poor visibility suggests near subjects',()=>{
+ const clear={high:2,mid:9,low:0,rain:0,wind:2};
+ assert.match(shootingAdvice(clear,20000,'sunrise'),/日出剪影/);
+ assert.match(shootingAdvice(clear,2000,'sunset'),/近处/);
+ assert.doesNotMatch(shootingAdvice(clear,null,'sunset'),/远处轮廓清楚/);
+ assert.match(shootingAdvice({...clear,low:85},20000,'sunrise'),/低云可能挡住/);
+});
+test('spectrum and golden bearing follow the selected event and handle absent twilight',()=>{
+ for(const event of ['sunrise','sunset'] as const){
+  const r=observation(place,'2026-11-23',event,null,now),s=spectrumScale(r);
+  assert.ok(r.goldenBearing!==null&&r.goldenBearing!==r.bearing);
+  assert.ok(s.position(Date.parse(r.arrival))<s.position(Date.parse(r.eventTime)));
+  assert.equal(s.position(s.start-1000),0);assert.equal(s.position(s.end+1000),100);
+  assert.equal(s.position((s.start+s.end)/2),50);
+  assert.ok(s.gradient.includes(event==='sunrise'?'90deg, #29394e':'90deg, #ede9dd'));
+  const missing=spectrumScale({...r,blue:null,golden:null});assert.equal(missing.gradient,'#deded8');
+ }
+});
 function fixture(at=now,timezone=place.timezone){
  const dates=[0,1,2].map(i=>dayDate(i,at,timezone)),offset=offsetMinutes(at,timezone)*60;
  const midnight=(date:string)=>Date.parse(date+'T00:00:00Z')/1000-offset;
