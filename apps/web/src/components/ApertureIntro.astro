@@ -63,14 +63,14 @@ const leaves = Array.from({ length: 6 }, (_, i) => {
 <style>
   #aperture-intro { display: none; position: fixed; inset: 0; z-index: 200; overflow: hidden; pointer-events: none; }
   #aperture-intro.is-playing { display: block; animation: intro-safety 2.3s step-end forwards; }
-  .aperture-curtain { position: absolute; inset: 0; background: #f4f1e9; animation: curtain 2.1s cubic-bezier(.87,0,.13,1) both; }
+  .aperture-curtain { position: absolute; inset: 0; background: var(--paper); animation: curtain 2.1s cubic-bezier(.87,0,.13,1) both; }
   .aperture-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
   .aperture-leaves { width: 110vmax; height: 110vmax; max-width: none; flex-shrink: 0; overflow: visible; transform-origin: center; animation: aperture 2.1s cubic-bezier(.87,0,.13,1) both; will-change: transform, opacity; }
-  .aperture-leaves g { fill: #f4f1e9; stroke: #907b69; stroke-width: 1.2; stroke-linejoin: round; }
+  .aperture-leaves g { fill: var(--paper); stroke: var(--muted); stroke-width: 1.2; stroke-linejoin: round; }
   .aperture-leaves polygon { vector-effect: non-scaling-stroke; }
-  .aperture-signature { position: absolute; inset-inline: 24px; bottom: 15%; text-align: center; color: #262722; animation: signature 2.1s ease-out both; }
+  .aperture-signature { position: absolute; inset-inline: 24px; bottom: 15%; text-align: center; color: var(--ink); animation: signature 2.1s ease-out both; }
   .aperture-signature p { margin: 0; font-family: var(--serif); font-size: clamp(32px, 4vw, 50px); font-weight: 400; letter-spacing: .08em; }
-  .aperture-signature span { display: block; margin-top: 10px; padding-left: .38em; font-size: 10px; letter-spacing: .38em; color: #907b69; }
+  .aperture-signature span { display: block; margin-top: 10px; padding-left: .38em; font-size: 10px; letter-spacing: .38em; color: var(--muted); }
   @keyframes curtain { 0%, 48% { opacity: 1; } 79%, 100% { opacity: 0; } }
   @keyframes aperture {
     0% { transform: scale(.38) rotate(-8deg); opacity: 1; }

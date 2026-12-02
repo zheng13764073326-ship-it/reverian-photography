@@ -57,7 +57,7 @@
       inset: 0;
       z-index: 1200;
       pointer-events: none;
-      background: linear-gradient(to bottom, #b7aa94 0, #e7e2d8 3px, #e7e2d8 calc(100% - 3px), #b7aa94 100%);
+      background: linear-gradient(to bottom, var(--line) 0, var(--paper) 3px, var(--paper) calc(100% - 3px), var(--line) 100%);
       transform-origin: top;
     }
     html[data-shutter='closing']::after { animation: shutter-close .18s cubic-bezier(.4,0,.8,1) both, shutter-release 4s step-end forwards; }

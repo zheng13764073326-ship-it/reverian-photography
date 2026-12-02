@@ -1,5 +1,13 @@
 :root {
-  --paper: #f4f1e9;
+  color-scheme: dark;
+  --paper: #050505;
+  --surface: #171717;
+  --surface-raised: #222;
+  --ink: #f5f5f5;
+  --muted: #b7b7b7;
+  --quiet: #999;
+  --line: #363636;
+  --accent: #d0ba99;
   --section-title-size: 46px;
 }
 

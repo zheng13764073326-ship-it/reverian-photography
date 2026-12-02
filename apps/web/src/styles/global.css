@@ -1,11 +1,6 @@
 @import './site-tokens.css';
 
 :root {
-  --ink: #262722;
-  --muted: #73736a;
-  --quiet: #a2a196;
-  --accent: #907b69;
-  --line: #d9d4c9;
   --serif-zh: "Noto Serif SC Variable", serif;
   --serif: "Cormorant Garamond", var(--serif-zh);
   --sans: "Noto Sans SC Variable", sans-serif;
@@ -17,6 +12,8 @@
   box-sizing: border-box;
 }
 html {
+  background-color: var(--paper);
+  color: var(--ink);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header) + 20px);
@@ -82,7 +79,8 @@ summary:focus-visible {
   outline-offset: 5px;
 }
 ::selection {
-  background: #ddd3c4;
+  color: var(--ink);
+  background: #51483a;
 }
 main:focus {
   outline: 0;
@@ -195,7 +193,7 @@ summary::-webkit-details-marker {
   top: calc(100% + 12px);
   width: 190px;
   padding: 18px 24px;
-  background: var(--paper);
+  background: var(--surface);
   border: 1px solid var(--line);
   color: var(--ink);
 }
@@ -217,7 +215,7 @@ summary::-webkit-details-marker {
 }
 .site-header.over-cover {
   background: transparent;
-  color: #f6edda;
+  color: var(--ink);
 }
 .menu-toggle {
   display: none;
@@ -228,8 +226,8 @@ summary::-webkit-details-marker {
   min-height: 600px;
   position: relative;
   overflow: hidden;
-  background: #32291e;
-  color: #f8eedb;
+  background: var(--paper);
+  color: var(--ink);
 }
 .hero-photo {
   position: absolute;
@@ -322,7 +320,7 @@ summary::-webkit-details-marker {
   padding-bottom: 5px;
 }
 .photograph .image-frame {
-  background: #EAE8E0;
+  background: var(--surface);
   display: block;
   width: 100%;
   overflow: hidden;
@@ -565,8 +563,8 @@ summary::-webkit-details-marker {
   height: 100dvh;
   max-width: none;
   max-height: none;
-  background: #191915;
-  color: #eee9df;
+  background: var(--paper);
+  color: var(--ink);
   padding: 80px 80px 110px;
   padding-bottom: max(110px, var(--viewer-footer-space, 0px));
 }
@@ -576,7 +574,7 @@ summary::-webkit-details-marker {
   justify-content: center;
 }
 #lightbox::backdrop {
-  background: #191915;
+  background: var(--paper);
 }
 #viewer-image {
   max-width: 100%;
@@ -602,7 +600,7 @@ summary::-webkit-details-marker {
 }
 #lightbox footer {
   bottom: 28px;
-  color: #bebbb1;
+  color: var(--muted);
 }
 #viewer-info { min-width: 0; font-size: 17px; line-height: 1.8; }
 /* Keep all stories readable without covering the photograph. */
@@ -956,12 +954,8 @@ img[data-image-state="failed"] { opacity: 0; }
   height: auto;
   aspect-ratio: 984 / 407;
   overflow: hidden;
-  filter: brightness(0);
-  opacity: .8;
+  opacity: .95;
 }
-.site-header.home-header.over-cover .brand-signature { filter: none; opacity: .8; }
-.site-header.home-header.menu-open .brand-signature { filter: brightness(0); opacity: .8; }
-.site-header.home-header.over-cover { color: #f5f0df; }
 @media (min-width: 801px) {
   .site-header.home-header { min-height: 84px; }
   .site-header.home-header nav { gap: clamp(36px, 4.4vw, 74px); font-size: 20px; letter-spacing: .06em; }

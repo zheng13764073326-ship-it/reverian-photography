@@ -30,13 +30,13 @@ export function setupLabWeather(root:HTMLElement){
   svg.replaceChildren();table.replaceChildren();region.hidden=!current.hours.length;empty.hidden=!!current.hours.length;
   if(!current.hours.length){empty.textContent=current.source==='sample'?'模拟示例不绘制逐小时趋势。更新成功后显示真实预报。':'暂无逐小时数据';put('hour-detail','逐小时数据尚未获取。');return;}
   const n=current.hours.length,x=(i:number)=>48+i*548/(n-1),y=(v:number)=>148-v*1.18;
-  const colors={high:'#1E4D54',mid:'#7c969e',low:'#B86B35'};
+  const colors={high:'var(--obs-teal)',mid:'var(--obs-blue)',low:'var(--obs-warm)'};
   const nearest=current.hours.reduce((best,h,i)=>Math.abs(new Date(h.time).getTime()-new Date(current.eventTime).getTime())<Math.abs(new Date(current.hours[best].time).getTime()-new Date(current.eventTime).getTime())?i:best,0);
   svg.setAttribute('aria-label',`${place.name} ${current.date} ${event==='sunset'?'日落':'日出'}附近逐小时高、中、低云占比趋势`);
-  svg.innerHTML=[0,50,100].map(v=>`<line x1="48" x2="596" y1="${y(v)}" y2="${y(v)}" stroke="#222222" opacity=".1"/><text x="32" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('')+
-   `<line x1="${x(nearest)}" x2="${x(nearest)}" y1="22" y2="155" stroke="#B86B35" stroke-dasharray="3 5" opacity=".5"/><text x="${x(nearest)}" y="15" text-anchor="middle">${event==='sunset'?'日落附近':'日出附近'}</text>`+
+  svg.innerHTML=[0,50,100].map(v=>`<line x1="48" x2="596" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="32" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('')+
+   `<line x1="${x(nearest)}" x2="${x(nearest)}" y1="22" y2="155" stroke="var(--obs-warm)" stroke-dasharray="3 5" opacity=".5"/><text x="${x(nearest)}" y="15" text-anchor="middle">${event==='sunset'?'日落附近':'日出附近'}</text>`+
    (['high','mid','low'] as const).map(key=>`<polyline points="${current.hours.map((h,i)=>`${x(i)},${y(h[key])}`).join(' ')}" fill="none" stroke="${colors[key]}" stroke-width="2" stroke-linejoin="round"/>`).join('')+
-   current.hours.map((h,i)=>`<text x="${x(i)}" y="176" text-anchor="middle">${localTime(h.time)}</text>`).join('')+`<line data-hour-cursor y1="25" y2="155" stroke="#222222" opacity=".45"/>`;
+   current.hours.map((h,i)=>`<text x="${x(i)}" y="176" text-anchor="middle">${localTime(h.time)}</text>`).join('')+`<line data-hour-cursor y1="25" y2="155" stroke="currentColor" opacity=".45"/>`;
   const caption=document.createElement('caption');caption.className='lab-sr-only';caption.textContent='逐小时气象预报，点击时刻查看明细';table.append(caption);
   const thead=table.createTHead(),header=thead.insertRow();header.innerHTML='<th scope="col">时刻</th>';
   current.hours.forEach((hour,index)=>{const th=document.createElement('th');th.scope='col';const button=document.createElement('button');button.type='button';button.dataset.obsHour=String(index);button.textContent=localTime(hour.time);button.setAttribute('aria-label',localTime(hour.time)+' 逐小时预报');button.addEventListener('click',()=>selectHour(index));th.append(button);header.append(th);});
