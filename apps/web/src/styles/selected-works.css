@@ -10,7 +10,6 @@
   scroll-margin-top: var(--header);
   overflow: clip;
   color: var(--ink-work);
-  background: #f7f4ee;
 }
 .selected-heading, .selected-footer {
   display: flex;
@@ -27,35 +26,6 @@
   font: 400 clamp(27px, 2.6vw, 40px)/1.15 var(--serif-zh);
   letter-spacing: .07em;
 }
-.exhibit-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  gap: 8px;
-  height: 37px;
-  padding-inline: 16px;
-  border: 1px solid rgba(45, 74, 62, .28);
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, .45);
-  color: #2d4a3e;
-  font: 400 14px/1 var(--serif-zh);
-  letter-spacing: .12em;
-  transition: background-color .3s ease, border-color .3s ease, transform .3s ease, box-shadow .3s ease;
-}
-.exhibit-pill svg { flex: none; }
-.exhibit-star { animation: selected-starlight 3.5s ease-in-out infinite; }
-@keyframes selected-starlight { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
-@media (hover: hover) {
-  .exhibit-pill:hover {
-    background: rgba(45, 74, 62, .08);
-    border-color: rgba(45, 74, 62, .65);
-    transform: translateY(-1.5px);
-    box-shadow: 0 4px 12px rgba(45, 74, 62, .075);
-  }
-  .exhibit-pill:hover .exhibit-star { filter: brightness(1.15); }
-}
-.exhibit-pill:active { transform: scale(.97); }
 .selected-works :is(a, button):focus-visible { outline: 2px solid #a4834a; outline-offset: 3px; }
 
 /* The aperture is symmetrical about the active print, including for a portrait. */
@@ -162,7 +132,6 @@ body.is-entering-exhibit::after { content: ""; position: fixed; inset: 0; backgr
     --gap: clamp(10px, 2.5vw, 16px);
     padding-block: 32px 40px;
   }
-  .exhibit-pill { height: 32px; font-size: 13px; }
   .filmstrip-stage {
     --inset: 0px;
     transition: height var(--slide-time) var(--slide-ease);
@@ -177,5 +146,4 @@ body.is-entering-exhibit::after { content: ""; position: fixed; inset: 0; backgr
 }
 @media (prefers-reduced-motion: reduce) {
   .selected-works *, .selected-works *::after { transition: none !important; animation: none !important; }
-  .exhibit-pill:is(:hover, :active) { transform: none; }
 }

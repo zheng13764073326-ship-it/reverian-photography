@@ -20,11 +20,11 @@ const albums=[...chosen,...eligible.filter(album=>!chosen.includes(album))].slic
  <div class="home-editorial">
   <SelectedWorks />
   {albums.length>0&&<section class="container section home-archive" id="albums" aria-label="光影存档">
-   <SectionHeading title="光影存档" english="PHOTO ARCHIVE" href="/albums/" label="全部影集"/>
+   <SectionHeading title="光影存档" english="PHOTO ARCHIVE" href="/albums/" label="全部影集" actionIcon="album"/>
    <div class="album-grid">{albums.map((album,index)=><AlbumCard album={album} lead={index===0}/>)}</div>
   </section>}
   <section class="container section home-film" id="film">
-   <SectionHeading title="胶片来信" english="SILVER HALIDE" href="/film/spring-drift-2026/" label="翻阅胶片"/>
+   <SectionHeading title="胶片来信" english="SILVER HALIDE" href="/film/spring-drift-2026/" label="翻阅胶片" actionIcon="film"/>
    <p class="film-home-intro">脱离数码屏幕的即时预览，把决定权交给塑料镜头、过片齿轮与未知的时间。</p>
    <DriftCard/>
    {filmPhotos.length>0&&<div class="film-home-grid">{filmPhotos.slice(0,2).map((photo,index)=><FilmFrame photo={photo} index={index} preview/>)}</div>}
@@ -38,7 +38,6 @@ const albums=[...chosen,...eligible.filter(album=>!chosen.includes(album))].slic
  .home-editorial :global(.section-heading){margin-bottom:32px;padding-bottom:22px}
  .home-editorial :global(.section-heading .eyebrow){font-size:12px;letter-spacing:.22em;margin-bottom:10px}
  .home-editorial :global(.section-heading h2){font-family:var(--serif-zh);font-weight:500;font-size:clamp(30px,3vw,40px);letter-spacing:.06em}
- .home-editorial :global(.section-heading>a){font:400 14px/1.8 var(--sans)}
  .home-editorial .home-film{padding-top:0;padding-bottom:64px}
  .film-home-intro{max-width:640px;margin:0 0 26px;font:400 16px/1.9 var(--sans);color:var(--muted)}
  .film-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
