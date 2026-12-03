@@ -8,10 +8,10 @@ const demo = (import.meta.env.CONTENT_MODE || 'demo') === 'demo';
 const photoJSON = JSON.stringify(photos).replace(/</g, '\\u003c');
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="memory-tree-page">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F4F1E9"><title>记忆之树 · Reverian 圣诞摄影小展</title>
+<meta name="theme-color" content="#07121e"><title>记忆之树 · Reverian 圣诞摄影小展</title>
 
 <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}/>
 {demo && <meta name="robots" content="noindex, nofollow"/>}
