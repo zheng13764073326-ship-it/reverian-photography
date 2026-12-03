@@ -181,7 +181,7 @@ const soundtrack = (() => {
   }
   // Browsers can defer audible playback until the visitor touches the exhibit.
   function startOnInteraction(event) {
-    if (!event.isTrusted || event.target.closest?.(".sound-toggle,#motion")) return;
+    if (!event.isTrusted || event.target.closest?.(".site-header,.skip-link,.sound-toggle,#motion")) return;
     playIfWanted();
   }
   for (const event of ["pointerup", "click", "keydown"]) {
@@ -847,7 +847,7 @@ function createWinterSky(canvas) {
     const small=matchMedia("(max-width:700px)").matches;
     ratio=min(devicePixelRatio||1,renderer.accelerated?1.8:1.35);
     for(const c of [canvas,renderer.canvas,$("weather")]){c.width=Math.round(w*ratio);c.height=Math.round(h*ratio);}
-    const topSpace=small?hero.querySelector(".intro").offsetHeight+14:0;
+    const topSpace=small?hero.querySelector(".tree-intro").offsetHeight+14:0;
     const room=h-topSpace-49;
     treeH=min(room*.80,(small?w*.98:w*.68));homeX=w*(small?.50:.585);
     homeY=topSpace+(room-treeH)*.49+treeH*.51;
@@ -865,7 +865,7 @@ function createWinterSky(canvas) {
       morphDuration=reduced.matches?0:(cloud?1.16:1.72)*max(.36,abs(target-spread));
     }
     hero.dataset.phase=cloud?(spread===1?"cloud":"bloom"):(spread===0?"tree":"return");
-    hero.classList.toggle("cloud",cloud);hero.querySelector(".intro").inert=cloud;
+    hero.classList.toggle("cloud",cloud);hero.querySelector(".tree-intro").inert=cloud;
     $("morph").setAttribute("aria-pressed",String(cloud));$("morph").querySelector("strong").textContent=cloud?"聚回圣诞树":"自由选片";
     hover=-1;$("hoverTag").style.opacity=0;
     if(!morphDuration){spread=target;hero.dataset.phase=cloud?"cloud":"tree";render(true);}
@@ -955,7 +955,7 @@ function createWinterSky(canvas) {
   });
   document.addEventListener("keydown",e=>{
     if(e.code!=="Space"||e.repeat||viewer.open||indexDialog.open||e.altKey||e.ctrlKey||e.metaKey)return;
-    if(e.target.closest("button,a,input,textarea,select")&&e.target!==$("morph"))return;
+    if(e.target.closest(".site-header,button,a,input,textarea,select")&&e.target!==$("morph"))return;
     e.preventDefault();toggle();
   });
   reduced.addEventListener("change",()=>{playing=!reduced.matches;if(reduced.matches){arrival=1;spread=target;morphDuration=0;hero.dataset.phase=viewer.open?"photo":target?"cloud":"tree";}dirty=true;motionLabel();});
