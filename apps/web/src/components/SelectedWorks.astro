@@ -1,0 +1,57 @@
+---
+import '../styles/selected-works.css';
+import works from '../data/selected-works.json';
+const first = works[0];
+const count = works.length;
+const counter = (n: number) => String(n).padStart(2, '0');
+---
+{first && <section id="selected-works" class="selected-works" aria-labelledby="selected-title"
+  style={`--focus-ratio:${first.w / first.h}`}>
+  <header class="container selected-heading">
+    <h2 id="selected-title">精选作品</h2>
+    <a class="exhibit-pill" href="/memory-tree/" aria-label="进入记忆之树">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="m8 4-3.3 4h1.8L3 12h10L9.5 8h1.8L8 4ZM8 12v2.5"
+          stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle class="exhibit-star" cx="8" cy="1.6" r="1.5" fill="#C5A059"/>
+      </svg>
+      <span>记忆之树</span>
+    </a>
+  </header>
+  <div class="filmstrip-stage" role="group" aria-label="精选作品，可左右滑动或使用方向键切换">
+    <div class="filmstrip-track">
+      {works.map((photo, i) => {
+        const slot = i === 0 ? 'active' : i === 1 ? 'next' : i === count - 1 ? 'prev' : i <= count / 2 ? 'after' : 'before';
+        return <div class="filmstrip-slide" data-slot={slot} style={`--photo-ratio:${photo.w / photo.h}`}>
+          <a class="filmstrip-print" href={photo.full} data-title={photo.title} data-city={photo.city}
+            tabindex={i === 0 ? 0 : -1} aria-hidden={slot === 'before' || slot === 'after' ? 'true' : undefined}
+            aria-label={`${i === 0 ? '放大' : '选看'}《${photo.title}》`} draggable="false">
+            <img src={photo.src} srcset={`${photo.src} 1x, ${photo.full} 2x`} width={photo.w} height={photo.h}
+              alt={photo.alt} loading="lazy" decoding="async" draggable="false" />
+          </a>
+        </div>;
+      })}
+    </div>
+  </div>
+  <div class="container selected-footer">
+    <div class="selected-label" aria-live="polite" aria-atomic="true">
+      <span class="selected-number">01 / {counter(count)}</span>
+      <span class="selected-name">{first.title}</span>
+      <span class="selected-city">{first.city}</span>
+    </div>
+    <div class="selected-arrows">
+      <button type="button" data-step="-1" aria-label="上一张"></button>
+      <button type="button" data-step="1" aria-label="下一张"></button>
+    </div>
+  </div>
+  <dialog class="selected-viewer" aria-label="摄影作品原片">
+    <div class="selected-reading"><span class="selected-view-caption"></span><button type="button" class="selected-close">关闭 ×</button></div>
+    <span data-original></span>
+    <div class="selected-reading-nav">
+      <button type="button" data-step="-1" aria-label="上一张"></button>
+      <span class="selected-view-number"></span>
+      <button type="button" data-step="1" aria-label="下一张"></button>
+    </div>
+  </dialog>
+</section>}
+<script>import '../scripts/selected-works.js';</script>

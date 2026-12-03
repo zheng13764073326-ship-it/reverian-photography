@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import HomeCover from '../components/HomeCover.astro';
-import SelectedPhotoRing from '../components/SelectedPhotoRing.astro';
+import SelectedWorks from '../components/SelectedWorks.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import AlbumCard from '../components/AlbumCard.astro';
 import HomeAbout from '../components/HomeAbout.astro';
@@ -18,7 +18,7 @@ const albums=[...chosen,...eligible.filter(album=>!chosen.includes(album))].slic
 ---
 <Base home><HomeCover settings={content.settings}/>
  <div class="home-editorial">
-  <div class="container"><SelectedPhotoRing /></div>
+  <SelectedWorks />
   {albums.length>0&&<section class="container section home-archive" id="albums" aria-label="光影存档">
    <SectionHeading title="光影存档" english="PHOTO ARCHIVE" href="/albums/" label="全部影集"/>
    <div class="album-grid">{albums.map((album,index)=><AlbumCard album={album} lead={index===0}/>)}</div>
