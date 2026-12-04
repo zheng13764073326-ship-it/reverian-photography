@@ -1,3 +1,4 @@
+import {spareBandwidth} from '../lib/page-prefetch';
 const $ = id => document.getElementById(id);
 const photos = JSON.parse($("photos").textContent);
 const large = document.createElement("img");
@@ -31,7 +32,13 @@ function fillPhoto(i) {
   selected=i;desired=i;viewed.add(i);
   const p=photos[i];
   $("pos").textContent=pad(i+1)+" / "+photos.length;
-  $("large").width=p.w;$("large").height=p.h;$("large").src=p.full||p.src;$("large").alt=p.alt;
+  const image=$("large"),thumbnail=$("film").children[i].querySelector("img");
+  image.width=p.w;image.height=p.h;image.alt=p.alt;
+  if(thumbnail.complete&&thumbnail.naturalWidth){
+    image.src=thumbnail.currentSrc;
+    const full=new Image();full.src=p.full||p.src;
+    void full.decode().then(()=>{if(selected===i&&viewer.open)image.src=full.src;}).catch(()=>{});
+  }else image.src=p.full||p.src;
   $("photoTitle").textContent=p.title;$("backTitle").textContent=p.title;
   $("cityline").textContent=p.city+"  /  "+p.album;$("voice").textContent=passage(p);
   $("noteLabel").textContent=p.note?"拍摄手记":"作品说明";
@@ -101,7 +108,7 @@ photos.forEach((p,i)=>{
   for(const parent of [$("film"),$("gallery")]){
     const item=document.createElement("button");item.className="frame";item.type="button";
     item.setAttribute("aria-label","查看"+p.city+"《"+p.title+"》");
-    const img=new Image();img.src=p.src;img.alt="";
+    const img=new Image();img.decoding="async";img.fetchPriority="low";img.src=p.exhibitThumb||p.src;img.alt="";
     const label=document.createElement("small");label.textContent=parent.id==="film"?pad(i+1):p.city+" · "+p.title;
     item.append(img,label);item.onclick=()=>requestPhoto(i);parent.append(item);
   }
@@ -141,7 +148,7 @@ $("large").addEventListener("touchend",e=>{
 const soundtrack = (() => {
   const audio = document.getElementById("soundtrack");
   const buttons = [...document.querySelectorAll(".sound-toggle")];
-  let wanted = true;
+  let wanted = spareBandwidth();
   let scenePaused = false;
 
   function updateButtons() {

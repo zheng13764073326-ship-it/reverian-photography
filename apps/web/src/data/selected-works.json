@@ -14,7 +14,8 @@
     "src": "/images/selected-ring/01-small.webp",
     "full": "/images/selected-ring/01.webp",
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "exhibitThumb": "/images/selected-ring/01-contact.webp"
   },
   {
     "title": "阳澄湖 · 01",
@@ -31,7 +32,8 @@
     "src": "/images/selected-ring/02-small.webp",
     "full": "/images/selected-ring/02.webp",
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "exhibitThumb": "/images/selected-ring/02-contact.webp"
   },
   {
     "title": "夜色里的一束蓝",
@@ -48,7 +50,8 @@
     "src": "/images/selected-ring/03-small.webp",
     "full": "/images/selected-ring/03.webp",
     "w": 1365,
-    "h": 2048
+    "h": 2048,
+    "exhibitThumb": "/images/selected-ring/03-contact.webp"
   },
   {
     "title": "金门 · 14",
@@ -65,7 +68,8 @@
     "src": "/images/selected-ring/04-small.webp",
     "full": "/images/selected-ring/04.webp",
     "w": 2048,
-    "h": 1339
+    "h": 1339,
+    "exhibitThumb": "/images/selected-ring/04-contact.webp"
   },
   {
     "title": "海边水果铺",
@@ -82,7 +86,8 @@
     "src": "/images/selected-ring/05-small.webp",
     "full": "/images/selected-ring/05.webp",
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "exhibitThumb": "/images/selected-ring/05-contact.webp"
   },
   {
     "title": "老招牌下的单车",
@@ -99,7 +104,8 @@
     "src": "/images/selected-ring/06-small.webp",
     "full": "/images/selected-ring/06.webp",
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "exhibitThumb": "/images/selected-ring/06-contact.webp"
   },
   {
     "title": "阳澄湖 · 09",
@@ -116,7 +122,8 @@
     "src": "/images/selected-ring/07-small.webp",
     "full": "/images/selected-ring/07.webp",
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "exhibitThumb": "/images/selected-ring/07-contact.webp"
   },
   {
     "title": "金门 · 04",
@@ -133,7 +140,8 @@
     "src": "/images/selected-ring/08-small.webp",
     "full": "/images/selected-ring/08.webp",
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "exhibitThumb": "/images/selected-ring/08-contact.webp"
   },
   {
     "title": "桥与城",
@@ -150,7 +158,8 @@
     "src": "/images/selected-ring/09-small.webp",
     "full": "/images/selected-ring/09.webp",
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "exhibitThumb": "/images/selected-ring/09-contact.webp"
   },
   {
     "title": "夕阳沉入尖顶",
@@ -167,7 +176,8 @@
     "src": "/images/selected-ring/10-small.webp",
     "full": "/images/selected-ring/10.webp",
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "exhibitThumb": "/images/selected-ring/10-contact.webp"
   },
   {
     "title": "阳澄湖 · 07",
@@ -184,7 +194,8 @@
     "src": "/images/selected-ring/11-small.webp",
     "full": "/images/selected-ring/11.webp",
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "exhibitThumb": "/images/selected-ring/11-contact.webp"
   },
   {
     "title": "金门 · 02",
@@ -201,6 +212,7 @@
     "src": "/images/selected-ring/12-small.webp",
     "full": "/images/selected-ring/12.webp",
     "w": 2048,
-    "h": 1366
+    "h": 1366,
+    "exhibitThumb": "/images/selected-ring/12-contact.webp"
   }
 ]
