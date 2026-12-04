@@ -1,8 +1,16 @@
-import {selectFrames} from './collections';
+import {selectFrames, selectWildFrames} from './collections';
 import {resetImageRecovery} from './image-loading';
 
 export function setupCollectionGallery(root: HTMLElement) {
-  const frames = [...root.querySelectorAll<HTMLElement>('.collection-frame')].map(element => ({element, category: element.dataset.category!}));
+  const wild = root.dataset.collection === 'wild';
+  const flat = root.querySelector<HTMLElement>('[data-flat]')!;
+  const frames = [...root.querySelectorAll<HTMLElement>('.collection-frame')].map(element => ({
+    element, category: element.dataset.category!, featured: element.dataset.featured === 'true', seriesId: element.dataset.series
+  }));
+  const chapters = [...root.querySelectorAll<HTMLElement>('[data-chapter]')].map(element => ({
+    element, id: element.dataset.chapter!, grid: element.querySelector<HTMLElement>('.collection-frames')!
+  }));
+  const chapterIds = chapters.map(chapter => chapter.id);
   const filters = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
   const count = root.querySelector<HTMLOutputElement>('.collection-count')!;
   const more = root.querySelector<HTMLButtonElement>('.collection-load');
@@ -19,10 +27,18 @@ export function setupCollectionGallery(root: HTMLElement) {
   let visible = frames, returnFocus: HTMLElement | null = null, previousOverflow = '';
 
   function update() {
-    const all = selectFrames(frames, category);
-    visible = selectFrames(frames, category, limit);
+    const chapterView = wild && category === 'living-portraits';
+    const all = wild ? selectWildFrames(frames, category, chapterIds) : selectFrames(frames, category);
+    visible = chapterView ? all : all.slice(0, limit);
     const shown = new Set(visible);
     frames.forEach(frame => {frame.element.hidden = !shown.has(frame);});
+    flat.hidden = chapterView;
+    for (const chapter of chapters) {
+      const page = chapterView ? visible.filter(frame => frame.seriesId === chapter.id) : [];
+      chapter.element.hidden = !page.length;
+      if (page.length) chapter.grid.append(...page.map(frame => frame.element));
+    }
+    if (wild && !chapterView) flat.append(...visible.map(frame => frame.element));
     filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
     count.textContent = `${String(visible.length).padStart(2, '0')}${visible.length < all.length ? ` / ${all.length}` : ''} FRAMES`;
     empty.hidden = all.length !== 0;
@@ -31,7 +47,9 @@ export function setupCollectionGallery(root: HTMLElement) {
   }
 
   function readLocation() {
-    const value = new URL(location.href).searchParams.get('category');
+    const requested = new URL(location.href).searchParams.get('category');
+    const value = wild && requested === 'portraits' ? 'living-portraits'
+      : wild && requested === 'beneath' ? 'beneath-the-blue' : requested;
     category = filters.some(button => button.dataset.filter === value) ? value! : 'all';
     limit = more ? 12 : Infinity;
     update();
@@ -63,10 +81,12 @@ export function setupCollectionGallery(root: HTMLElement) {
     if (!dialog.open || !visible[current]) return;
     const frame = visible[current].element;
     const ratio = Number(frame.dataset.width) / Number(frame.dataset.height);
-    const availableWidth = Math.max(1, dialog.clientWidth - 48);
+    const style = getComputedStyle(dialog);
+    const availableWidth = Math.max(1, dialog.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
     const head = root.querySelector<HTMLElement>('.collection-viewer-head')!.offsetHeight;
     const foot = root.querySelector<HTMLElement>('.collection-viewer-foot')!.offsetHeight;
-    const availableHeight = Math.max(60, dialog.clientHeight - head - foot - 48);
+    const availableHeight = Math.max(1, dialog.clientHeight - head - foot - parseFloat(style.paddingTop)
+      - parseFloat(style.paddingBottom) - 2 * parseFloat(style.rowGap));
     const width = Math.min(availableWidth, availableHeight * ratio);
     stage.style.width = `${width}px`;
     stage.style.height = `${width / ratio}px`;
@@ -74,17 +94,23 @@ export function setupCollectionGallery(root: HTMLElement) {
   function present() {
     const frame = visible[current].element;
     clearPreview();
-    const placeholder = frame.querySelector<HTMLElement>('.frame-placeholder')!.cloneNode(true);
-    stage.append(placeholder);
+    const placeholder = frame.querySelector<HTMLElement>('.frame-placeholder');
+    if (placeholder) stage.append(placeholder.cloneNode(true));
     const source = frame.querySelector<HTMLImageElement>('.collection-image');
     if (source) {
       const image = source.cloneNode(true) as HTMLImageElement;
+      image.loading = 'eager';
+      if (frame.dataset.full) {
+        image.src = frame.dataset.full;
+        image.dataset.fallbackSrc = source.src;
+      }
       image.removeAttribute('data-image-state');
       image.setAttribute('aria-hidden', 'true');
       stage.append(image);
     }
     title.textContent = frame.dataset.title!;
     detail.textContent = frame.dataset.detail || '';
+    detail.hidden = !detail.textContent;
     stage.setAttribute('aria-label', `${frame.dataset.title}${source ? '' : ' · 未曝光胶片预览'}`);
     counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(visible.length).padStart(2, '0')}`;
     previous.disabled = current === 0;

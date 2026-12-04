@@ -1,12 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
 import CollectionGallery from '../components/CollectionGallery.astro';
-import frames from '../data/collections/wild-encounters.json';
+import entries from '../data/collections/wild-encounters.json';
+import chapters from '../data/collections/wild-series.json';
+import {getContent} from '../lib/content';
+import {imageUrl} from '../lib/images';
+import type {GalleryFrame} from '../lib/collections';
 const intro = '在人类的刻度之外，凝视另一种心跳与羽翼。';
+const {photos} = await getContent();
+const published = new Map(photos.map(photo => [photo.id, photo]));
+const frames = entries.flatMap<GalleryFrame>(entry => {
+  if (entry.src) return [{...entry, src: entry.src}];
+  const photo = entry.photoId && published.get(entry.photoId);
+  if (!photo) return [];
+  return [{...entry, alt: photo.alt, src: imageUrl(photo, 1200),
+    fullSrc: imageUrl(photo, 2048, undefined, undefined, 'lightbox'), caption: entry.caption || photo.caption || ''}];
+});
 ---
 <Base title="万物生灵" description={intro} collection>
   <CollectionGallery kind="wild" number="03" title="万物生灵" english="WILD ENCOUNTERS"
     intro={intro} translation="Beyond human scales—quiet encounters with wings, fins, and untamed gazes."
-    filters={[{id:'all',label:'ALL'},{id:'birds',label:'BIRDS'},{id:'beneath',label:'BENEATH THE BLUE'},{id:'portraits',label:'LIVING PORTRAITS'}]}
-    frames={frames}/>
+    filters={[{id:'all',label:'ALL'},{id:'birds',label:'BIRDS'},{id:'beneath-the-blue',label:'BENEATH THE BLUE'},{id:'living-portraits',label:'LIVING PORTRAITS'}]}
+    frames={frames} chapters={chapters}/>
 </Base>

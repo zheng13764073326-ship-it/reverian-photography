@@ -1,22 +1,54 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
-import {selectFrames,frameGeometry,type WildFrame,type AboveFrame} from '../apps/web/src/lib/collections.ts';
+import {readFile,stat} from 'node:fs/promises';
+import {selectFrames,selectWildFrames,frameGeometry,type WildFrame,type AboveFrame} from '../apps/web/src/lib/collections.ts';
 
-const wild:WildFrame[]=JSON.parse(await readFile(new URL('../apps/web/src/data/collections/wild-encounters.json',import.meta.url),'utf8'));
+type Entry = Omit<WildFrame,'src'> & ({src:string;fullSrc:string} | {photoId:string});
+const wild:Entry[]=JSON.parse(await readFile(new URL('../apps/web/src/data/collections/wild-encounters.json',import.meta.url),'utf8'));
+const chapters:{id:string}[]=JSON.parse(await readFile(new URL('../apps/web/src/data/collections/wild-series.json',import.meta.url),'utf8'));
+const chapterIds=chapters.map(chapter=>chapter.id);
 const above:AboveFrame[]=JSON.parse(await readFile(new URL('../apps/web/src/data/collections/from-above.json',import.meta.url),'utf8'));
 
 test('collection data keeps unique IDs, supported categories and stable image geometry',()=>{
   assert.equal(new Set([...wild,...above].map(frame=>frame.id)).size,wild.length+above.length);
-  for(const frame of [...wild,...above]){assert.ok(frame.title);assert.equal(typeof frame.src,'string');}
+  for(const frame of [...wild,...above])assert.ok(frame.title);
   for(const frame of wild){
-    assert.ok(['birds','beneath','portraits'].includes(frame.category));
-    assert.ok(['WILD','ZOO','AQUARIUM'].includes(frame.environment));
-    assert.ok(['3:2','2:3','4:5'].includes(frame.aspectRatio));
+    assert.ok(['birds','beneath-the-blue','living-portraits'].includes(frame.category));
+    if (frame.category==='living-portraits') assert.ok(chapterIds.includes(frame.seriesId));
+    assert.ok(frame.metaLeft && frame.metaRight);
+    assert.equal(typeof frame.caption,'string');
+    assert.ok(['full','half'].includes(frame.layoutSpan));
+    assert.equal(typeof frame.featured,'boolean');
+    assert.ok('photoId' in frame ? frame.photoId : frame.src);
     const {width,height,padding}=frameGeometry(frame);
     assert.ok(width>0&&height>0);assert.equal(padding,height/width*100);
   }
   for(const frame of above){assert.ok(['aerial','window'].includes(frame.category));assert.ok(frame.meta);}
+});
+
+test('Nanjing has twelve paired WebP assets, two panoramas and four interleaved featured plates',async()=>{
+  const series=selectWildFrames(wild,'living-portraits',chapterIds).filter(f=>f.seriesId==='nanjing-0700');
+  assert.equal(series.length,12);
+  for(const [i,frame] of series.entries()){
+    assert.equal(frame.metaLeft,`${String(i+1).padStart(2,'0')} / 12`);
+    assert.equal(frame.metaRight,'16:9 · 07:00 AM');
+    assert.equal(frame.aspectRatio,'16:9');
+    assert.equal(frame.layoutSpan,[0,5].includes(i)?'full':'half');
+    assert.equal(frame.featured,[0,5,7,11].includes(i));
+    assert.ok('src' in frame);
+    for(const file of [frame.src,frame.fullSrc]) assert.ok((await stat(new URL('../apps/web/public'+file,import.meta.url))).isFile());
+  }
+  const all=selectWildFrames(wild,'all',chapterIds);
+  assert.deepEqual(all.filter(f=>f.seriesId==='nanjing-0700'),series.filter(f=>f.featured));
+  assert.ok(all.some(f=>f.category==='birds'));
+  assert.ok(all.every((f,i)=>f.seriesId!=='nanjing-0700'||all[i-1]?.seriesId!=='nanjing-0700'));
+});
+
+test('portrait chapters stay in editorial order with fragments last, independent of ALL order',()=>{
+  assert.equal(chapterIds.at(-1),'fragments');
+  const records=['fragments','second','first','first'].map((seriesId,i)=>({seriesId,category:'living-portraits',featured:i===0,id:i}));
+  assert.deepEqual(selectWildFrames(records,'living-portraits',['first','second','fragments']).map(f=>f.id),[2,3,1,0]);
+  assert.deepEqual(selectWildFrames(records,'all',[]).map(f=>f.id),[0]);
 });
 
 test('filtering happens before pagination, preserves source order and never mutates data',()=>{
