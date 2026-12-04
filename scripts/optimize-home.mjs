@@ -21,10 +21,33 @@ export async function optimizeHome({dist,loader=join(import.meta.dirname,'home-i
     // Vite's / base emits root-relative asset URLs; preserve compiled CSS verbatim,
     // including compatibility targets, prefixes and fallback declarations.
     const css=await readFile(path,'utf8');
-    if (cssBytes + Buffer.byteLength(css) > 12 * 1024) continue;
-    if(/<\/style/i.test(css))throw Error('Unexpected style terminator');
-    html=html.replace(tag,()=>`<style data-home-css="${href}">${css}</style>`);
-    styles++;cssBytes+=Buffer.byteLength(css);
+    // Fontsource emits flat @font-face rules with hashed WOFF2 URLs. Keep
+    // its shared bundle cacheable while the homepage can paint immediately.
+    const large = Buffer.byteLength(css) > 24 * 1024;
+    const layout = large ? css.replace(/@font-face\s*\{[^{}]*\}/gi, '') : css;
+    const bytes = Buffer.byteLength(layout);
+    if (bytes > 24 * 1024 || cssBytes + bytes > 56 * 1024) continue;
+    if (/<\/style/i.test(layout)) throw Error('Unexpected style terminator');
+    const style = '<style data-home-css="'+href+'">'+layout+'</style>';
+    const fonts = large ? tag.replace('<link ', '<link media="print" onload="this.onload=null;this.media=\'all\'" ')+'<noscript>'+tag+'</noscript>' : '';
+    html=html.replace(tag,()=>style+fonts);
+    styles++;cssBytes+=bytes;
+  }
+  // Put the matching cover candidate ahead of inline CSS. Older browsers
+  // can ignore this hint and use the original picture element as usual.
+  const hero = [...html.matchAll(/<img\b[^>]*>/g)].map(([tag])=>tag).find(tag=>attr(tag,'class')==='hero-photo');
+  if (hero && attr(hero,'srcset')) {
+    const picture = [...html.matchAll(/<picture\b[^>]*>([\s\S]*?)<\/picture>/g)].find(([,body])=>body.includes(hero));
+    const source = picture?.[1].match(/<source\b[^>]*>/)?.[0];
+    const portrait = source && attr(source,'media');
+    const hint = (tag,media) => {
+      const type=attr(tag,'type'),sizes=attr(tag,'sizes');
+      return '<link rel="preload" as="image" fetchpriority="high" imagesrcset="'+attr(tag,'srcset')+'"'+
+        (sizes?' imagesizes="'+sizes+'"':'')+(media?' media="'+media+'"':'')+(type?' type="'+type+'"':'')+'>';
+    };
+    const mobile = portrait && attr(source,'srcset') ? hint(source,portrait) : '';
+    const desktop = !source ? hint(hero,'') : portrait === '(max-width: 800px) and (orientation: portrait)' ? hint(hero,'not all and '+portrait) : '';
+    html=html.replace(/<meta\b[^>]*name="viewport"[^>]*>/,tag=>tag+mobile+desktop);
   }
   html=html.replace(/<img\b[^>]*>/g,tag=>{
     const src=attr(tag,'src');

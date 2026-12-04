@@ -22,7 +22,7 @@ for(const file of pages){
  for(const [tag] of html.matchAll(/<a\b[^>]*data-lightbox[^>]*>/g)){const src=tag.match(/\bhref="([^\"]+)"/)?.[1];if(src?.startsWith('/')){assert.ok(src.endsWith('.webp'),file+': Lightbox still points to original');const meta=await imageMeta(src);assert.ok(Math.max(meta.width,meta.height)<=2048,file+': oversized Lightbox image');}}
  if(file===join(root,'index.html')){
   const embedded=[...html.matchAll(/<style data-home-css="[^"]+">([\s\S]*?)<\/style>/g)];
-  assert.ok(embedded.reduce((bytes,[,css])=>bytes+Buffer.byteLength(css),0)<=12*1024,'Homepage inline CSS budget');
+  assert.ok(embedded.reduce((bytes,[,css])=>bytes+Buffer.byteLength(css),0)<=56*1024,'Homepage inline CSS budget');
   assert.match(html,/id="home-image-loader"/);
   const scripted=html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/g,'');
   for(const [tag] of scripted.matchAll(/<img\b[^>]*>/g))if(/loading="lazy"/.test(tag)&&!/id="viewer-image"/.test(tag)){assert.match(tag,/data-deferred-image/);assert.match(tag,/data-src="\/(?:images|_photos)\//);assert.match(tag,/\ssrc="data:image\/svg\+xml,/);}

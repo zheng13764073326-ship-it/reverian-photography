@@ -41,9 +41,34 @@ test('unexpected stylesheet URLs fail before altering the output HTML',async t=>
 test('large fingerprinted stylesheets remain cacheable across pages',async t=>{
  const f=await fixture(t);
  const link='<link rel="stylesheet" href="/_astro/shared.css">';
- await writeFile(join(f.dist,'_astro/shared.css'),'.shared{}'.repeat(1600));
+ await writeFile(join(f.dist,'_astro/shared.css'),'.shared{}'.repeat(3500));
  await writeFile(join(f.dist,'index.html'),'<head>'+link+'</head><body></body>');
  const report=await optimizeHome(f);
  assert.equal(report.cssBytes,0);
  assert.ok((await readFile(join(f.dist,'index.html'),'utf8')).includes(link));
+});
+
+test('homepage layout paints before a large shared font bundle with a no-script fallback',async t=>{
+ const f=await fixture(t),link='<link rel="stylesheet" href="/_astro/typography.css">';
+ const layout='.cover{height:100vh}';
+ const css='@font-face{font-family:demo;src:url(/_astro/font.woff2)}'.repeat(600)+layout;
+ await writeFile(join(f.dist,'_astro/typography.css'),css);
+ await writeFile(join(f.dist,'index.html'),'<head>'+link+'</head><body></body>');
+ await optimizeHome(f);
+ const html=await readFile(join(f.dist,'index.html'),'utf8');
+ assert.ok(html.includes(layout+'</style>'));assert.ok(html.includes('<link media="print" onload='));
+ assert.ok(html.includes('<noscript>'+link+'</noscript>'));assert.ok(!html.includes('@font-face'));
+});
+
+test('cover preload follows the picture media condition and preferred format',async t=>{
+ const f=await fixture(t);
+ const media='(max-width: 800px) and (orientation: portrait)';
+ const picture='<picture><source media="'+media+'" type="image/avif" srcset="/portrait.avif 780w" sizes="100vw"><source media="'+media+'" srcset="/portrait.webp 780w"><img class="hero-photo" src="/wide.webp" srcset="/wide.webp 1200w" sizes="100vw"></picture>';
+ await writeFile(join(f.dist,'index.html'),'<head><meta name="viewport" content="width=device-width"></head><body>'+picture+'</body>');
+ await optimizeHome(f);
+ const html=await readFile(join(f.dist,'index.html'),'utf8');
+ const hints=[...html.matchAll(/<link rel="preload"[^>]+>/g)].map(([tag])=>tag);
+ assert.equal(hints.length,2);assert.ok(hints[0].includes('imagesrcset="/portrait.avif 780w"'));
+ assert.ok(hints[0].includes('media="'+media+'"'));assert.ok(hints[1].includes('media="not all and '+media+'"'));
+ assert.ok(!hints.some(tag=>tag.includes('/portrait.webp')));
 });
