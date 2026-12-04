@@ -30,7 +30,6 @@ const exposure = [['focal','焦距','mm'],['aperture','光圈','f/'],['shutter',
      <option value="auto">自动匹配照片（EXIF）</option>
      {Object.entries(frameStyles).map(([id,profile])=><option value={id}>{profile.label}</option>)}
     </select></label>
-    <p class="wm-reference">底栏参考 · <a id="wm-reference" target="_blank" rel="noopener noreferrer">提供的参考样张</a></p>
     <fieldset id="wm-fields">
      <legend>水印内容</legend>
      {fields.map(([key,label,hint])=><label class="wm-field" id={key==='lens'?'wm-lens-field':undefined}><span>{label}</span><input type="text" data-meta={key} maxlength="100" placeholder={hint} autocomplete="off" /></label>)}

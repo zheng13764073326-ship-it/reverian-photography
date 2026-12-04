@@ -32,7 +32,7 @@ export function startWatermarkStudio(){
   const save=get<HTMLButtonElement>('save'),fields=get<HTMLFieldSetElement>('fields');
   const preview=get<HTMLCanvasElement>('preview'),height=get<HTMLInputElement>('height');
   const percent=get<HTMLOutputElement>('percent'),caption=get('caption'),status=get('status');
-  const frame=get<HTMLSelectElement>('frame'),reference=get<HTMLAnchorElement>('reference');
+  const frame=get<HTMLSelectElement>('frame');
   const dateField=get('date-field'),lensField=get('lens-field');
   const inputs=[...fields.querySelectorAll<HTMLInputElement>('[data-meta]')];
   const example=new Image();
@@ -60,8 +60,6 @@ export function startWatermarkStudio(){
     const template=activeTemplate(),image=source?.image??example;
     dateField.hidden=!template.showDate;lensField.hidden=!template.showLens;
     percent.value=height.value==='100'?'原版比例':height.value+'%';
-    reference.textContent=template.title;
-    if(template.url)reference.href=template.url;else reference.removeAttribute('href');
     if(!source)caption.textContent='示例 · '+frameStyles[activeFrame()].label;
     ready=false;sync();
     if(!image.complete||!image.naturalWidth)return;

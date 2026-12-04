@@ -1,33 +1,29 @@
 import {frameStyles, opticalPartner, type FrameId, type WatermarkMetadata as Metadata} from './watermark-brands';
 
-const xt = 'https://github.com/freddyy2024/FrameXT/tree/abd5db8bff230bf1a3a23dedc3fdfe8ab0171d8f';
-const comparison = 'https://finance.sina.cn/2023-07-02/detail-imyzieci7059685.d.html';
-const stripSource = 'https://github.com/go-farther-and-farther/photo_watermark/blob/0ce43bcf6e1219cd039956b087d0b61d3930e39a/photo_watermark.py#L863-L1051';
 type Style = 'sony'|'camera'|'xmage'|'leica-phone'|'zeiss'|'hasselblad-phone'|'magic'|'strip';
-type Template = {style:Style; mark:string; title:string; url:string; ratio:number; showDate:boolean; showLens:boolean};
+type Template = {style:Style; mark:string; ratio:number; showDate:boolean; showLens:boolean};
 
 export function templateFor(id:FrameId, meta:Metadata):Template {
-  const phone=(style:Style, mark:string, model:string, pixels:number):Template=>({
-    style, mark, title:model+' · 实拍底栏', url:comparison, ratio:pixels/700, showDate:false, showLens:false
+  const phone=(style:Style, mark:string, pixels:number):Template=>({
+    style, mark, ratio:pixels/700, showDate:false, showLens:false
   });
-  if(id==='sony')return {style:'sony',mark:'sony',title:'索尼 · 提供的参考样张',url:'',ratio:.12,showDate:false,showLens:true};
+  if(id==='sony')return {style:'sony',mark:'sony',ratio:.12,showDate:false,showLens:true};
   if(frameStyles[id].cameraFrame){
-    const picture=id==='nikon'||id==='fuji'?'https://framext.com/assets/sample-bottom-'+id+'.jpg':xt+'/resources/templates/bottom.json';
     const mark=id==='om'&&/olympus|奥林巴斯/i.test(meta.brand+' '+meta.camera)?'olympus':id;
-    return {style:'camera',mark,title:'FrameXT · 底部边框',url:picture,ratio:.09,showDate:true,showLens:true};
+    return {style:'camera',mark,ratio:.09,showDate:true,showLens:true};
   }
   const body=meta.camera.normalize('NFKC').toLowerCase().replace(/^(?:华为|huawei|荣耀|honor)\s*/,'').trim();
-  if(id==='huawei'&&/^p60$/.test(body))return phone('xmage','xmage','华为 P60',58);
+  if(id==='huawei'&&/^p60$/.test(body))return phone('xmage','xmage',58);
   if(id==='huawei'&&/^(?:p60 (?:pro|art)|pura *70(?: ultra| pro\+?)?|mate *60(?: pro\+?)?)$/.test(body))
-    return phone('xmage','xmage-mark','华为 P60 版式 · XMAGE',58);
-  if(id==='honor'&&/^magic *5$/.test(body))return phone('magic','honor-optics','荣耀 Magic5',58);
+    return phone('xmage','xmage-mark',58);
+  if(id==='honor'&&/^magic *5$/.test(body))return phone('magic','honor-optics',58);
   const partner=opticalPartner(id,meta.camera);
-  if(partner==='LEICA')return phone('leica-phone','leica','小米 13',66);
-  if(partner==='ZEISS')return phone('zeiss','zeiss','vivo X90s',60);
-  if(partner==='HASSELBLAD')return phone('hasselblad-phone','hasselblad-mobile',id==='oneplus'?'一加 11':'OPPO Find X6',74);
+  if(partner==='LEICA')return phone('leica-phone','leica',66);
+  if(partner==='ZEISS')return phone('zeiss','zeiss',60);
+  if(partner==='HASSELBLAD')return phone('hasselblad-phone','hasselblad-mobile',74);
   const stripMarks: Partial<Record<FrameId,string>>={apple:'apple',huawei:'huawei',oppo:'oppo',vivo:'vivo',xiaomi:'xiaomi',xperia:'sony'};
   const mark=/^(redmi|poco|iqoo)$/i.test(meta.brand)?'':stripMarks[id]??'';
-  return {style:'strip',mark,title:'Photo Watermark · '+(mark?'白底参数条':'通用文字底栏'),url:stripSource,ratio:.08,showDate:true,showLens:true};
+  return {style:'strip',mark,ratio:.08,showDate:true,showLens:true};
 }
 
 export function referenceHeight(template:Template, width:number, height:number){

@@ -70,5 +70,3 @@
 
 @font-face { font-family: WatermarkAileron; src: url("/watermark/Aileron-Regular.otf") format("opentype"); font-weight: 400; }
 @font-face { font-family: WatermarkAileron; src: url("/watermark/Aileron-Bold.otf") format("opentype"); font-weight: 700; }
-.wm-reference { margin: 0 0 18px; color: #63665c; font: 13px/1.6 var(--sans); }
-.wm-reference a[href] { color: #364e40; text-decoration: underline; text-underline-offset: 3px; }
