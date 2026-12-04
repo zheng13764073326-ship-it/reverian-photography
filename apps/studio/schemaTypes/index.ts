@@ -241,6 +241,23 @@ const spread = defineType({
     }),
   },
 });
+const albumPhoto = defineType({
+  name: "albumPhoto", title: "影集照片", type: "object",
+  fields: [photoRef(), defineField({name:"caption",title:"本卷配文",type:"text",rows:2}),
+    defineField({name:"layoutSpan",title:"占栏",type:"string",initialValue:"full",
+      options:{list:[{title:"通栏",value:"full"},{title:"半栏",value:"half"}],layout:"radio"}})],
+  preview:{select:{title:"photo.title",media:"photo.image",subtitle:"layoutSpan"}},
+});
+const albumChapter = defineType({
+  name:"albumChapter", title:"章节", type:"object",
+  fields:[
+    defineField({name:"id",title:"章节锚点",type:"string",validation:r=>r.required().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/)}),
+    requiredText("indexLabel","章节编号"),requiredText("title","章节标题"),requiredText("enTitle","英文标题"),
+    defineField({name:"intro",title:"章节导语",type:"text",rows:3}),
+    defineField({name:"photos",title:"照片顺序",type:"array",of:[{type:"albumPhoto"}],validation:r=>r.required().min(1)}),
+  ],
+  preview:{select:{title:"title",subtitle:"indexLabel",media:"photos.0.photo.image"}},
+});
 const album = defineType({
   name: "album",
   title: "旅行影集",
@@ -271,7 +288,16 @@ const album = defineType({
       validation: (r) => r.max(240),
     }),
     defineField({name: "showOnHome", title: "在首页光影存档预览中展示", type: "boolean", initialValue: true, description: "关闭后仍显示在全部影集目录及足迹地图中。"}),
+    defineField({name:"featuredOnHome",title:"首页精选",type:"boolean",description:"设置后优先于原首页展示开关。"}),
+    defineField({name:"homeOrder",title:"首页位置",type:"number",options:{list:[1,2,3]},validation:r=>r.integer().min(1).max(3)}),
     defineField({ name: "preface", title: "序言", type: "body" }),
+    defineField({name:"photos",title:"单章照片",type:"array",of:[{type:"albumPhoto"}]}),
+    defineField({name:"chapters",title:"分章编排",type:"array",of:[{type:"albumChapter"}],
+      description:"有已发布照片的章节优先展示。拖动以调整顺序。",
+      validation:r=>r.custom(value=>{
+        const ids=(value as {id?:string}[]|undefined)?.map(chapter=>chapter.id).filter(Boolean)??[];
+        return new Set(ids).size===ids.length || "同一本影集的章节锚点须唯一。";
+      })}),
     defineField({
       name: "spreads",
       title: "专辑正文（拖动模块与照片排序）",
@@ -447,6 +473,8 @@ export const schemaTypes = [
   body,
   cover,
   spread,
+  albumPhoto,
+  albumChapter,
   photo,
   album,
   journal,

@@ -1,0 +1,44 @@
+import type {Album, AlbumChapter, AlbumPhoto, Photo, PhotoItem} from './types';
+
+type PhotoRef = {_ref: string};
+export type StoredItem = Partial<PhotoItem> & {_ref?: string; photo?: PhotoRef};
+export type StoredChapter = Omit<AlbumChapter, 'photos'> & {photos?: StoredItem[]};
+
+export function albumResolver(photos: Photo[]) {
+  const byId = new Map(photos.map(p => [p.id, p]));
+  const byUrl = new Map(photos.map(p => [p.image.url, p]));
+  return (item: StoredItem): AlbumPhoto | undefined => {
+    const ref = item.photo?._ref ?? item._ref;
+    // A hidden or withdrawn reference must never fall back to an embedded URL.
+    const photo = ref ? byId.get(ref) : byId.get(item.id || '') ?? byUrl.get(item.src || '');
+    if (!photo) return;
+    return {...photo, src: photo.image.url, caption: item.caption ?? photo.caption,
+      layoutSpan: item.layoutSpan === 'half' ? 'half' : 'full'};
+  };
+}
+
+export function albumSequence(album: Album): Photo[] {
+  const chapters = album.chapters?.flatMap(chapter => chapter.photos);
+  const body = chapters?.length ? chapters : album.photos?.length ? album.photos : (album.spreads ?? []).flatMap(s => s.photos);
+  return [album.cover.photo, ...body];
+}
+
+export function readableChapters(chapters: StoredChapter[], resolve: ReturnType<typeof albumResolver>) {
+  const anchors = new Set<string>();
+  const seen = new Set<string>();
+  return chapters.flatMap((chapter, i) => {
+    const photos = (chapter.photos ?? []).flatMap(item => {
+      const photo = resolve(item);
+      if (!photo || seen.has(photo.id)) return [];
+      seen.add(photo.id);
+      return [photo];
+    });
+    if (!photos.length) return [];
+    const base = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(chapter.id) ? chapter.id : 'chapter-'+(i+1);
+    let id = base;
+    while (anchors.has(id)) id += '-'+(i+1);
+    anchors.add(id);
+    return [{id, indexLabel:chapter.indexLabel || String(i+1).padStart(2,'0'), title:chapter.title,
+      enTitle:chapter.enTitle, intro:chapter.intro, photos}];
+  });
+}

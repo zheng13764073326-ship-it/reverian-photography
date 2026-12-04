@@ -8,13 +8,10 @@ import HomeAbout from '../components/HomeAbout.astro';
 import FilmFrame from '../components/film/FilmFrame.astro';
 import DriftCard from '../components/film/DriftCard.astro';
 import {getContent} from '../lib/content';
-import {homepageAlbums} from '../data/homepage';
+import {homeAlbumSelection} from '../data/homepage';
 const content=await getContent();
 const filmPhotos=content.photos.filter(photo=>photo.sections.includes('film'));
-const eligible=content.albums.filter(album=>album.showOnHome!==false);
-const chosen=homepageAlbums.flatMap(slug=>eligible.find(album=>album.slug===slug)??[]);
-// Demo datasets and withdrawn albums still produce a small, complete invitation.
-const albums=[...chosen,...eligible.filter(album=>!chosen.includes(album))].slice(0,3);
+const albums=homeAlbumSelection(content.albums);
 ---
 <Base home><HomeCover settings={content.settings}/>
  <div class="home-editorial">

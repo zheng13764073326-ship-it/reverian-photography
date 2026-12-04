@@ -1,4 +1,5 @@
 import type {Album, Photo} from './types';
+import {albumSequence} from './album-chapters.ts';
 import {hasPhotoStory} from './photo-stories.ts';
 
 /** Only photographs in published albums belong to the geographic archive. */
@@ -8,7 +9,7 @@ export function getArchiveStats(albums: Album[]) {
  for (const album of albums) {
   const city = album.city.trim().normalize('NFKC');
   if (city) cities.add(`${album.country.trim().normalize('NFKC')}\0${city}`);
-  for (const photo of [album.cover.photo, ...album.spreads.flatMap(spread => spread.photos)]) {
+  for (const photo of albumSequence(album)) {
    photos.set(photo.id, photo);
   }
  }

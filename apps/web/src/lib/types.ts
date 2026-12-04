@@ -32,7 +32,29 @@ export interface Spread {
   photos: Photo[];
   text: RichText;
 }
-export interface Album {
+export interface PhotoItem {
+  id: string;
+  src: string;
+  caption?: string;
+  layoutSpan?: "full" | "half";
+}
+export interface AlbumPhoto extends Photo, PhotoItem {}
+export interface AlbumChapter<T extends PhotoItem = PhotoItem> {
+  id: string;
+  indexLabel: string;
+  title: string;
+  enTitle: string;
+  intro: string;
+  photos: T[];
+}
+export interface Album<T extends PhotoItem = AlbumPhoto> {
+  photos?: T[];
+  chapters?: AlbumChapter<T>[];
+  featuredOnHome?: boolean;
+  homeOrder?: 1 | 2 | 3;
+  enSubtitle?: string;
+  coverImage?: string;
+  intro?: string;
   showOnHome?: boolean;
   id: string;
   slug: string;
@@ -44,7 +66,7 @@ export interface Album {
   excerpt: string;
   cover: Cover;
   preface: RichText;
-  spreads: Spread[];
+  spreads?: Spread[];
 }
 export interface Journal {
   id: string;

@@ -10,13 +10,17 @@ import type {
   Settings,
   RichText,
 } from "./types";
+import {albumResolver, readableChapters, type StoredChapter, type StoredItem} from './album-chapters';
+import {localAlbumPhotos} from './local-album-photos';
 type Ref = { _ref: string };
 type RawCover = { photo?: Ref; focusX?: number; focusY?: number };
 type RawPhoto = Omit<Photo, "id"> & { _id: string };
-type RawAlbum = Omit<Album, "id" | "slug" | "cover" | "spreads"> & {
+type RawAlbum = Omit<Album, "id" | "slug" | "cover" | "spreads" | "photos" | "chapters"> & {
   _id: string;
   slug: { current: string };
   cover: RawCover;
+  photos?: StoredItem[];
+  chapters?: StoredChapter[];
   spreads?: {
     _key: string;
     layout: "full" | "pair" | "text";
@@ -43,7 +47,7 @@ export const contentQuery = `{
    _id,title,alt,caption,takenAt,location,tags,sections,featured,isPublic,
    "image": {"assetRef":image.asset._ref,"url":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height,"lqip":image.asset->metadata.lqip}
  },
- "albums": *[_type == "album" && isPublic == true && defined(slug.current)] | order(order asc, date desc) {_id,slug,title,subtitle,city,country,date,excerpt,cover,preface,spreads,showOnHome},
+ "albums": *[_type == "album" && isPublic == true && defined(slug.current)] | order(order asc, date desc) {_id,slug,title,subtitle,city,country,date,excerpt,cover,coverImage,preface,spreads,photos,chapters,enSubtitle,intro,showOnHome,featuredOnHome,homeOrder},
  "journals": *[_type == "journal" && isPublic == true && defined(slug.current)] | order(date desc) {_id,slug,title,date,excerpt,body,photos},
  "featured": *[_id == "featured"][0].photos,
  "settings": *[_id == "siteSettings"][0]{title,photographer,genres,motto,homePresentation,homeCover,mobileCover,introduction,about,portrait,socialLinks,seo}
@@ -97,8 +101,11 @@ async function loadContent(): Promise<Content> {
         }
       : undefined;
   };
+  const local = await localAlbumPhotos(raw.albums, photos);
+  const resolveItem = albumResolver([...photos, ...local]);
   const albums: Album[] = raw.albums.flatMap((a) => {
-    const cover = resolveCover(a.cover);
+    const legacyCover = !a.cover?.photo && a.coverImage ? resolveItem({src:a.coverImage}) : undefined;
+    const cover = resolveCover(a.cover) ?? (legacyCover && {photo:legacyCover,focusX:.5,focusY:.5});
     if (!cover) return []; // Do not leak hidden or unpublished referenced photographs.
     return [
       {
@@ -106,7 +113,10 @@ async function loadContent(): Promise<Content> {
         id: a._id,
         slug: a.slug.current,
         cover,
-        excerpt: a.excerpt || "",
+        excerpt: a.excerpt || a.intro || "",
+        subtitle: a.enSubtitle ?? a.subtitle,
+        photos: (a.photos || []).flatMap(item => resolveItem(item) ?? []),
+        chapters: readableChapters(a.chapters || [], resolveItem),
         preface: a.preface || [],
         spreads: (a.spreads || [])
           .map((s) => ({

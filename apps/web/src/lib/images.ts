@@ -25,6 +25,7 @@ export function imageSet(photo: Photo, cover?: Pick<Cover, 'focusX' | 'focusY'>,
     const candidates = purpose === 'thumbnail' ? meta.thumbnails : [...meta.thumbnails.filter(item => item.width < meta.full.width), meta.full];
     return candidates.map(item => `${item.src} ${item.width}w`).join(', ');
   }
+  if (!photo.image.assetRef) return photo.image.url+' '+photo.image.width+'w';
   return imageWidths(photo.image.width, photo.image.height, purpose, cover ? ratio : undefined)
     .map(width => `${imageUrl(photo, width, cover, ratio, purpose)} ${width}w`).join(', ');
 }
