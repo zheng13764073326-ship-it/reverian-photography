@@ -14,3 +14,22 @@
 /lab/*
   ! Permissions-Policy
   Permissions-Policy: camera=(), microphone=(), geolocation=(self)
+
+/
+  Cache-Control: public, max-age=120, must-revalidate
+/albums/*
+  Cache-Control: public, max-age=120, must-revalidate
+/works/*
+  Cache-Control: public, max-age=120, must-revalidate
+/wild/
+  Cache-Control: public, max-age=120, must-revalidate
+/above/
+  Cache-Control: public, max-age=120, must-revalidate
+/film/*
+  Cache-Control: public, max-age=120, must-revalidate
+/essays/*
+  Cache-Control: public, max-age=120, must-revalidate
+/about/
+  Cache-Control: public, max-age=120, must-revalidate
+/memory-tree/
+  Cache-Control: public, max-age=120, must-revalidate

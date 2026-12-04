@@ -48,6 +48,8 @@ export function setupElasticButtons(){
    start();
   }
   function reset(immediate=false){
+   // Scrolling past idle controls should not start spring animations.
+   if(!inside&&!pressed&&!pointer&&!key&&!frame&&value.every((v,i)=>v===(i===3?1:0)))return;
    inside=false;pointer=null;key=null;nx=0;ny=0;
    link.removeAttribute('data-elastic-hover');setPressed(false,false);
    if(immediate||reduced.matches){

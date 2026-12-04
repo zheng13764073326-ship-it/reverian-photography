@@ -23,8 +23,16 @@ function mountSelectedWorks(root) {
 
   function updateOriginal() {
     const print = prints[active];
-    original.alt = print.querySelector('img').alt;
-    original.src = print.href;
+    const thumbnail = print.querySelector('img');
+    original.alt = thumbnail.alt;
+    if (thumbnail.complete && thumbnail.naturalWidth && thumbnail.currentSrc && !thumbnail.currentSrc.startsWith('data:')) {
+      original.src = thumbnail.currentSrc;
+      const full = new Image();
+      full.src = print.href;
+      void full.decode().then(() => {
+        if (viewer.open && prints[active] === print) original.src = full.src;
+      }).catch(() => {});
+    } else original.src = print.href;
     find('.selected-view-caption').textContent = print.dataset.title + ' · ' + print.dataset.city;
     find('.selected-view-number').textContent = pad(active + 1) + ' / ' + pad(total);
   }

@@ -47,6 +47,9 @@ function setupScrollReveal(){
   // Keep everything already on screen readable immediately, including restored scroll positions.
   if(element.getBoundingClientRect().top<window.innerHeight)continue;
   pending.add(element);
+ }
+ // Finish geometry reads before changing styles on any of the candidates.
+ for(const element of pending){
   element.dataset.scrollReveal='pending';
   observer.observe(element);
  }

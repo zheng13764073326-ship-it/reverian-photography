@@ -21,8 +21,9 @@ for(const file of pages){
  for(const [,srcset] of html.matchAll(/\bsrcset="([^"]+)"/g))for(const [,src,width] of srcset.matchAll(/(\/[^\s,]+)\s+(\d+)w/g)){const meta=await imageMeta(src);assert.equal(meta.width,Number(width),file+': inaccurate srcset descriptor '+src);}
  for(const [tag] of html.matchAll(/<a\b[^>]*data-lightbox[^>]*>/g)){const src=tag.match(/\bhref="([^\"]+)"/)?.[1];if(src?.startsWith('/')){assert.ok(src.endsWith('.webp'),file+': Lightbox still points to original');const meta=await imageMeta(src);assert.ok(Math.max(meta.width,meta.height)<=2048,file+': oversized Lightbox image');}}
  if(file===join(root,'index.html')){
-  assert.doesNotMatch(html,/<link\b[^>]*rel="stylesheet"/,'Homepage must not block on external CSS');
-  assert.match(html,/data-home-css=/);assert.match(html,/id="home-image-loader"/);
+  const embedded=[...html.matchAll(/<style data-home-css="[^"]+">([\s\S]*?)<\/style>/g)];
+  assert.ok(embedded.reduce((bytes,[,css])=>bytes+Buffer.byteLength(css),0)<=12*1024,'Homepage inline CSS budget');
+  assert.match(html,/id="home-image-loader"/);
   const scripted=html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/g,'');
   for(const [tag] of scripted.matchAll(/<img\b[^>]*>/g))if(/loading="lazy"/.test(tag)&&!/id="viewer-image"/.test(tag)){assert.match(tag,/data-deferred-image/);assert.match(tag,/data-src="\/(?:images|_photos)\//);assert.match(tag,/\ssrc="data:image\/svg\+xml,/);}
  }
@@ -32,6 +33,7 @@ for(const file of pages){
  for(const [tag] of html.matchAll(/<img\b[^>]*>/g)){
   if(tag.includes('class="hero-photo"')){assert.match(tag,/fetchpriority="high"/);assert.match(tag,/decoding="sync"/);assert.match(tag,/loading="eager"/);}
   // The empty dialog image has no request until a visitor opens a photo.
+  else if(tag.includes('data-album-cover')){assert.match(tag,/loading="eager"/);assert.match(tag,/fetchpriority="high"/);assert.match(tag,/decoding="async"/);}
   else if(tag.includes('id="viewer-image"')){assert.match(tag,/loading="eager"/);assert.match(tag,/decoding="async"/);assert.doesNotMatch(tag,/\s(?:src|srcset)=/);}
   else{assert.match(tag,/loading="lazy"/,file+': non-cover image must be lazy');assert.match(tag,/decoding="async"/,file+': non-cover image must decode asynchronously');}
   if(tag.includes('id="viewer-image"'))continue;

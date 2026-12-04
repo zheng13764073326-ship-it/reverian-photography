@@ -1,11 +1,9 @@
 ---
 import PhotoOptics from '../components/PhotoOptics.astro';
-import ExposureTransition from '../components/ExposureTransition.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Lightbox from '../components/Lightbox.astro';
 import ImageLoading from '../components/ImageLoading.astro';
-import ApertureIntro from '../components/ApertureIntro.astro';
 import HoverFeedback from '../components/HoverFeedback.astro';
 import ScrollReveal from '../components/ScrollReveal.astro';
 import {getContent} from '../lib/content';
@@ -28,10 +26,11 @@ const shareImage=Astro.props.shareImage || (settings.seo.shareImage?imageUrl(set
  {shareImage && <meta property="og:image" content={new URL(shareImage,Astro.site)}/>}
  {mode==='demo' && <meta name="robots" content="noindex, nofollow"/>}
  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
- {home && <link rel="preload" href="/images/branding/wanfeng-white.webp" as="image"/>}
- <ExposureTransition/>
+ <script>
+  import {enablePagePrefetch} from '../lib/page-prefetch';
+  enablePagePrefetch();
+ </script>
  </head><body id="top" class:list={[{'is-home':home,'is-collection':collection,'is-lab':lab}]}>
- {home && <ApertureIntro name={settings.photographer}/>}
  <a class="skip-link" href="#main">跳到正文</a><Header home={home}/>
  <main id="main" tabindex="-1" class:list={[{'studio-main':Astro.props.studio}]}><slot/></main>
  {Astro.props.studio!=='editor' && <Footer demo={mode==='demo'}/>}

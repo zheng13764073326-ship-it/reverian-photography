@@ -22,7 +22,7 @@ const counter = (n: number) => String(n).padStart(2, '0');
           <a class="filmstrip-print" href={photo.full} data-title={photo.title} data-city={photo.city}
             tabindex={i === 0 ? 0 : -1} aria-hidden={slot === 'before' || slot === 'after' ? 'true' : undefined}
             aria-label={`${i === 0 ? '放大' : '选看'}《${photo.title}》`} draggable="false">
-            <img src={photo.src} srcset={`${photo.src} 1x, ${photo.full} 2x`} width={photo.w} height={photo.h}
+            <img src={photo.src} srcset={`${photo.src} ${Math.round(820 * Math.min(1,photo.w/photo.h))}w, ${photo.full} ${photo.w}w`} sizes={`(max-width: 767px) min(84vw, ${55*photo.w/photo.h}vh), min(72vw, ${56*photo.w/photo.h}vh, ${540*photo.w/photo.h}px)`} width={photo.w} height={photo.h}
               alt={photo.alt} loading="lazy" decoding="async" draggable="false" />
           </a>
         </div>;

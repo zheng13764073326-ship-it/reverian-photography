@@ -5,10 +5,7 @@ import {pathToFileURL} from 'node:url';
 const attr=(tag,name)=>tag.match(new RegExp('\\s'+name+'="([^"]*)"'))?.[1];
 const safePath=(root,file)=>{const rel=relative(root,file);return rel&&!rel.startsWith('..')&&!isAbsolute(rel);};
 
-/** The generated homepage is small enough to inline its three stylesheets.
- * Keep other pages' CSS cached normally, and leave every original photo URL
- * available to no-script visitors, crawlers and the existing lightbox.
- */
+/** Inline small styles only; keep fingerprinted shared bundles cacheable. */
 export async function optimizeHome({dist,loader=join(import.meta.dirname,'home-image-loader.js'),log=console.log}) {
   const root=await realpath(dist),file=join(root,'index.html');
   let html=await readFile(file,'utf8');
@@ -24,8 +21,9 @@ export async function optimizeHome({dist,loader=join(import.meta.dirname,'home-i
     // Vite's / base emits root-relative asset URLs; preserve compiled CSS verbatim,
     // including compatibility targets, prefixes and fallback declarations.
     const css=await readFile(path,'utf8');
+    if (cssBytes + Buffer.byteLength(css) > 12 * 1024) continue;
     if(/<\/style/i.test(css))throw Error('Unexpected style terminator');
-    html=html.replace(tag,`<style data-home-css="${href}">${css}</style>`);
+    html=html.replace(tag,()=>`<style data-home-css="${href}">${css}</style>`);
     styles++;cssBytes+=Buffer.byteLength(css);
   }
   html=html.replace(/<img\b[^>]*>/g,tag=>{

@@ -25,6 +25,7 @@
 </dialog>
 <script>
 import {resetImageRecovery} from '../lib/image-loading';
+import {spareBandwidth} from '../lib/page-prefetch';
 import {DecodedPhotos} from '../lib/decoded-photos';
 const dialog=document.querySelector<HTMLDialogElement>('#lightbox')!;
 const image=document.querySelector<HTMLImageElement>('#viewer-image')!;
@@ -37,7 +38,6 @@ const close=document.querySelector<HTMLButtonElement>('#viewer-close')!,footer=d
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const photos=new DecodedPhotos(6),status=document.querySelector<HTMLElement>('#viewer-status')!;
 let targetIndex=0,navigation=0,loadingNotice:ReturnType<typeof setTimeout>|undefined;
-let departure:HTMLElement|undefined,departureAnimation:Animation|undefined;
 function clearNotice(){clearTimeout(loadingNotice);status.hidden=true;status.textContent='';dialog.removeAttribute('aria-busy');}
 function cancelNavigation(){navigation++;targetIndex=index;clearNotice();}
 function previewSource(a:HTMLAnchorElement){
@@ -46,25 +46,6 @@ function previewSource(a:HTMLAnchorElement){
  // Homepage images outside the viewport may still contain an SVG placeholder.
  const candidates=thumbnail?.dataset.srcset||thumbnail?.srcset;
  return candidates?.split(',')[0]?.trim().split(/\s+/)[0]||a.dataset.fallbackSrc||thumbnail?.dataset.src||a.href;
-}
-function warmNeighbours(){
- if(links.length<2)return;
- for(const offset of [1,-1])void photos.load(links[(index+offset+links.length)%links.length].href,'low').catch(()=>{});
-}
-function snapshotPaper(){
- if(reduced.matches)return;
- const rect=stage.getBoundingClientRect(),face=flipped?back:front;
- const layer=document.createElement('div');layer.className='paper-departure';layer.setAttribute('aria-hidden','true');layer.inert=true;
- Object.assign(layer.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
- const copy=face.cloneNode(true) as HTMLElement;
- // Capture the visible face before resetting it. Inline computed styles keep
- // the note back faithful without inserting duplicate IDs or focus targets.
- const originals=[face,...face.querySelectorAll<HTMLElement|SVGElement>('*')],clones=[copy,...copy.querySelectorAll<HTMLElement|SVGElement>('*')];
- originals.forEach((node,i)=>{const clone=clones[i],style=getComputedStyle(node);clone.removeAttribute('id');clone.removeAttribute('tabindex');for(const property of style)clone.style.setProperty(property,style.getPropertyValue(property));});
- Object.assign(copy.style,{position:'absolute',inset:'0',width:'100%',height:'100%',transform:'none',backfaceVisibility:'visible',transition:'none'});
- const originalStory=face.querySelector('#paper-story'),copiedStory=copy.querySelector('[aria-label="拍摄手记，可滚动阅读"]');
- layer.append(copy);dialog.append(layer);if(originalStory&&copiedStory)copiedStory.scrollTop=originalStory.scrollTop;
- return layer;
 }
 let links:HTMLAnchorElement[]=[],index=0,returnFocus:HTMLElement|null=null,overflow='',locked=false;
 let generation=0,autoFlip:ReturnType<typeof setTimeout>|undefined,entrance:Animation|undefined,flipped=false,isStory=false;
@@ -82,7 +63,7 @@ function writeStory(caption:string){
  const parts=caption.trim().split(/\r?\n\s*\r?\n/);
  parts.forEach((part,i)=>{const p=document.createElement('p');writeCaption(p,part);if(i===0&&parts.length>1&&part.length<70)p.className='story-opening';story.append(p);});
 }
-function cancelSequence(){generation++;clearTimeout(autoFlip);autoFlip=undefined;entrance?.cancel();entrance=undefined;departureAnimation?.cancel();departureAnimation=undefined;departure?.remove();departure=undefined;}
+function cancelSequence(){generation++;clearTimeout(autoFlip);autoFlip=undefined;entrance?.cancel();entrance=undefined;}
 function setFace(value:boolean){
  flipped=value;paper.classList.toggle('is-flipped',value);
  if(!value&&back.contains(document.activeElement))(isStory?flip:close).focus({preventScroll:true});
@@ -106,15 +87,14 @@ function sizePaper(){
  frontWidth=w;backWidth=short?availableWidth:w;
  stage.style.width=`${flipped?backWidth:frontWidth}px`;stage.style.height=`${flipped?backHeight:frontHeight}px`;
 }
-async function present(source?:DOMRect,turnToStory=isStory,direction=0,previous?:HTMLElement){
+async function present(source?:DOMRect,turnToStory=isStory,direction=0){
  if(!dialog.open)return;
  const token=generation;
  sizePaper();
  if(!reduced.matches){
   const rect=stage.getBoundingClientRect();
   const from=source?`translate(${source.x+source.width/2-rect.x-rect.width/2}px,${source.y+source.height/2-rect.y-rect.height/2}px) scale(${source.width/rect.width},${source.height/rect.height})`:direction?`translateX(${direction*28}px) scale(.985)`:'scale(.96)';
-  if(previous){departure=previous;departureAnimation=previous.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-direction*24}px) scale(.985)`}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});void departureAnimation.finished.then(()=>{previous.remove();if(departure===previous)departure=undefined;}).catch(()=>{});}
-  entrance=stage.animate([{transform:from,opacity:source?1:0},{transform:'none',opacity:1}],{duration:source?480:direction?340:260,easing:'cubic-bezier(.22,1,.36,1)'});
+  entrance=stage.animate([{transform:from,opacity:source?1:.85},{transform:'none',opacity:1}],{duration:source?180:220,easing:'cubic-bezier(.22,1,.36,1)'});
   try{await entrance.finished;}catch{return;}
  }
  if(token!==generation||!dialog.open)return;
@@ -138,8 +118,10 @@ function update(ready?:HTMLImageElement){
  // Keep the decoded preview visible until the full photo is ready. Late
  // responses from previous selections or a closed dialog cannot replace it.
  // Flipping the same photograph must not cancel its resolution upgrade.
- void photos.load(a.href).then(original=>{if(dialog.open&&links[index]===a)image.src=original.src;}).catch(()=>{});
- warmNeighbours();
+ void photos.load(a.href).then(original=>{if(!dialog.open||links[index]!==a)return;
+  image.src=original.src;
+  if(links.length>1&&spareBandwidth())void photos.load(links[(index+1)%links.length].href,'low').catch(()=>{});
+ }).catch(()=>{});
  title.textContent=a.dataset.title||'';
  const caption=a.dataset.caption||'';writeCaption(info,caption);info.toggleAttribute('tabindex',Boolean(caption.trim()));if(caption.trim())info.tabIndex=0;
  info.toggleAttribute('data-paragraphs',/\r?\n\s*\r?\n/.test(caption));
@@ -167,8 +149,8 @@ async function step(delta:number){
  try{
   const ready=photos.peek(a.href)||await Promise.any([photos.load(a.href),photos.load(previewSource(a))]);
   if(request!==navigation||!dialog.open)return;
-  clearNotice();cancelSequence();const previous=snapshotPaper();
-  index=nextIndex;update(ready);void present(undefined,turnToStory,Math.sign(delta),previous);
+  clearNotice();
+  index=nextIndex;update(ready);void present(undefined,turnToStory,Math.sign(delta));
  }catch{
   if(request!==navigation||!dialog.open)return;
   clearNotice();status.textContent='照片暂未载入，请重新切换重试。';status.hidden=false;
@@ -202,7 +184,7 @@ paper.addEventListener('click',()=>{
  if(moved||(pointer&&Math.abs(story.scrollTop-pointer.scroll)>3)||window.getSelection()?.toString())return;
  toggle();pointer=null;
 });
-window.addEventListener('resize',()=>{departure?.remove();departure=undefined;sizePaper();});
+window.addEventListener('resize',sizePaper);
 reduced.addEventListener('change',()=>{if(dialog.open)cancelSequence();});
 let start:{x:number;y:number}|null=null;
 image.addEventListener('touchstart',event=>{start=event.touches.length===1?{x:event.touches[0].clientX,y:event.touches[0].clientY}:null;},{passive:true});
@@ -214,7 +196,6 @@ image.addEventListener('touchend',event=>{if(!start)return;const t=event.changed
  #lightbox.film-view footer{color:#786b57}
  #lightbox.film-view #viewer-count{font-family:var(--typewriter);font-size:13px;letter-spacing:.05em}
  @media(max-width:600px){#lightbox.film-view footer{gap:12px}#lightbox.film-view #viewer-info{font-size:13px}}
- #lightbox .paper-departure{position:fixed;pointer-events:none;z-index:1;will-change:transform,opacity}
  #viewer-status{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);margin:0;color:#786b57;font:12px var(--sans);z-index:3;pointer-events:none;white-space:nowrap}
  #paper-stage,#photo-paper,#paper-front{display:contents}
  #paper-back{display:none}

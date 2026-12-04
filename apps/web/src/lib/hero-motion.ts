@@ -1,4 +1,4 @@
-/** Independent transform layers keep the entry focus and parallax from competing. */
+/** Desktop parallax runs only while the cover is visible and moving. */
 export function setupHeroMotion(hero: HTMLElement) {
   const scene = hero.querySelector<HTMLElement>('.cover-scene');
   const title = hero.querySelector<HTMLElement>('.home-identity');
@@ -6,12 +6,10 @@ export function setupHeroMotion(hero: HTMLElement) {
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
-  const entryKey = 'reverian:hero-focus-seen';
   let width = 0, height = 0, top = 0, left = 0;
   let intersecting = false, active = false, pointerListening = false;
   let frame = 0, previousTime = 0, scroll = 0;
   let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
-  let entryTimer = 0;
   const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
   const scrollTarget = () => clamp(window.scrollY - top, 0, height);
 
@@ -74,7 +72,7 @@ export function setupHeroMotion(hero: HTMLElement) {
     }
   }
   function updateActive() {
-    const next = intersecting && !document.hidden && !reduced.matches;
+    const next = intersecting && !document.hidden && fine.matches && !reduced.matches;
     if (next !== active) {
       active = next;
       hero.dataset.heroMotion = active ? 'active' : 'paused';
@@ -84,7 +82,7 @@ export function setupHeroMotion(hero: HTMLElement) {
         schedule();
       } else stop();
     }
-    if (reduced.matches) {
+    if (reduced.matches || !fine.matches) {
       scene!.style.removeProperty('transform');
       title!.style.removeProperty('transform');
       title!.style.removeProperty('opacity');
@@ -101,30 +99,8 @@ export function setupHeroMotion(hero: HTMLElement) {
     schedule();
   }
 
-  function finishEntry() {
-    clearTimeout(entryTimer);
-    window.removeEventListener('reverian:hero-reveal', startEntry);
-    hero.dataset.heroEntry = 'done';
-  }
-  function startEntry() {
-    if (hero.dataset.heroEntry !== 'waiting') return;
-    window.removeEventListener('reverian:hero-reveal', startEntry);
-    if (reduced.matches || document.hidden || scrollTarget() > height * .5) { finishEntry(); return; }
-    hero.dataset.heroEntry = 'entering';
-    try { sessionStorage.setItem(entryKey, '1'); } catch { /* Private mode: once per document. */ }
-    entryTimer = window.setTimeout(finishEntry, 1100);
-  }
   measure();
   updatePointer();
-  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-  let seen = false;
-  try { seen = sessionStorage.getItem(entryKey) === '1'; } catch { /* Storage is optional. */ }
-  if (!seen && !reduced.matches && !location.hash && navigation?.type !== 'back_forward') {
-    hero.dataset.heroEntry = 'waiting';
-    const intro = document.getElementById('aperture-intro');
-    if (intro && intro.dataset.revealed !== 'true') window.addEventListener('reverian:hero-reveal', startEntry, {once: true});
-    else startEntry();
-  } else finishEntry();
 
   new IntersectionObserver(([entry]) => {
     intersecting = entry.isIntersecting;
@@ -135,14 +111,12 @@ export function setupHeroMotion(hero: HTMLElement) {
   window.addEventListener('resize', measure, {passive: true});
   window.addEventListener('blur', resetPointer);
   document.addEventListener('visibilitychange', updateActive);
-  fine.addEventListener('change', updatePointer);
+  fine.addEventListener('change', () => { updatePointer(); updateActive(); });
   reduced.addEventListener('change', () => {
-    finishEntry();
     updatePointer();
     updateActive();
   });
   window.addEventListener('pagehide', () => {
-    finishEntry();
     active = false;
     hero.dataset.heroMotion = 'paused';
     stop();

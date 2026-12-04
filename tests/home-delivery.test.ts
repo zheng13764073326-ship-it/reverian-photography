@@ -37,3 +37,13 @@ test('unexpected stylesheet URLs fail before altering the output HTML',async t=>
  await writeFile(join(f.dist,'index.html'),html);await assert.rejects(optimizeHome(f),/Unexpected homepage stylesheet/);
  assert.equal(await readFile(join(f.dist,'index.html'),'utf8'),html);
 });
+
+test('large fingerprinted stylesheets remain cacheable across pages',async t=>{
+ const f=await fixture(t);
+ const link='<link rel="stylesheet" href="/_astro/shared.css">';
+ await writeFile(join(f.dist,'_astro/shared.css'),'.shared{}'.repeat(1600));
+ await writeFile(join(f.dist,'index.html'),'<head>'+link+'</head><body></body>');
+ const report=await optimizeHome(f);
+ assert.equal(report.cssBytes,0);
+ assert.ok((await readFile(join(f.dist,'index.html'),'utf8')).includes(link));
+});
