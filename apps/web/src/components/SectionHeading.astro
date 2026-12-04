@@ -1,12 +1,12 @@
 ---
 import HomePill from './HomePill.astro';
-interface Props {title:string;english:string;href?:string;label?:string;page?:boolean;actionIcon?:'album'|'film'}
-const {title,english,href,label='查看全部',page=false,actionIcon}=Astro.props;
+interface Props {title:string;titleId?:string;english:string;href?:string;label?:string;page?:boolean;actionIcon?:'album'|'film'}
+const {title,titleId,english,href,label='查看全部',page=false,actionIcon}=Astro.props;
 const Tag=page?'h1':'h2';
 ---
 <header class="section-heading">
-  <div><p class="eyebrow">{english}</p><Tag>{href ? <a href={href}>{title}</a> : title}</Tag></div>
-  {href && (actionIcon
+  <div><p class="eyebrow">{english}</p><Tag id={titleId}>{href ? <a href={href}>{title}</a> : title}</Tag></div>
+  {Astro.slots.has('action') ? <span class="heading-action"><slot name="action" /></span> : href && (actionIcon
     ? <span class="heading-action"><HomePill href={href} label={label} icon={actionIcon} /></span>
     : <a href={href}>{label} ↗</a>)}
 </header>

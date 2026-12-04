@@ -1,5 +1,6 @@
 ---
 import HomePill from './HomePill.astro';
+import SectionHeading from './SectionHeading.astro';
 import '../styles/selected-works.css';
 import works from '../data/selected-works.json';
 const first = works[0];
@@ -8,10 +9,11 @@ const counter = (n: number) => String(n).padStart(2, '0');
 ---
 {first && <section id="selected-works" class="selected-works" aria-labelledby="selected-title"
   style={`--focus-ratio:${first.w / first.h}`}>
-  <header class="container selected-heading">
-    <h2 id="selected-title">精选作品</h2>
-    <HomePill href="/memory-tree/" label="记忆之树" icon="tree" ariaLabel="进入记忆之树" />
-  </header>
+  <div class="container">
+    <SectionHeading title="精选作品" titleId="selected-title" english="SELECTED WORKS">
+      <HomePill slot="action" href="/memory-tree/" label="记忆之树" icon="tree" ariaLabel="进入记忆之树" />
+    </SectionHeading>
+  </div>
   <div class="filmstrip-stage" role="group" aria-label="精选作品，可左右滑动或使用方向键切换">
     <div class="filmstrip-track">
       {works.map((photo, i) => {

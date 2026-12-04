@@ -11,20 +11,11 @@
   overflow: clip;
   color: var(--ink-work);
 }
-.selected-heading, .selected-footer {
+.selected-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-}
-.selected-heading {
-  padding-bottom: 18px;
-  border-bottom: 1px solid rgba(36, 34, 31, .10);
-}
-.selected-heading h2 {
-  margin: 0;
-  font: 400 clamp(27px, 2.6vw, 40px)/1.15 var(--serif-zh);
-  letter-spacing: .07em;
 }
 .selected-works :is(a, button):focus-visible { outline: 2px solid #a4834a; outline-offset: 3px; }
 
@@ -34,7 +25,7 @@
   position: relative;
   max-width: 1200px;
   height: var(--rail-height);
-  margin: 48px auto 40px;
+  margin: 0 auto 40px;
   clip-path: inset(-22px var(--inset) -36px);
   touch-action: pan-y pinch-zoom;
   user-select: none;
