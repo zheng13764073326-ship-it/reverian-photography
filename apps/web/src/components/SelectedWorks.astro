@@ -1,4 +1,5 @@
 ---
+import PhotoDownload from './PhotoDownload.astro';
 import HomePill from './HomePill.astro';
 import SectionHeading from './SectionHeading.astro';
 import '../styles/selected-works.css';
@@ -41,7 +42,7 @@ const counter = (n: number) => String(n).padStart(2, '0');
     </div>
   </div>
   <dialog class="selected-viewer" aria-label="摄影作品原片">
-    <div class="selected-reading"><span class="selected-view-caption"></span><button type="button" class="selected-close">关闭 ×</button></div>
+    <div class="selected-reading"><span class="selected-view-caption"></span><PhotoDownload/><button type="button" class="selected-close">关闭 ×</button></div>
     <span data-original></span>
     <div class="selected-reading-nav">
       <button type="button" data-step="-1" aria-label="上一张"></button>

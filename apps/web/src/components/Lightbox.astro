@@ -1,5 +1,8 @@
+---
+import PhotoDownload from './PhotoDownload.astro';
+---
 <dialog id="lightbox" class="paper-view" aria-label="照片全屏浏览">
- <header><span id="viewer-title"></span><button id="viewer-close" autofocus aria-label="关闭大图">关闭 ×</button></header>
+ <header><span id="viewer-title"></span><PhotoDownload/><button id="viewer-close" autofocus aria-label="关闭大图">关闭 ×</button></header>
  <button id="viewer-prev" aria-label="上一张照片">←</button>
  <div id="paper-stage">
   <div id="photo-paper">
@@ -24,6 +27,7 @@
  <footer><span id="viewer-info"></span><button id="paper-flip" aria-controls="photo-paper" aria-pressed="false" hidden>翻至背面 ↻</button><span id="viewer-count" aria-live="polite"></span></footer>
 </dialog>
 <script>
+import {bindPhotoDownload} from '../lib/photo-download-control';
 import {resetImageRecovery} from '../lib/image-loading';
 import {spareBandwidth} from '../lib/page-prefetch';
 import {DecodedPhotos} from '../lib/decoded-photos';
@@ -35,6 +39,7 @@ const front=document.querySelector<HTMLElement>('#paper-front')!,back=document.q
 const ghost=document.querySelector<HTMLElement>('#paper-ghost')!,story=document.querySelector<HTMLElement>('#paper-story')!;
 const signature=document.querySelector('#paper-signature')!,flip=document.querySelector<HTMLButtonElement>('#paper-flip')!;
 const close=document.querySelector<HTMLButtonElement>('#viewer-close')!,footer=dialog.querySelector('footer')!;
+const setDownload=bindPhotoDownload(dialog);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const photos=new DecodedPhotos(6),status=document.querySelector<HTMLElement>('#viewer-status')!;
 let targetIndex=0,navigation=0,loadingNotice:ReturnType<typeof setTimeout>|undefined;
@@ -103,6 +108,7 @@ async function present(source?:DOMRect,turnToStory=isStory,direction=0){
 }
 function update(ready?:HTMLImageElement){
  cancelSequence();const a=links[index];
+ setDownload(a.hasAttribute('data-download-name') ? a.href : undefined, a.dataset.downloadName);
  const isFilm=a.dataset.film==='true';dialog.classList.toggle('film-view',isFilm);
  isStory=a.dataset.story==='true';dialog.classList.toggle('story-view',isStory);
  // A hidden flip button otherwise drops keyboard focus outside the dialog.

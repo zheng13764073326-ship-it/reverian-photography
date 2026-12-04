@@ -1,3 +1,4 @@
+import {bindPhotoDownload} from './photo-download-control';
 import {selectFrames, selectWildFrames} from './collections';
 import {resetImageRecovery} from './image-loading';
 
@@ -17,6 +18,7 @@ export function setupCollectionGallery(root: HTMLElement) {
   const end = root.querySelector<HTMLElement>('[data-roll-end]')!;
   const empty = root.querySelector<HTMLElement>('.collection-empty')!;
   const dialog = root.querySelector<HTMLDialogElement>('.collection-viewer')!;
+  const setDownload = bindPhotoDownload(dialog);
   const stage = root.querySelector<HTMLElement>('.collection-viewer-stage')!;
   const title = root.querySelector<HTMLElement>('#collection-viewer-title')!;
   const detail = root.querySelector<HTMLElement>('[data-preview-detail]')!;
@@ -97,6 +99,7 @@ export function setupCollectionGallery(root: HTMLElement) {
     const placeholder = frame.querySelector<HTMLElement>('.frame-placeholder');
     if (placeholder) stage.append(placeholder.cloneNode(true));
     const source = frame.querySelector<HTMLImageElement>('.collection-image');
+    setDownload(source ? frame.dataset.full || source.currentSrc || source.src : undefined, frame.dataset.title);
     if (source) {
       const image = source.cloneNode(true) as HTMLImageElement;
       image.loading = 'eager';

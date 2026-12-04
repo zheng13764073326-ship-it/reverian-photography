@@ -1,0 +1,27 @@
+<span class="photo-download" data-photo-download hidden>
+  <button type="button" class="download-button" aria-label="下载带签名的作品" title="下载带签名的作品">
+    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.5v11m-4-4 4 4 4-4M4.5 15v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/>
+    </svg>
+    <span data-download-label>下载</span>
+  </button>
+  <span class="download-status" role="status" aria-live="polite"></span>
+</span>
+<style>
+  .photo-download { position: relative; flex: none; display: inline-flex; align-items: center; margin-inline-start: auto; }
+  .photo-download[hidden] { display: none; }
+  .photo-download .download-button {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    box-sizing: border-box; min-height: 32px; padding: 0 12px; border: 1px solid currentColor;
+    border-color: color-mix(in srgb, currentColor 34%, transparent); border-radius: 999px;
+    color: inherit; background: transparent; font-family: inherit; font-weight: 400;
+    font-size: 12px; line-height: 1.2; letter-spacing: .06em; white-space: nowrap; cursor: pointer;
+  }
+  .download-button::after { content: ''; position: absolute; inset: -6px 0; }
+  .download-button:hover, .download-button:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .download-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .download-button[aria-busy="true"] { opacity: .68; cursor: progress; }
+  .download-status { position: absolute; top: calc(100% + 6px); right: 0; z-index: 2; width: max-content; max-width: 65vw; font: 12px/1.5 sans-serif; letter-spacing: normal; }
+  .download-status:not(:empty) { background: #f3f0e9; color: #39352f; padding: 3px 8px; border-radius: 4px; }
+  @media (max-width: 420px) { .photo-download .download-button { padding-inline: 9px; gap: 4px; } }
+</style>

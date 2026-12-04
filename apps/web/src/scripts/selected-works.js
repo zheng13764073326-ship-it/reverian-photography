@@ -1,3 +1,5 @@
+import {bindPhotoDownload} from '../lib/photo-download-control';
+
 function mountSelectedWorks(root) {
   if (!root || root.dataset.ready) return;
   const find = selector => root.querySelector(selector);
@@ -10,6 +12,7 @@ function mountSelectedWorks(root) {
   const track = find('.filmstrip-track');
   const label = find('.selected-label');
   const viewer = find('.selected-viewer');
+  const setDownload = bindPhotoDownload(viewer);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const total = frames.length;
   const pad = value => String(value).padStart(2, '0');
@@ -23,6 +26,7 @@ function mountSelectedWorks(root) {
 
   function updateOriginal() {
     const print = prints[active];
+    setDownload(print.href, print.dataset.title);
     const thumbnail = print.querySelector('img');
     original.alt = thumbnail.alt;
     if (thumbnail.complete && thumbnail.naturalWidth && thumbnail.currentSrc && !thumbnail.currentSrc.startsWith('data:')) {

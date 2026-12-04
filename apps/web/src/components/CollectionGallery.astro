@@ -1,4 +1,5 @@
 ---
+import PhotoDownload from './PhotoDownload.astro';
 import {frameGeometry, selectWildFrames, type GalleryFrame} from '../lib/collections';
 import '../styles/collections.css';
 interface Props {
@@ -72,7 +73,7 @@ const frameCount = String(initial.length).padStart(2,'0');
     {kind==='wild' && <small id="collection-load-note">新的相遇，等待曝光。</small>}
   </div>
   <dialog class="collection-viewer" aria-labelledby="collection-viewer-title">
-    <header class="collection-viewer-head"><span>{english} // <span data-preview-count></span></span><button type="button" data-preview-close autofocus aria-label="关闭预览">关闭 ×</button></header>
+    <header class="collection-viewer-head"><span>{english} // <span data-preview-count></span></span><PhotoDownload/><button type="button" data-preview-close autofocus aria-label="关闭预览">关闭 ×</button></header>
     <div class="collection-viewer-stage" role="img" aria-label="未曝光胶片预览"></div>
     <footer class="collection-viewer-foot">
       <div><h2 id="collection-viewer-title"></h2><p data-preview-detail></p></div>

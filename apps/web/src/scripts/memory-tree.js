@@ -1,3 +1,4 @@
+import {bindPhotoDownload} from '../lib/photo-download-control';
 import {spareBandwidth} from '../lib/page-prefetch';
 const $ = id => document.getElementById(id);
 const photos = JSON.parse($("photos").textContent);
@@ -6,6 +7,7 @@ large.id = "large";
 large.decoding = "async";
 $("large-slot").replaceWith(large);
 const viewer=$("viewer"), indexDialog=$("indexDialog"), paper=viewer.querySelector(".print-wrap");
+const setDownload=bindPhotoDownload(viewer);
 const pad=number=>String(number).padStart(2,"0");
 const motionAllowed=()=>!matchMedia("(prefers-reduced-motion: reduce)").matches;
 const viewed=new Set();
@@ -39,6 +41,7 @@ function fillPhoto(i) {
     const full=new Image();full.src=p.full||p.src;
     void full.decode().then(()=>{if(selected===i&&viewer.open)image.src=full.src;}).catch(()=>{});
   }else image.src=p.full||p.src;
+  setDownload(p.full||p.src,p.title);
   $("photoTitle").textContent=p.title;$("backTitle").textContent=p.title;
   $("cityline").textContent=p.city+"  /  "+p.album;$("voice").textContent=passage(p);
   $("noteLabel").textContent=p.note?"拍摄手记":"作品说明";
