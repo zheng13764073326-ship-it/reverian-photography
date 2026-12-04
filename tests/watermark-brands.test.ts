@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {identifyFrame,displayModel,makerLabel,opticalPartner} from '../apps/web/src/lib/watermark-brands.ts';
+import {identifyFrame,typedFrame,displayModel,makerLabel,opticalPartner} from '../apps/web/src/lib/watermark-brands.ts';
 
 test('device family and manufacturer aliases select the intended frame',()=>{
   for(const [make,model,expected] of [
@@ -34,4 +34,21 @@ test('only documented brand and model combinations get a lens partner',()=>{
   assert.equal(opticalPartner('vivo','vivo X100 Pro+'),'');
   assert.equal(opticalPartner('oppo','Reno 10'),'');
   assert.equal(opticalPartner('neutral','Xiaomi 14 Ultra'),'');
+});
+
+test("typed device names resolve without the original EXIF make",()=>{
+  for(const [name,brand] of [["尼康","nikon"],["Z6III","nikon"],["Fuji","fuji"],["XT5","fuji"],["富士 X100F","fuji"],["华为 P60","huawei"],["Pura70 Ultra","huawei"],["HUAWEI P60","huawei"],["Sony Xperia 1 VI","xperia"],["iPhone16 Pro","apple"],["Northstar","neutral"]])assert.equal(typedFrame(name),brand,name);
+  assert.equal(opticalPartner("oneplus","OnePlus 11"),"HASSELBLAD");
+  assert.equal(opticalPartner("oneplus","OnePlus 12R"),"");
+});
+
+test('EXIF model codes identify the reference handset',()=>{
+  for(const [input,id,model] of [['LNA-AL00','huawei','HUAWEI P60'],['HBP-LX9','huawei','HUAWEI Pura 70 Ultra'],['V2241HA','vivo','vivo X90s'],['PGFM10','oppo','OPPO Find X6'],['CPH2449','oneplus','OnePlus 11'],['2211133G','xiaomi','Xiaomi 13'],['PGT-AN00','honor','HONOR Magic5']] as const){
+    assert.equal(typedFrame(input),id);assert.equal(displayModel(id,input),model);
+  }
+});
+
+test('short model names and Chinese make prefixes select the right device',()=>{
+  assert.equal(typedFrame('X100 Pro'),'vivo');assert.equal(typedFrame('X100F'),'fuji');assert.equal(typedFrame('Magic5'),'honor');
+  assert.equal(displayModel('xiaomi','小米13'),'Xiaomi 13');assert.equal(displayModel('fuji','富士 X100F'),'X100F');
 });

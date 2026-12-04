@@ -1,0 +1,19 @@
+摄影排版室 · 底栏参考资料
+
+FrameXT, freddyy2024, abd5db8bff230bf1a3a23dedc3fdfe8ab0171d8f
+https://github.com/freddyy2024/FrameXT/tree/abd5db8bff230bf1a3a23dedc3fdfe8ab0171d8f
+相机图形来自 resources/logos/camera，以无损 WebP 保存。使用条款见 FrameXT-LICENSE.txt。
+相机底栏使用同版 Aileron Regular / Bold。字体授权见 AILERON-LICENSE.txt。
+https://framext.com/assets/sample-bottom-nikon.jpg
+https://framext.com/assets/sample-bottom-fuji.jpg
+
+小白测评，2023-07-02，《8家手机小白边相框水印集合》
+https://finance.sina.cn/2023-07-02/detail-imyzieci7059685.d.html
+华为 P60、小米 13、vivo X90s、OPPO Find X6、荣耀 Magic5、一加 11 相册版。
+底栏按成片量取；XMAGE、ZEISS、HASSELBLAD 和荣耀影像标识按样张中的图形展示。
+页面中的索尼灰色底栏使用用户提供的参考版本。
+
+Photo Watermark, go-farther-and-farther, 0ce43bcf6e1219cd039956b087d0b61d3930e39a
+https://github.com/go-farther-and-farther/photo_watermark/tree/0ce43bcf6e1219cd039956b087d0b61d3930e39a
+白底参数条及其手机标志取自该版的 white 样式与 logos 目录。使用条款见 PhotoWatermark-LICENSE.txt。
+商标和图形归各自权利人所有。
