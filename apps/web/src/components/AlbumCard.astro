@@ -10,6 +10,7 @@ interface Props {
  compact?: boolean;
  archive?: boolean;
  sizes?: string;
+ priority?: boolean;
 }
 const {album,lead=false,compact=false,archive=false}=Astro.props;
 const {frames}=getArchiveStats([album]);
@@ -20,7 +21,7 @@ const sizes=Astro.props.sizes ?? (lead
 <article class:list={['album-card',{'album-card-lead':lead,'album-card-compact':compact}]}>
  <a class="album-card-link" href={`/albums/${album.slug}/`} aria-label={`翻开影集：${album.title}，${frames} 张作品`}>
   {compact ? <img class="album-thumbnail" src={imageUrl(album.cover.photo,480,album.cover,4/3)} width="480" height="360" loading="lazy" decoding="async" alt={album.cover.photo.alt}/>
-   : <Photo photo={album.cover.photo} cover={album.cover} ratio={3/2} fit={album.slug==='kunming-2025'?'contain':'cover'} lightbox={false} caption={false} sizes={sizes}/>}
+   : <Photo priority={Astro.props.priority} photo={album.cover.photo} cover={album.cover} ratio={3/2} fit={album.slug==='kunming-2025'?'contain':'cover'} lightbox={false} caption={false} sizes={sizes}/>}
   <div class="album-card-caption">
    <div class="album-card-copy">
     <h3>{album.title}</h3>

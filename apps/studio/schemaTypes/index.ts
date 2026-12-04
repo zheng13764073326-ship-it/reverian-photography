@@ -254,6 +254,13 @@ const albumChapter = defineType({
     defineField({name:"id",title:"章节锚点",type:"string",validation:r=>r.required().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/)}),
     requiredText("indexLabel","章节编号"),requiredText("title","章节标题"),requiredText("enTitle","英文标题"),
     defineField({name:"intro",title:"章节导语",type:"text",rows:3}),
+    defineField({name:"coverPhoto",title:"子影集封面",type:"reference",to:[{type:"photo"}],
+      description:"从本影集的照片中选一张作封面，默认使用第一张。",
+      options:{filter:({parent})=>{
+        const chapter=parent as {photos?:{photo?:{_ref?:string}}[]}|undefined;
+        const ids=(chapter?.photos ?? []).map(item=>item.photo?._ref).filter(Boolean);
+        return {filter:"_id in $ids",params:{ids}};
+      }}}),
     defineField({name:"photos",title:"照片顺序",type:"array",of:[{type:"albumPhoto"}],validation:r=>r.required().min(1)}),
   ],
   preview:{select:{title:"title",subtitle:"indexLabel",media:"photos.0.photo.image"}},

@@ -1,12 +1,12 @@
 ---
 import Photo from './Photo.astro';
 import type {AlbumPhoto} from '../lib/types';
-interface Props {photos:AlbumPhoto[]; firstPriority?:boolean}
-const {photos,firstPriority=false}=Astro.props;
+interface Props {photos:AlbumPhoto[]; group?:string}
+const {photos,group='album'}=Astro.props;
 ---
 <div class="chapter-grid">
- {photos.map((photo,i)=><div class:list={['chapter-frame',{'full':photo.layoutSpan!=='half'}]}>
-  <Photo photo={photo} anchorId={`photo-${photo.id}`} priority={firstPriority && i===0} group="album"
+ {photos.map(photo=><div class:list={['chapter-frame',{'full':photo.layoutSpan!=='half'}]}>
+  <Photo photo={photo} anchorId={`photo-${photo.id}`} group={group}
    storyMark caption={false} showInfo={false} lightboxCaption={photo.caption}
    sizes={photo.layoutSpan==='half'?'(max-width: 767px) calc(100vw - 40px), (max-width: 1280px) 46vw, 588px':'(max-width: 767px) calc(100vw - 40px), (max-width: 1280px) calc(100vw - 80px), 1200px'}/>
  </div>)}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {albumResolver, readableChapters} from '../apps/web/src/lib/album-chapters.ts';
+import {albumResolver, chapterAlbums, readableChapters} from '../apps/web/src/lib/album-chapters.ts';
 import {getArchiveStats} from '../apps/web/src/lib/archive-stats.ts';
 import {homeAlbumSelection} from '../apps/web/src/data/homepage.ts';
 import type {Album,Photo} from '../apps/web/src/lib/types.ts';
@@ -36,4 +36,18 @@ test('home slots honor pins, legacy curated order and hidden albums',()=>{
   const pinned={...books[0],featuredOnHome:true,homeOrder:2 as const};
   assert.deepEqual(homeAlbumSelection([pinned,...books.slice(1),{...album,featuredOnHome:false,homeOrder:1}]).map(a=>a.slug),
     ['dalian-2025','extra','guangzhou-deep-alleys-2026']);
+});
+
+test('each child album has its own URL, cover, count and photo sequence',()=>{
+  const last=resolve({_ref:'closing'})!, first=resolve({_ref:'cover'})!;
+  const chapters=readableChapters([
+    {...chapter,photos:[first,openingItem],coverPhoto:{_ref:'opening'}},
+    {...chapter,id:'day',title:'昼',photos:[last],coverPhoto:{_ref:'withdrawn'}},
+  ],resolve);
+  const children=chapterAlbums({...album,chapters}).map(child=>child.album);
+  assert.deepEqual(children.map(a=>a.slug),['book/night','book/day']);
+  assert.deepEqual(children.map(a=>a.cover.photo.id),['opening','closing']);
+  assert.deepEqual(children.map(a=>a.photos?.map(p=>p.id)),[['cover','opening'],['closing']]);
+  assert.deepEqual(children.map(a=>getArchiveStats([a]).frames),[2,1]);
+  assert.deepEqual(chapterAlbums(album),[]);
 });

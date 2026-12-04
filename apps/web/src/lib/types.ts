@@ -42,6 +42,7 @@ export interface AlbumPhoto extends Photo, PhotoItem {}
 export interface AlbumChapter<T extends PhotoItem = PhotoItem> {
   id: string;
   indexLabel: string;
+  coverPhotoId?: string;
   title: string;
   enTitle: string;
   intro: string;

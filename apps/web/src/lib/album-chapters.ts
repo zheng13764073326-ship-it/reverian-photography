@@ -2,7 +2,7 @@ import type {Album, AlbumChapter, AlbumPhoto, Photo, PhotoItem} from './types';
 
 type PhotoRef = {_ref: string};
 export type StoredItem = Partial<PhotoItem> & {_ref?: string; photo?: PhotoRef};
-export type StoredChapter = Omit<AlbumChapter, 'photos'> & {photos?: StoredItem[]};
+export type StoredChapter = Omit<AlbumChapter, 'photos' | 'coverPhotoId'> & {photos?: StoredItem[]; coverPhoto?: PhotoRef};
 
 export function albumResolver(photos: Photo[]) {
   const byId = new Map(photos.map(p => [p.id, p]));
@@ -39,6 +39,28 @@ export function readableChapters(chapters: StoredChapter[], resolve: ReturnType<
     while (anchors.has(id)) id += '-'+(i+1);
     anchors.add(id);
     return [{id, indexLabel:chapter.indexLabel || String(i+1).padStart(2,'0'), title:chapter.title,
-      enTitle:chapter.enTitle, intro:chapter.intro, photos}];
+      enTitle:chapter.enTitle, intro:chapter.intro, coverPhotoId:chapter.coverPhoto?._ref, photos}];
+  });
+}
+
+export function chapterAlbums(parent: Album) {
+  return (parent.chapters ?? []).flatMap(chapter => {
+    const cover = chapter.photos.find(photo => photo.id === chapter.coverPhotoId) ?? chapter.photos[0];
+    if (!cover) return [];
+    const album: Album = {
+      id: parent.id + '/' + chapter.id,
+      slug: parent.slug + '/' + chapter.id,
+      title: chapter.title,
+      subtitle: chapter.enTitle,
+      city: parent.city,
+      country: parent.country,
+      date: parent.date,
+      excerpt: chapter.intro,
+      intro: chapter.intro,
+      preface: [],
+      cover: {photo: cover, focusX: 0.5, focusY: 0.5},
+      photos: chapter.photos,
+    };
+    return [{chapterId: chapter.id, album}];
   });
 }

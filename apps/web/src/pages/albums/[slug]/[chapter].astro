@@ -1,0 +1,18 @@
+---
+import AlbumDetail from '../../../components/AlbumDetail.astro';
+import {getContent} from '../../../lib/content';
+import {chapterAlbums} from '../../../lib/album-chapters';
+
+export async function getStaticPaths() {
+ const {albums}=await getContent();
+ return albums.flatMap(parent=>{
+  const children=chapterAlbums(parent);
+  return children.map(({chapterId,album},i)=>({
+   params:{slug:parent.slug,chapter:chapterId},
+   props:{album,previous:children[i-1]?.album,next:children[i+1]?.album,
+    parent:{title:parent.title,href:'/albums/'+parent.slug+'/#'+chapterId}},
+  }));
+ });
+}
+---
+<AlbumDetail {...Astro.props}/>
