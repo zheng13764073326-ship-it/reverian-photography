@@ -3,6 +3,7 @@ import PhotoDownload from './PhotoDownload.astro';
 import HomePill from './HomePill.astro';
 import SectionHeading from './SectionHeading.astro';
 import '../styles/selected-works.css';
+import {selectedWorkDownloadCode} from '../lib/photo-download-code';
 import works from '../data/selected-works.json';
 const first = works[0];
 const count = works.length;
@@ -20,7 +21,7 @@ const counter = (n: number) => String(n).padStart(2, '0');
       {works.map((photo, i) => {
         const slot = i === 0 ? 'active' : i === 1 ? 'next' : i === count - 1 ? 'prev' : i <= count / 2 ? 'after' : 'before';
         return <div class="filmstrip-slide" data-slot={slot} style={`--photo-ratio:${photo.w / photo.h}`}>
-          <a class="filmstrip-print" href={photo.full} data-title={photo.title} data-city={photo.city}
+          <a class="filmstrip-print" href={photo.full} data-download-code={selectedWorkDownloadCode(photo)} data-title={photo.title} data-city={photo.city}
             tabindex={i === 0 ? 0 : -1} aria-hidden={slot === 'before' || slot === 'after' ? 'true' : undefined}
             aria-label={`${i === 0 ? '放大' : '选看'}《${photo.title}》`} draggable="false">
             <img src={photo.src} srcset={`${photo.src} ${Math.round(820 * Math.min(1,photo.w/photo.h))}w, ${photo.full} ${photo.w}w`} sizes={`(max-width: 767px) min(84vw, ${55*photo.w/photo.h}vh), min(72vw, ${56*photo.w/photo.h}vh, ${540*photo.w/photo.h}px)`} width={photo.w} height={photo.h}

@@ -1,11 +1,12 @@
 ---
+import {photoDownloadCode} from '../../lib/photo-download-code';
 import issue from '../../data/film/drift-01.json';
 interface Props {id:number;compact?:boolean}
 const {id,compact=false}=Astro.props;
 const photo=issue.photos.find(photo=>photo.id===id)!;
 ---
 <figure class:list={['drift-photo',{'drift-photo-compact':compact,'drift-photo-portrait':photo.height>photo.width}]} data-frame-id={photo.id} style={compact?`--drift-photo-ratio:${photo.width/photo.height}`:undefined}>
- <a class="drift-photo-link" href={photo.original} data-lightbox data-photo-width={photo.width} data-photo-height={photo.height} data-film="true" data-download-name={photo.author==='挽风'||photo.author==='Reverian'?('春日胶片漂流-'+photo.number):undefined} data-frame-number={photo.number} data-frame-total={issue.total} data-group="drift-01" data-title="春日胶片漂流" data-alt={photo.alt} data-caption={photo.author?`CAPTURED BY ${photo.author}`:''} data-fallback-src={photo.preview} aria-label={`放大查看第 ${photo.number} / ${issue.total} 帧：${photo.alt}${photo.author?`，拍摄者 ${photo.author}`:''}`}>
+ <a class="drift-photo-link" href={photo.original} data-lightbox data-photo-width={photo.width} data-photo-height={photo.height} data-film="true" data-download-code={photo.author==='挽风'||photo.author==='Reverian'?photoDownloadCode('film/drift-01/'+photo.id):undefined} data-frame-number={photo.number} data-frame-total={issue.total} data-group="drift-01" data-title="春日胶片漂流" data-alt={photo.alt} data-caption={photo.author?`CAPTURED BY ${photo.author}`:''} data-fallback-src={photo.preview} aria-label={`放大查看第 ${photo.number} / ${issue.total} 帧：${photo.alt}${photo.author?`，拍摄者 ${photo.author}`:''}`}>
   <img src={photo.preview} srcset={photo.srcset} sizes={compact?'(max-width: 600px) 220px, 300px':'(max-width: 600px) calc(100vw - 64px), (max-width: 1000px) 46vw, 740px'} width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async" data-fallback-src={photo.preview}/>
  </a>
  <figcaption><span>{String(photo.number).padStart(2,'0')}A</span><span>{compact?'SILVER HALIDE':`FRAME ${String(photo.number).padStart(2,'0')} / 38`}</span></figcaption>

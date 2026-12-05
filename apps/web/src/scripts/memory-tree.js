@@ -41,7 +41,7 @@ function fillPhoto(i) {
     const full=new Image();full.src=p.full||p.src;
     void full.decode().then(()=>{if(selected===i&&viewer.open)image.src=full.src;}).catch(()=>{});
   }else image.src=p.full||p.src;
-  setDownload(p.full||p.src,p.title);
+  setDownload(p.full||p.src,p.downloadCode);
   $("photoTitle").textContent=p.title;$("backTitle").textContent=p.title;
   $("cityline").textContent=p.city+"  /  "+p.album;$("voice").textContent=passage(p);
   $("noteLabel").textContent=p.note?"拍摄手记":"作品说明";

@@ -99,7 +99,7 @@ export function setupCollectionGallery(root: HTMLElement) {
     const placeholder = frame.querySelector<HTMLElement>('.frame-placeholder');
     if (placeholder) stage.append(placeholder.cloneNode(true));
     const source = frame.querySelector<HTMLImageElement>('.collection-image');
-    setDownload(source ? frame.dataset.full || source.currentSrc || source.src : undefined, frame.dataset.title);
+    setDownload(source ? frame.dataset.full || source.currentSrc || source.src : undefined, frame.dataset.downloadCode);
     if (source) {
       const image = source.cloneNode(true) as HTMLImageElement;
       image.loading = 'eager';

@@ -3,13 +3,13 @@ export function bindPhotoDownload(dialog: HTMLDialogElement) {
   const button = control.querySelector('button')!;
   const label = control.querySelector<HTMLElement>('[data-download-label]')!;
   const status = control.querySelector<HTMLElement>('[role="status"]')!;
-  let current: {source: string; name: string} | undefined;
+  let current: {source: string; code: string} | undefined;
   let pending: AbortController | undefined;
 
-  const select = (source?: string, name?: string) => {
+  const select = (source?: string, code?: string) => {
     pending?.abort();
     pending = undefined;
-    current = source ? {source, name: name || '摄影作品'} : undefined;
+    current = source && code ? {source, code} : undefined;
     control.hidden = !current;
     button.removeAttribute('aria-busy');
     label.textContent = '下载';
@@ -19,7 +19,7 @@ export function bindPhotoDownload(dialog: HTMLDialogElement) {
   dialog.addEventListener('close', () => { if (!dialog.open) select(); });
   button.addEventListener('click', async () => {
     if (!current || pending) return;
-    const {source, name} = current;
+    const {source, code} = current;
     const request = new AbortController();
     pending = request;
     button.setAttribute('aria-busy', 'true');
@@ -32,7 +32,7 @@ export function bindPhotoDownload(dialog: HTMLDialogElement) {
       const url = URL.createObjectURL(file);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'Reverian-' + name.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-').slice(0, 90) + '.jpg';
+      link.download = code + '.jpg';
       document.body.append(link);
       try { link.click(); } finally {
         link.remove();

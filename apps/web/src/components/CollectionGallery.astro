@@ -1,5 +1,6 @@
 ---
 import PhotoDownload from './PhotoDownload.astro';
+import {photoDownloadCode} from '../lib/photo-download-code';
 import {frameGeometry, selectWildFrames, type GalleryFrame} from '../lib/collections';
 import '../styles/collections.css';
 interface Props {
@@ -43,7 +44,7 @@ const frameCount = String(initial.length).padStart(2,'0');
       const serial = String(index + 1).padStart(2,'0');
       return <figure class:list={['collection-frame',{'frame-wide':frame.layout==='wide' || frame.layoutSpan==='full'}]}
         hidden={!firstPage.has(frame)} data-series={frame.seriesId} data-featured={frame.featured?.toString()}
-        data-frame-id={frame.id} data-category={frame.category} data-title={frame.title}
+        data-frame-id={frame.id} data-download-code={frame.src ? photoDownloadCode(kind + '/' + frame.id) : undefined} data-category={frame.category} data-title={frame.title}
         data-detail={wild ? frame.caption : frame.meta} data-full={frame.fullSrc}
         data-ratio={aspectRatio} data-width={width} data-height={height} data-serial={serial}>
         <button type="button" class="frame-surface" style={`--frame-padding:${padding}%`} aria-label={`预览 ${frame.title}${frame.src?'':' · 未曝光胶片'}`} aria-haspopup="dialog">

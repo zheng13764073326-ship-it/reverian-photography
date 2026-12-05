@@ -108,7 +108,7 @@ async function present(source?:DOMRect,turnToStory=isStory,direction=0){
 }
 function update(ready?:HTMLImageElement){
  cancelSequence();const a=links[index];
- setDownload(a.hasAttribute('data-download-name') ? a.href : undefined, a.dataset.downloadName);
+ setDownload(a.href, a.dataset.downloadCode);
  const isFilm=a.dataset.film==='true';dialog.classList.toggle('film-view',isFilm);
  isStory=a.dataset.story==='true';dialog.classList.toggle('story-view',isStory);
  // A hidden flip button otherwise drops keyboard focus outside the dialog.

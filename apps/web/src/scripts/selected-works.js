@@ -26,7 +26,7 @@ function mountSelectedWorks(root) {
 
   function updateOriginal() {
     const print = prints[active];
-    setDownload(print.href, print.dataset.title);
+    setDownload(print.href, print.dataset.downloadCode);
     const thumbnail = print.querySelector('img');
     original.alt = thumbnail.alt;
     if (thumbnail.complete && thumbnail.naturalWidth && thumbnail.currentSrc && !thumbnail.currentSrc.startsWith('data:')) {

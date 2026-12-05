@@ -4,9 +4,10 @@ import Header from '../../components/Header.astro';
 import '../../styles/fonts.css';
 import '../../styles/global.css';
 import '../../styles/memory-tree.css';
+import {selectedWorkDownloadCode} from '../../lib/photo-download-code';
 import photos from '../../data/selected-works.json';
 const demo = (import.meta.env.CONTENT_MODE || 'demo') === 'demo';
-const photoJSON = JSON.stringify(photos).replace(/</g, '\\u003c');
+const photoJSON = JSON.stringify(photos.map(photo => ({...photo, downloadCode: selectedWorkDownloadCode(photo)}))).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="zh-CN" class="memory-tree-page">
