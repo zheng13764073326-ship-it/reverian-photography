@@ -5,7 +5,6 @@ import AlbumPhotoGrid from './AlbumPhotoGrid.astro';
 import {getArchiveStats} from '../lib/archive-stats';
 import Photo from './Photo.astro';
 import ErhaiAmbience from './ErhaiAmbience.astro';
-import airportRecording from '../assets/recordings/hong-kong-airport-like-you.m4a?url';
 import RichText from './RichText.astro';
 import {chapterAlbums} from '../lib/album-chapters';
 import type {Album} from '../lib/types';
@@ -59,7 +58,7 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
   </section>}
   {album.slug==='hong-kong-victoria' && <figure class="airport-recording">
    <figcaption id="airport-recording-caption"><span>《喜欢你》</span> 拍摄于香港国际机场</figcaption>
-   <audio controls preload="none" aria-labelledby="airport-recording-caption" src={airportRecording}></audio>
+   <audio controls preload="none" aria-labelledby="airport-recording-caption" src="/audio/hong-kong-airport.m4a"></audio>
   </figure>}
   {grouped ? <nav id="album-sequence" class="album-grid child-albums" aria-label="选择影集">
    {children.map(({chapterId,album:child},i)=><div id={chapterId}><AlbumCard album={child} priority={i===0}/></div>)}
