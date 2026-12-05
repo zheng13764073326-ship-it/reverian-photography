@@ -48,6 +48,10 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
    </div>
   </header>
   {album.slug==='dali-2025'&&<ErhaiAmbience/>}
+  {album.slug==='hong-kong-victoria/neon-reverie' && <figure class="airport-recording">
+   <audio controls preload="none" aria-labelledby="airport-recording-caption" src="/audio/hong-kong-airport.m4a"></audio>
+   <figcaption id="airport-recording-caption"><span>《喜欢你》</span>录制于香港国际机场</figcaption>
+  </figure>}
   {!grouped && <div class="album-cover">
    <Photo priority anchorId={`photo-${album.cover.photo.id}`} photo={album.cover.photo} group={group} storyMark caption={false} showInfo={false} lightboxCaption={album.cover.photo.caption} sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 1280px) calc(100vw - 80px), 1200px"/>
    <div class="album-cover-note"><span class="album-cover-credit">{album.slug!=='kunming-2025'&&<span>摄影 / Reverian</span>}{!['suzhou-2025','suzhou-yangchenghu','kinmen-2026','kunming-2025','dali-2025'].includes(album.slug)&&album.cover.photo.caption&&!hasPhotoStory(album.cover.photo.caption)&&<span class="cover-location">{album.cover.photo.caption}</span>}</span><a href="#album-sequence">展开这段旅程 ↓</a><span>点击照片，放大观看</span></div>
@@ -56,10 +60,6 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
    <p class="eyebrow">A NOTE BEFORE THE JOURNEY</p>
    {album.preface.length ? <RichText value={album.preface}/> : <p>{album.intro}</p>}
   </section>}
-  {album.slug==='hong-kong-victoria' && <figure class="airport-recording">
-   <figcaption id="airport-recording-caption"><span>《喜欢你》</span> 拍摄于香港国际机场</figcaption>
-   <audio controls preload="none" aria-labelledby="airport-recording-caption" src="/audio/hong-kong-airport.m4a"></audio>
-  </figure>}
   {grouped ? <nav id="album-sequence" class="album-grid child-albums" aria-label="选择影集">
    {children.map(({chapterId,album:child},i)=><div id={chapterId}><AlbumCard album={child} priority={i===0}/></div>)}
   </nav> : flatPhotos.length ? <div id="album-sequence"><AlbumPhotoGrid group={group} photos={flatPhotos.filter(p=>p.id!==album.cover.photo.id)}/></div> : <div class="spreads" id="album-sequence">
@@ -80,12 +80,10 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
 <style>
  .child-albums>div{min-width:0;scroll-margin-top:calc(var(--header) + 24px)}
  .album-preface:has(+.child-albums){margin:36px 0 40px}
- .album-preface:has(+.airport-recording){margin:36px 0 28px}
- .airport-recording{width:min(100%,calc((100% - 24px)/2));margin:0 0 20px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+ .airport-recording{width:min(100%,580px);margin:0 0 20px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
  .airport-recording figcaption{font:14px/1.6 var(--serif-zh);color:var(--muted)}
  .airport-recording figcaption span{font-size:17px;color:var(--ink)}
  .airport-recording audio{display:block;flex:1 1 220px;min-width:0;max-width:100%;height:42px}
- @media(max-width:760px){.airport-recording{width:100%}}
  .album-detail{padding-top:calc(var(--header) + 28px)}
  .album-topline,.album-edition,.album-cover-note,.album-colophon>span{font-size:14px;color:var(--muted)}
  .album-topline{display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:16px;letter-spacing:.08em;margin-bottom:28px}
