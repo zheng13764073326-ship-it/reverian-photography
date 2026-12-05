@@ -5,6 +5,7 @@ import AlbumPhotoGrid from './AlbumPhotoGrid.astro';
 import {getArchiveStats} from '../lib/archive-stats';
 import Photo from './Photo.astro';
 import ErhaiAmbience from './ErhaiAmbience.astro';
+import airportRecording from '../assets/recordings/hong-kong-airport-like-you.m4a?url';
 import RichText from './RichText.astro';
 import {chapterAlbums} from '../lib/album-chapters';
 import type {Album} from '../lib/types';
@@ -56,6 +57,10 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
    <p class="eyebrow">A NOTE BEFORE THE JOURNEY</p>
    {album.preface.length ? <RichText value={album.preface}/> : <p>{album.intro}</p>}
   </section>}
+  {album.slug==='hong-kong-victoria' && <figure class="airport-recording">
+   <figcaption id="airport-recording-caption"><span>《喜欢你》</span> 拍摄于香港国际机场</figcaption>
+   <audio controls preload="none" aria-labelledby="airport-recording-caption" src={airportRecording}></audio>
+  </figure>}
   {grouped ? <nav id="album-sequence" class="album-grid child-albums" aria-label="选择影集">
    {children.map(({chapterId,album:child},i)=><div id={chapterId}><AlbumCard album={child} priority={i===0}/></div>)}
   </nav> : flatPhotos.length ? <div id="album-sequence"><AlbumPhotoGrid group={group} photos={flatPhotos.filter(p=>p.id!==album.cover.photo.id)}/></div> : <div class="spreads" id="album-sequence">
@@ -76,6 +81,12 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
 <style>
  .child-albums>div{min-width:0;scroll-margin-top:calc(var(--header) + 24px)}
  .album-preface:has(+.child-albums){margin:36px 0 40px}
+ .album-preface:has(+.airport-recording){margin:36px 0 28px}
+ .airport-recording{width:min(100%,calc((100% - 24px)/2));margin:0 0 20px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+ .airport-recording figcaption{font:14px/1.6 var(--serif-zh);color:var(--muted)}
+ .airport-recording figcaption span{font-size:17px;color:var(--ink)}
+ .airport-recording audio{display:block;flex:1 1 220px;min-width:0;max-width:100%;height:42px}
+ @media(max-width:760px){.airport-recording{width:100%}}
  .album-detail{padding-top:calc(var(--header) + 28px)}
  .album-topline,.album-edition,.album-cover-note,.album-colophon>span{font-size:14px;color:var(--muted)}
  .album-topline{display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:16px;letter-spacing:.08em;margin-bottom:28px}
