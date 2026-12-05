@@ -43,7 +43,7 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
   <header class="album-opening">
    <div class="album-topline"><a href={parent?.href ?? "/albums/"}>← {parent?.title ?? "光影存档"}</a><span>REVERIAN / PHOTO ARCHIVE</span></div>
    <div class="album-heading">
-    <div class="album-title-block"><h1>{splitTitle?<><span class="album-city">{titleParts[0]}</span><span class="album-subtitle">{grouped ? album.title.slice(album.city.length) : titleParts[1]}</span></>:album.title}</h1>{album.subtitle&&<p class:list={['album-english',{'album-subtitle-zh':/[\u3400-\u9fff]/.test(album.subtitle)}]}>{album.subtitle}</p>}</div>
+    <div class="album-title-block"><h1>{splitTitle?<><span class="album-city">{titleParts[0]}</span><span class="album-subtitle">{titleParts[1]}</span></>:album.title}</h1>{album.subtitle&&<p class:list={['album-english',{'album-subtitle-zh':/[\u3400-\u9fff]/.test(album.subtitle)}]}>{album.subtitle}</p>}</div>
     <div class="album-edition"><p>{album.country} / {album.city}</p><p>{album.date.slice(0,7).replace('-','.')} <span>·</span> {photoCount} 张作品</p></div>
    </div>
   </header>
