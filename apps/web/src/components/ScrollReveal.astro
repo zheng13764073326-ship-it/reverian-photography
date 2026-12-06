@@ -5,7 +5,7 @@ function setupScrollReveal(){
 
  // Animate editorial text, leaving photographs and interactive widgets in place.
  const selectors=[
-  'main .section-heading',
+  'main .section-heading:not(#selected-works .section-heading, .home-archive .section-heading)',
   'main .prose > :is(p,h2,h3,h4,blockquote,ul,ol)',
   'main .photograph > figcaption',
   'main .album-archive-note',

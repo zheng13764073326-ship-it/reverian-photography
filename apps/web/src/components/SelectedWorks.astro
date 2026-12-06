@@ -5,42 +5,45 @@ import SectionHeading from './SectionHeading.astro';
 import '../styles/selected-works.css';
 import {selectedWorkDownloadCode} from '../lib/photo-download-code';
 import works from '../data/selected-works.json';
-const first = works[0];
-const count = works.length;
-const counter = (n: number) => String(n).padStart(2, '0');
+import type {Photo} from '../lib/types';
+interface Props {photos: Photo[]}
+const dates = new Map(Astro.props.photos.map(p => [p.id, p.takenAt]));
+const spreads = [
+  {layout: 'opening', columns: [6, 3, 3]},
+  {layout: 'lead-right', columns: [4, 4, 8]},
+  {layout: 'lead-left', columns: [8, 4, 4]},
+  {layout: 'closing', columns: [4, 4, 4]},
+] as const;
 ---
-{first && <section id="selected-works" class="selected-works" aria-labelledby="selected-title"
-  style={`--focus-ratio:${first.w / first.h}`}>
-  <div class="container">
+<section id="selected-works" class="selected-works" aria-labelledby="selected-title">
+  <div class="selected-hang container">
     <SectionHeading title="精选作品" titleId="selected-title" english="SELECTED WORKS">
       <HomePill slot="action" href="/memory-tree/" label="记忆之树" icon="tree" ariaLabel="进入记忆之树" />
     </SectionHeading>
-  </div>
-  <div class="filmstrip-stage" role="group" aria-label="精选作品，可左右滑动或使用方向键切换">
-    <div class="filmstrip-track">
-      {works.map((photo, i) => {
-        const slot = i === 0 ? 'active' : i === 1 ? 'next' : i === count - 1 ? 'prev' : i <= count / 2 ? 'after' : 'before';
-        return <div class="filmstrip-slide" data-slot={slot} style={`--photo-ratio:${photo.w / photo.h}`}>
-          <a class="filmstrip-print" href={photo.full} data-download-code={selectedWorkDownloadCode(photo)} data-title={photo.title} data-city={photo.city}
-            tabindex={i === 0 ? 0 : -1} aria-hidden={slot === 'before' || slot === 'after' ? 'true' : undefined}
-            aria-label={`${i === 0 ? '放大' : '选看'}《${photo.title}》`} draggable="false">
-            <img src={photo.src} srcset={`${photo.src} ${Math.round(820 * Math.min(1,photo.w/photo.h))}w, ${photo.full} ${photo.w}w`} sizes={`(max-width: 767px) min(84vw, ${55*photo.w/photo.h}vh), min(72vw, ${56*photo.w/photo.h}vh, ${540*photo.w/photo.h}px)`} width={photo.w} height={photo.h}
-              alt={photo.alt} loading="lazy" decoding="async" draggable="false" />
-          </a>
-        </div>;
+    {spreads.map(({layout, columns}, group) => <div class="selected-spread" data-layout={layout}>
+      {works.slice(group * 3, group * 3 + 3).map((photo, position) => {
+        const i = group * 3 + position;
+        const span = columns[position];
+        const wideOnPhone = position === (group % 2 ? 2 : 0);
+        const month = dates.get(photo.url.split('#photo-')[1])?.slice(0,7);
+        const previewWidth = Math.round(820 * Math.min(1, photo.w / photo.h));
+        return <a class="selected-print" style={`--columns:${span}`} data-wide={wideOnPhone || undefined} href={photo.full} data-download-code={selectedWorkDownloadCode(photo)}
+          data-title={photo.title} data-city={photo.city} aria-label={`放大《${photo.title}》，${photo.city}`}>
+          <figure>
+            <div class="print-image">
+              <img src={photo.src} srcset={`${photo.src} ${previewWidth}w, ${photo.full} ${photo.w}w`}
+                sizes={`(max-width: 760px) ${wideOnPhone ? 90 : 45}vw, ${span * 7.5}vw`}
+                width={photo.w} height={photo.h} alt={photo.alt} loading="lazy" decoding="async" />
+            </div>
+            <figcaption>
+              <span class="print-number">{String(i+1).padStart(2,'0')}</span>
+              <span class="print-title">{photo.title}</span>
+              <span class="print-meta">{photo.city}{month && <time datetime={month}>{month.replace('-', '.')}</time>}</span>
+            </figcaption>
+          </figure>
+        </a>;
       })}
-    </div>
-  </div>
-  <div class="container selected-footer">
-    <div class="selected-label" aria-live="polite" aria-atomic="true">
-      <span class="selected-number">01 / {counter(count)}</span>
-      <span class="selected-name">{first.title}</span>
-      <span class="selected-city">{first.city}</span>
-    </div>
-    <div class="selected-arrows">
-      <button type="button" data-step="-1" aria-label="上一张"></button>
-      <button type="button" data-step="1" aria-label="下一张"></button>
-    </div>
+    </div>)}
   </div>
   <dialog class="selected-viewer" aria-label="摄影作品原片">
     <div class="selected-reading"><span class="selected-view-caption"></span><PhotoDownload/><button type="button" class="selected-close">关闭 ×</button></div>
@@ -51,5 +54,5 @@ const counter = (n: number) => String(n).padStart(2, '0');
       <button type="button" data-step="1" aria-label="下一张"></button>
     </div>
   </dialog>
-</section>}
+</section>
 <script>import '../scripts/selected-works.js';</script>

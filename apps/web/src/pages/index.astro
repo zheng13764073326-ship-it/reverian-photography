@@ -13,12 +13,20 @@ const content=await getContent();
 const filmPhotos=content.photos.filter(photo=>photo.sections.includes('film'));
 const albums=homeAlbumSelection(content.albums);
 ---
-<Base home><HomeCover settings={content.settings}/>
+<Base home>
+ <div class="home-opening">
+  <div class="cover-boundary" aria-hidden="true"></div>
+  <div class="cover-run"><HomeCover settings={content.settings} albums={content.albums}/></div>
+  <SelectedWorks photos={content.photos} />
+ </div>
  <div class="home-editorial">
-  <SelectedWorks />
-  {albums.length>0&&<section class="container section home-archive" id="albums" aria-label="光影存档">
-   <SectionHeading title="光影存档" english="PHOTO ARCHIVE" href="/albums/" label="全部影集" actionIcon="album"/>
-   <div class="album-grid">{albums.map((album,index)=><AlbumCard album={album} lead={index===0}/>)}</div>
+  {albums.length>0&&<section id="albums" aria-label="光影存档">
+   <div class="archive-sheet">
+    <div class="container section home-archive">
+     <SectionHeading title="光影存档" english="PHOTO ARCHIVE" href="/albums/" label="全部影集" actionIcon="album"/>
+     <div class="album-grid">{albums.map((album,index)=><AlbumCard album={album} lead={index===0}/>)}</div>
+    </div>
+   </div>
   </section>}
   <section class="container section home-film" id="film">
    <SectionHeading title="胶片来信" english="SILVER HALIDE" href="/film/spring-drift-2026/" label="翻阅胶片" actionIcon="film"/>
@@ -29,9 +37,22 @@ const albums=homeAlbumSelection(content.albums);
   <HomeAbout settings={content.settings}/>
  </div>
 </Base>
+<script>
+ import {setupArchiveMotion} from '../lib/archive-motion';
+ setupArchiveMotion();
+</script>
 <style>
+ .cover-boundary{position:absolute;inset:0 auto auto 0;width:1px;height:var(--screen);pointer-events:none}
+ .home-opening[data-motion] .cover-boundary{height:calc(var(--travel) * .62 + 96px)}
+ .home-opening{position:relative;--night:#141a17;--screen:100svh;--travel:96svh;background:var(--night);color:#eeeae0}
+ .home-opening[data-motion] .cover-run{height:calc(var(--screen) + var(--travel));margin-bottom:calc(-1 * var(--screen))}
+ .home-opening[data-motion] :global(.editorial-cover){position:sticky;top:0;height:var(--screen)}
+ @media(max-width:800px){.home-opening{--travel:68svh}}
  .home-editorial .section{padding-block:80px}
- .home-editorial .home-archive{padding-top:80px}
+ .archive-sheet{position:relative;overflow:clip;background:var(--paper)}
+ /* Land on the paper with the chapter heading clear of the fixed header. */
+ #albums{scroll-margin-top:-64px}
+ @media print{#albums{margin-top:0!important}.archive-sheet,:global(.selected-hang){translate:none!important;scale:none!important}:global(.selected-spread){--caption-opacity:1!important}}
  .home-editorial :global(.section-heading){margin-bottom:32px;padding-bottom:22px}
  .home-editorial :global(.section-heading .eyebrow){font-size:12px;letter-spacing:.22em;margin-bottom:10px}
  .home-editorial :global(.section-heading h2){color:var(--ink);font-family:var(--serif-zh);font-weight:500;font-size:clamp(30px,3vw,40px);letter-spacing:.06em}

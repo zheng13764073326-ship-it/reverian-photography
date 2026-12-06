@@ -1,13 +1,18 @@
 ---
-import type {Settings} from '../lib/types';
+import {coverInterval, homeCovers} from '../data/home-covers';
+import type {Album, Settings} from '../lib/types';
 import {demoPhotos} from '../data/demo';
 import {imageUrl,imageSet} from '../lib/images';
 import assets from '../data/local-images.json';
 import portraitAsset from '../data/home-mobile-cover.json';
-interface Props {settings:Settings}
-const {settings}=Astro.props;
+interface Props {settings:Settings; albums:Album[]}
+const {settings,albums}=Astro.props;
+const frames=homeCovers(settings,albums);
+const first=frames[0];
+const number=(n:number)=>String(n).padStart(2,'0');
 const desk=settings.homePresentation==='desk';
-const desktop=settings.homeCover,mobile=settings.mobileCover||desktop;
+const desktop=settings.homeCover;
+const mobile=first?.studio ? settings.mobileCover||desktop : undefined;
 const spots=[
  {id:'stilllight',hit:'400,294 831,198 911,486 449,588'},
  {id:'gardenchair',hit:'861,41 1177,75 1143,432 945,411 861,160'},
@@ -16,23 +21,30 @@ const spots=[
 const mobileSources=mobile?imageSet(mobile.photo,mobile,9/16,'hero'):undefined;
 const fullRoadMobile=desktop?.photo.id==='kinmen-2026-14'&&mobile?.photo.id==='kinmen-2026-14';
 const portraitSources=portraitAsset.images.map(image=>`${image.src} ${image.width}w`).join(', ');
-const desktopSources=desktop?imageSet(desktop.photo,undefined,undefined,'hero'):undefined;
 const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portraitAsset.height};--mobile-placeholder:url('${portraitAsset.lqip}')`:undefined;
 ---
-<section class:list={['home-cover',{'editorial-cover':!desk}]} aria-label="Reverian 摄影封面" data-full-road={fullRoadMobile||undefined} style={mobileStyle}>
+<section class:list={['home-cover',{'editorial-cover':!desk}]} aria-label="Reverian 摄影封面" data-interval={coverInterval} style={mobileStyle}>
  {desk ? <>
   <img class="hero-photo" src={assets['home-desk'].full.src} srcset={[...assets['home-desk'].thumbnails.filter(i=>i.width<assets['home-desk'].full.width),assets['home-desk'].full].map(i=>`${i.src} ${i.width}w`).join(', ')} sizes="(max-aspect-ratio: 16/9) 178svh, 100vw" width={assets['home-desk'].width} height={assets['home-desk'].height} alt="暖光中的摄影桌面，照片盒与桌面上摆放着三张照片" fetchpriority="high" loading="eager" decoding="sync"/>
   <svg class="photo-hotspots" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-label="点击照片放大">{spots.map(s=>{const p=demoPhotos.find(p=>p.id===s.id)!;return <a href={imageUrl(p,2048,undefined,undefined,'lightbox')} data-lightbox data-group="cover" data-title={p.title} data-alt={p.alt} data-caption="封面场景中的示例照片" aria-label={`放大查看：${p.title}`}><polygon points={s.hit}/></a>;})}</svg>
- </> : desktop ? <>
-  <div class="cover-scene"><div class="cover-focus">
+ </> : first ? <>
+  <div class="cover-scene">
+   <div class="cover-layer" data-full-road={fullRoadMobile||undefined} style={`--shade:${first.shade}`}>
+   <div class="cover-focus">
   <picture class="cover-picture">
+   {first.portrait && <source media="(max-width: 800px) and (orientation: portrait) and (max-aspect-ratio: 9/16)" srcset={first.portrait} sizes="100vw"/>}
    {fullRoadMobile && <source media="(max-width: 800px) and (orientation: portrait)" type="image/avif" srcset="/images/covers/kinmen-portrait-440.avif 440w, /images/covers/kinmen-portrait-780.avif 780w, /images/covers/kinmen-portrait-941.avif 941w" sizes="100vw" width={portraitAsset.width} height={portraitAsset.height}/>}
    {mobile && <source media="(max-width: 800px) and (orientation: portrait)" srcset={fullRoadMobile?portraitSources:mobileSources} sizes="100vw" width={fullRoadMobile?portraitAsset.width:900} height={fullRoadMobile?portraitAsset.height:1600} data-fallback-src={fullRoadMobile?portraitAsset.images[0].src:imageUrl(mobile.photo,400,mobile,9/16)}/>}
-   <img class="hero-photo" src={imageUrl(desktop.photo,2400,undefined,undefined,'hero')} srcset={desktopSources} sizes="100vw" data-fallback-src={imageUrl(desktop.photo,800)} width={desktop.photo.image.width} height={desktop.photo.image.height} style={`--focus-desktop:${desktop.focusX*100}% ${desktop.focusY*100}%;--focus-mobile:${mobile!.focusX*100}% ${mobile!.focusY*100}%`} alt={desktop.photo.alt} fetchpriority="high" loading="eager" decoding="sync"/>
+   <img class="hero-photo" src={first.src} srcset={first.srcset} sizes="100vw" data-fallback-src={first.fallback} width={first.width} height={first.height} style={`--focus-desktop:${first.focus};--focus-mobile:${first.mobile}`} alt={first.alt} fetchpriority="high" loading="eager" decoding="sync"/>
   </picture>
-  </div></div>
-  <div class="cover-shade" aria-hidden="true"></div>
-  <div class="cover-grain" aria-hidden="true"></div>
+   </div>
+   <div class="cover-shade" aria-hidden="true"></div>
+   </div>
+  </div>
+  {frames.map(frame=><span hidden data-cover-frame data-url={frame.src} data-candidates={frame.srcset} data-portrait={frame.portrait}
+    data-fallback={frame.fallback} data-alt={frame.alt} data-title={frame.title} data-city={frame.city}
+    data-year={frame.year} data-href={frame.href} data-focus={frame.focus} data-mobile={frame.mobile}
+    data-shade={frame.shade}/> )}
  </> : <div class="empty-cover">Reverian Photography</div>}
  {desk ? <>
   <div class="home-identity"><h1>{settings.photographer}</h1><p>{settings.genres}</p><p class="motto">{settings.motto}</p></div>
@@ -48,40 +60,78 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
     <a class="cover-browse" href="/albums/"><span>浏览影集</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
    </div>
   </div>
+  {first && <div class="cover-console">
+    <a class="cover-credit" href={first.href} title={first.title}>
+      <span data-city>{first.city}</span><span data-year>{first.year}</span>
+      <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+    </a>
+    <a class="cover-descend" href="#selected-works" aria-label="向下浏览精选作品">
+     <svg width="22" height="32" viewBox="0 0 22 32" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M11 2v26m-7-7 7 7 7-7"/></svg>
+    </a>
+    {frames.length > 1 && <div class="cover-player" hidden role="group" aria-label="切换摄影封面">
+      <span class="cover-index" aria-live="off"><span data-current>01</span>
+       <span class="cover-track" aria-hidden="true"><span></span></span>
+       <span class="cover-total">{number(frames.length)}</span>
+      </span>
+      <button type="button" data-prev aria-label="上一张封面"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button>
+      <button type="button" data-play aria-label="暂停自动播放"><svg viewBox="0 0 24 24"><path class="pause" d="M9 5v14m6-14v14"/><path class="play" d="M7 5v14l11-7Z"/></svg></button>
+      <button type="button" data-next aria-label="下一张封面"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg></button>
+    </div>}
+  </div>}
  </>}
 </section>
 <script>
  import {setupHeroMotion} from '../lib/hero-motion';
- const hero=document.querySelector<HTMLElement>('.editorial-cover');
- if(hero) {
-  setupHeroMotion(hero);
-  const photo=hero.querySelector<HTMLImageElement>('.hero-photo');
-  if(photo && hero.hasAttribute('data-full-road')) {
-   // Share the actual responsive image with the decorative portrait extension.
-   const syncCanopy=()=>{if(photo.currentSrc && photo.naturalWidth) hero.style.setProperty('--mobile-canopy','url('+JSON.stringify(photo.currentSrc)+')');};
-   photo.addEventListener('load',syncCanopy);
-   syncCanopy();
-  }
+ import {setupCoverPlayer} from '../lib/cover-player';
+ const opening = document.querySelector<HTMLElement>('.home-opening');
+ const hero = opening?.querySelector<HTMLElement>('.editorial-cover');
+ if (opening && hero && hero.querySelector('.cover-layer')) {
+   const player = setupCoverPlayer(hero);
+   setupHeroMotion(opening, hero, player);
  }
 </script>
-<style>
- .editorial-cover .cover-scene,.editorial-cover .cover-focus{position:absolute;inset:0}
- .editorial-cover .cover-scene{z-index:-2;pointer-events:none}
- .editorial-cover .cover-focus{transform:scale(1.03);transform-origin:center;filter:none}
- .cover-title-focus{transform-origin:center}
- .cover-grain{position:absolute;inset:-8px;z-index:-1;pointer-events:none;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");background-size:160px 160px}
- .editorial-cover[data-hero-motion="active"] .cover-scene,.editorial-cover[data-hero-motion="active"] .home-identity{will-change:transform,opacity}
- @media(prefers-reduced-motion:reduce){
-  .editorial-cover .cover-scene,.editorial-cover .home-identity,.editorial-cover .cover-focus,.editorial-cover .cover-title-focus{animation:none!important;transform:none!important;filter:none!important;opacity:1!important;will-change:auto!important}
-  .editorial-cover .cover-grain{animation:none;transform:none;will-change:auto}
+<style is:global>
+ .editorial-cover{height:100vh;height:100svh;min-height:0;background:var(--night);color:#f5f0df;isolation:isolate;touch-action:pan-y pinch-zoom}
+ .editorial-cover :is(.cover-layer,.cover-scene,.cover-focus,.cover-picture,.cover-shade){position:absolute;inset:0;pointer-events:none}
+ .cover-scene{overflow:hidden;background:#1e302a}
+ .cover-layer{overflow:hidden}
+ .cover-layer[data-preparing]{visibility:hidden}
+ .cover-layer[data-revealing]{mask-image:linear-gradient(107deg,#000 38%,transparent 62%);mask-size:300% 100%}
+ .cover-shade{background:linear-gradient(90deg,rgb(7 18 12 / var(--shade)),transparent 72%),linear-gradient(180deg,#07100c99,transparent 23%,transparent 52%,#07100c70)}
+ .editorial-cover .home-identity{z-index:1;inset:auto 40px clamp(122px,16svh,184px) max(40px,calc((100% - 1200px)/2));max-width:720px;text-align:left;text-shadow:none;pointer-events:none}
+ .cover-console{position:absolute;z-index:1;inset:auto clamp(32px,3.5vw,64px) calc(clamp(22px,4svh,46px) + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;color:#faf7ed}
+ .cover-credit,.cover-player,.cover-index,.cover-descend{display:flex;align-items:center}
+ .cover-credit{gap:14px;min-height:42px;font:500 15px/1.3 var(--serif-zh);letter-spacing:.13em;text-shadow:0 1px 5px #08130e60}
+ .cover-credit [data-year]{font:12px/1 var(--mono);letter-spacing:.08em;opacity:.82}
+ .cover-credit svg{transition:translate .25s}
+ .cover-credit:hover svg{translate:2px -2px}
+ .cover-descend{position:absolute;left:50%;translate:-50% 0;justify-content:center;width:44px;height:44px;opacity:.8}
+ .cover-player{gap:9px;color:#fffdf6;text-shadow:0 1px 4px #07100c88}
+ .cover-index{gap:13px;font:12px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.06em;margin-right:14px}
+ .cover-track{width:clamp(60px,8vw,144px);height:1px;background:#f5f0df55}
+ .cover-track span{display:block;height:100%;background:#f8f5eb;transform-origin:left;transform:scaleX(0)}
+ .cover-total{opacity:.73}
+ .cover-player button{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid #fff8e95c;padding:0;background:#10201610}
+ .cover-player button:hover{background:#fff8e921;border-color:#fff8e9ae}
+ .cover-player button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.45}
+ .cover-player [data-paused] .pause,.cover-player :not([data-paused])>svg>.play{display:none}
+ .cover-console :focus-visible{outline:2px solid #f5f0df;outline-offset:3px}
+ @media(prefers-reduced-motion:no-preference){
+  .cover-focus{animation:cover-pan 10s ease-out both paused}
+  [data-playing] .cover-layer:not([data-preparing]) .cover-focus{animation-play-state:running}
+  @keyframes cover-pan{from{transform:scale(1)}to{transform:scale(1.04)}}
  }
-
-
- .editorial-cover{height:100vh;height:100svh;min-height:620px;background:#1e302a;color:#f5f0df;isolation:isolate}
- .editorial-cover .home-identity{z-index:1;inset:auto 40px 120px max(40px,calc((100vw - 1200px)/2));max-width:720px;text-align:left;text-shadow:none;pointer-events:none}
- .editorial-cover .cover-picture{position:absolute;inset:0}
- .cover-shade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(8,20,14,.44),rgba(8,20,14,.06) 65%,transparent),linear-gradient(180deg,rgba(7,17,11,.14),transparent 38%,rgba(7,17,11,.26))}
- .cover-title-focus{transform-origin:left bottom}
+ @media(max-width:800px){
+  .cover-console{inset-inline:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  .cover-descend{display:none}
+  .cover-credit{gap:8px;font-size:14px}
+  .cover-index{gap:8px;margin-right:4px;font-size:11px}
+  .cover-track{width:clamp(34px,10vw,80px)}
+  .cover-player{gap:6px}
+  .cover-player button{width:36px;height:36px}
+ }
+ @media(max-width:374px){.cover-credit [data-year]{display:none}}
+ @media(max-height:540px){.cover-console{bottom:calc(10px + env(safe-area-inset-bottom,0px))}}
  .editorial-cover .cover-eyebrow{font:400 12px/1.5 var(--sans);letter-spacing:.26em;margin:0 0 18px}
  .editorial-cover .home-identity h1{font:italic 400 clamp(100px,11vw,164px)/.95 var(--serif);letter-spacing:-.045em;margin:0;white-space:nowrap}
  .cover-note{position:static;max-width:560px;margin-top:24px;text-shadow:0 1px 12px #101b1450}
@@ -93,25 +143,27 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
  .cover-browse:focus-visible{outline:2px solid #f5f0df;outline-offset:6px;background:#f5f0df;color:#243d35}
  @media(hover:hover){.cover-browse:hover{background:#f5f0df;color:#243d35;border-color:#f5f0df}.cover-browse:hover svg{transform:translateX(3px)}}
  @media(max-width:800px) and (orientation:portrait){
-  .editorial-cover{min-height:600px}
+
   .editorial-cover .hero-photo{object-position:var(--focus-mobile,center)}
   /* Retain the complete road frame and its existing responsive canopy. */
-  .editorial-cover[data-full-road] .cover-focus{background-image:var(--mobile-canopy,var(--mobile-placeholder));background-size:100% auto;background-position:center -20vw;background-repeat:no-repeat}
-  .editorial-cover[data-full-road] .cover-picture{inset:auto 0 0;width:100%;height:auto;aspect-ratio:var(--mobile-aspect);background:var(--mobile-placeholder) center/100% 100% no-repeat;mask-image:linear-gradient(to bottom,transparent,black 10%)}
-  .editorial-cover[data-full-road] .hero-photo{inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom}
-  .cover-shade{background:linear-gradient(180deg,rgba(6,17,10,.13),rgba(6,17,10,.04) 30%,rgba(6,17,10,.18) 45%,rgba(6,17,10,.46) 72%,rgba(6,17,10,.34))}
+  .cover-layer[data-full-road] .cover-focus{background-image:var(--mobile-canopy,var(--mobile-placeholder));background-size:100% auto;background-position:center -20vw;background-repeat:no-repeat}
+  .cover-layer[data-full-road] .cover-picture{inset:auto 0 0;width:100%;height:auto;aspect-ratio:var(--mobile-aspect);background:var(--mobile-placeholder) center/100% 100% no-repeat;mask-image:linear-gradient(to bottom,transparent,black 10%)}
+  .cover-layer[data-full-road] .hero-photo{inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom}
+  @media(min-aspect-ratio: 9/16){.cover-layer[data-full-road] .cover-picture{height:100%;mask:none}.cover-layer[data-full-road] .hero-photo{object-fit:cover}}
+  .cover-shade{background:linear-gradient(180deg,#08130d8c,transparent 24%,rgb(6 17 10 / calc(var(--shade) + .08)) 73%,#08130d80)}
   /* Anchor the whole title group near the lower edge, independent of phone height. */
-  .editorial-cover .home-identity{inset:auto 24px calc(clamp(72px,10svh,112px) + 16px + env(safe-area-inset-bottom,0px));max-width:none}
+  .editorial-cover .home-identity{inset:auto 24px calc(clamp(112px,15svh,156px) + env(safe-area-inset-bottom,0px));max-width:none}
   .editorial-cover .cover-eyebrow{font-size:11px;letter-spacing:.22em;margin-bottom:14px}
   .editorial-cover .home-identity h1{font-size:clamp(76px,24vw,152px);line-height:.95;letter-spacing:-.045em}
   .cover-note{margin-top:22px;max-width:360px}
   .editorial-cover .cover-note .cover-note-zh{font-size:16px;line-height:1.8;text-wrap:balance}
-  .editorial-cover .cover-note .cover-note-en{font-size:17px;line-height:1.45;max-width:310px;margin-top:8px}
+  .editorial-cover .cover-note .cover-note-en{font-size:17px;line-height:1.45;max-width:310px;margin-top:8px;text-wrap:balance}
   .cover-browse{margin-top:24px;padding-inline:20px;gap:30px;min-height:46px}
  }
- @media(max-height:520px) and (orientation:landscape){
-  .editorial-cover{min-height:460px}
-  .editorial-cover .home-identity{inset:auto 32px 76px;max-width:600px}
+ @media(max-height:539px) and (orientation:landscape){
+  .editorial-cover{min-height:426px}
+
+  .editorial-cover .home-identity{inset:auto 32px 69px;max-width:600px}
   .editorial-cover .home-identity h1{font-size:88px}
   .editorial-cover .cover-eyebrow{font-size:11px;margin-bottom:8px}
   .cover-note{margin-top:12px}
