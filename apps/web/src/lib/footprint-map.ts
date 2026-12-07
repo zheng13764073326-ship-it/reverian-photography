@@ -33,6 +33,12 @@ class TravelFootprints extends HTMLElement {
     if(window.scrollY!==scrollTop)window.scrollTo({top:scrollTop,behavior:'instant'});
    };
    const dismiss=()=>{pinned=undefined;show();};dismissers.push(dismiss);
+   const togglePreview=(point:HTMLButtonElement)=>{
+    if(pinned===point.dataset.place){dismiss();return;}
+    pinned=point.dataset.place;
+    point.focus({preventScroll:true});
+    show(pinned);
+   };
    const render=()=>{
     geometry.setAttribute('transform',`translate(${camera.x} ${camera.y}) scale(${camera.scale})`);
     canvas.dataset.scale=String(camera.scale);canvas.toggleAttribute('data-zoomed',camera.scale>1);canvas.toggleAttribute('data-labels',camera.scale>=16);
@@ -61,19 +67,15 @@ class TravelFootprints extends HTMLElement {
     event.preventDefault();event.stopPropagation();
     if(suppressClick){suppressClick=false;return;}
     const point=nearest(event);if(!point){dismiss();return;}
-    pinned=point.dataset.place;point.focus({preventScroll:true});show(pinned);
+    togglePreview(point);
    },{capture:true,signal});
    for(const point of points){
     point.addEventListener('focus',()=>show(point.dataset.place),{signal});
-    point.addEventListener('click',event=>{if(event.detail===0){pinned=point.dataset.place;show(pinned);}},{signal});
+    point.addEventListener('click',event=>{if(event.detail===0)togglePreview(point);},{signal});
    }
    canvas.addEventListener('pointerleave',leave,{signal});
    for(const preview of previews){
     preview.addEventListener('pointerenter',()=>clearTimeout(timer),{signal});preview.addEventListener('pointerleave',leave,{signal});
-    preview.querySelector('button')?.addEventListener('click',()=>{
-     const point=points.find(point=>point.dataset.place===preview.dataset.preview);
-     (point&&!point.hidden?point:canvas).focus({preventScroll:true});dismiss();
-    },{signal});
    }
    for(const control of controls)control.addEventListener('click',()=>{
     if(control.dataset.mapAction==='overview')overview();else zoom(control.dataset.mapAction==='in'?2:.5);
