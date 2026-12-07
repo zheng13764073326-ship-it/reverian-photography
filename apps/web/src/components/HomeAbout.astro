@@ -1,6 +1,7 @@
 ---
 import Photo from './Photo.astro';
 import SocialLinks from './SocialLinks.astro';
+import Contact from './Contact.astro';
 import type {Settings} from '../lib/types';
 interface Props {settings:Settings}
 const {settings}=Astro.props;
@@ -27,6 +28,7 @@ const introduction=settings.introduction||firstParagraph?.children.map(span=>spa
       {introduction&&<p class="about-excerpt">{introduction}</p>}
       <a class="about-btn" href="/about/" data-elastic-button><span class="elastic-button-face"><span class="elastic-button-label">关于我</span><span class="about-arrow" aria-hidden="true">↗</span></span></a>
       {!settings.portrait&&<a class="quiz-fallback" href="/about/?quiz=start#tacit">测测我们的默契度 ↗</a>}
+      <Contact/>
       <SocialLinks links={settings.socialLinks} compact id="home-social-title"/>
     </div>
   </div>
