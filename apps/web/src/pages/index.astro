@@ -18,6 +18,7 @@ const albums=homeAlbumSelection(content.albums);
   <div class="cover-boundary" aria-hidden="true"></div>
   <div class="cover-run"><HomeCover settings={content.settings} albums={content.albums}/></div>
   <SelectedWorks photos={content.photos} />
+  {albums.length > 0 && <div class="archive-wipe" aria-hidden="true"></div>}
  </div>
  <div class="home-editorial">
   {albums.length>0&&<section id="albums" aria-label="光影存档">
@@ -48,11 +49,23 @@ const albums=homeAlbumSelection(content.albums);
  .home-opening[data-motion] .cover-run{height:calc(var(--screen) + var(--travel));margin-bottom:calc(-1 * var(--screen))}
  .home-opening[data-motion] :global(.editorial-cover){position:sticky;top:0;height:var(--screen)}
  @media(max-width:800px){.home-opening{--travel:68svh}}
+ .home-opening[data-wipe]{isolation:isolate}
+ .home-opening[data-wipe] :global(.selected-works){position:sticky}
+ .archive-wipe{display:none}
+ /* Keep the paper behind the prints inside the isolated opening. */
+ .home-opening[data-wipe] .archive-wipe{
+  display:block;position:relative;z-index:-1;height:65vh;height:65svh;pointer-events:none;
+  background:var(--paper);transform-origin:50% 100%;
+ }
  .home-editorial .section{padding-block:80px}
  .archive-sheet{position:relative;overflow:clip;background:var(--paper)}
  /* Land on the paper with the chapter heading clear of the fixed header. */
  #albums{scroll-margin-top:-64px}
- @media print{#albums{margin-top:0!important}.archive-sheet,:global(.selected-hang){translate:none!important;scale:none!important}:global(.selected-spread){--caption-opacity:1!important}}
+ @media print{
+  .home-opening[data-wipe] .archive-wipe{display:none}
+  .home-opening[data-wipe] :global(.selected-works){position:static}
+  :global(.selected-hang){scale:none!important}
+ }
  .home-editorial :global(.section-heading){margin-bottom:32px;padding-bottom:22px}
  .home-editorial :global(.section-heading .eyebrow){font-size:12px;letter-spacing:.22em;margin-bottom:10px}
  .home-editorial :global(.section-heading h2){color:var(--ink);font-family:var(--serif-zh);font-weight:500;font-size:clamp(30px,3vw,40px);letter-spacing:.06em}

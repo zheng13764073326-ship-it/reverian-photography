@@ -48,12 +48,6 @@
     align-self: center;
   }
 }
-.selected-spread[data-layout="closing"] .selected-print:last-child figcaption {
-  opacity: var(--caption-opacity, 1);
-}
-@media (min-width: 761px) {
-  .selected-spread[data-layout="closing"] figcaption { opacity: var(--caption-opacity, 1); }
-}
 .print-image { overflow: hidden; }
 .print-image img { width: 100%; height: auto; transition: transform .9s cubic-bezier(.2,.65,.25,1); }
 .selected-print figcaption {
@@ -64,10 +58,20 @@
   margin-top: clamp(12px, 1vw, 16px);
 }
 .print-number, .print-meta { font: 11px/1.55 var(--mono); letter-spacing: .04em; white-space: nowrap; }
-.print-number { color: #c6ae79; font-variant-numeric: tabular-nums; }
+.print-number { --paper-ink: #806534; color: #c6ae79; font-variant-numeric: tabular-nums; }
 .print-title { font: 400 clamp(16px, 1.25vw, 20px)/1.5 var(--serif-zh); letter-spacing: .035em; }
-.print-meta { color: var(--muted); justify-self: end; }
+.print-meta { --paper-ink: #68685f; color: var(--muted); justify-self: end; }
 .print-meta time { margin-left: 12px; }
+.selected-print figcaption > [data-paper] { color: var(--paper-ink, var(--ink)); }
+@supports (background-clip: text) {
+  @media screen and (forced-colors: none) {
+    .selected-print figcaption > [data-crossing] {
+      background: linear-gradient(currentColor var(--ink-cut), var(--paper-ink, var(--ink)) 0);
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+}
 @container (max-width: 260px) {
   .print-meta time { display: none; }
 }
