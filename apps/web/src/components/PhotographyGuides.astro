@@ -1,6 +1,5 @@
 ---
 import guides from '../data/lab/guides.json';
-import ApertureViewfinderDemo from './ApertureViewfinderDemo.astro';
 import GuideIllustration from './GuideIllustration.astro';
 import '../styles/photography-guides.css';
 const href=(id:string)=>id==='camera'?'/lab/guides/camera/':`/lab/?guide=${id}`;
@@ -12,29 +11,26 @@ const tools=[
 ];
 ---
 <div class="photography-guides" data-photography-guides>
-  <div class="pg-hero">
-    <header class="pg-introduction">
-      <div class="pg-opening-copy">
-        <p class="pg-kicker">OPTICAL LAB // 01</p>
-        <h1>摄影指南</h1>
-        <p class="pg-intro">端起相机，你是否总会在画幅、焦段与一排排数字前停顿片刻？这里整理了四篇基础笔记，顺着从器材到成像的脉络展开：选一台愿意常带出门的机身，配一支趁手的镜头，再看清焦距里的空间变化与曝光中的明暗分寸。理解这些底层秩序，是为了让操作化作直觉，在光线刚好落下的那一刻，稳稳按下快门。</p>
-      </div>
-      <dl class="pg-guide-info">
-        <dt>适合读者</dt>
-        <dd>准备挑选第一台相机、计划升级器材，或希望理清拍摄底层逻辑的爱好者</dd>
-        <dt>内容编排</dt>
-        <dd><span class="pg-chapter-pair">01–02 相机选购与镜头搭配 ·</span> <span class="pg-chapter-pair">03–04 焦距视角与曝光控制</span></dd>
-      </dl>
-      <a class="pg-start-reading" href="/lab/guides/camera/">
-        <span class="pg-start-copy">
-          <span class="pg-start-label" aria-hidden="true">START / GUIDE 01</span>
-          <span>从第一篇《相机选购》开始阅读</span>
-        </span>
-        <span class="pg-start-arrow" aria-hidden="true">→</span>
-      </a>
-    </header>
-    <ApertureViewfinderDemo/>
-  </div>
+  <header class="pg-introduction">
+    <div class="pg-opening-copy">
+      <p class="pg-kicker">OPTICAL LAB // 01</p>
+      <h1>摄影指南</h1>
+      <p class="pg-intro">端起相机，你是否总会在画幅、焦段与一排排数字前停顿片刻？这里整理了四篇基础笔记，顺着从器材到成像的脉络展开：选一台愿意常带出门的机身，配一支趁手的镜头，再看清焦距里的空间变化与曝光中的明暗分寸。理解这些底层秩序，是为了让操作化作直觉，在光线刚好落下的那一刻，稳稳按下快门。</p>
+    </div>
+    <dl class="pg-guide-info">
+      <dt>适合读者</dt>
+      <dd>准备挑选第一台相机、计划升级器材，或希望理清拍摄底层逻辑的爱好者</dd>
+      <dt>内容编排</dt>
+      <dd><span class="pg-chapter-pair">01–02 相机选购与镜头搭配 ·</span> <span class="pg-chapter-pair">03–04 焦距视角与曝光控制</span></dd>
+    </dl>
+    <a class="pg-start-reading" href="/lab/guides/camera/">
+      <span class="pg-start-copy">
+        <span class="pg-start-label" aria-hidden="true">START / GUIDE 01</span>
+        <span>从第一篇《相机选购》开始阅读</span>
+      </span>
+      <span class="pg-start-arrow" aria-hidden="true">→</span>
+    </a>
+  </header>
   <nav class="pg-learning-path" id="guide-reading-path" aria-label="摄影指南阅读顺序">
     <span class="pg-path-label">阅读顺序</span>
     <ol>{guides.map(guide => <li>
