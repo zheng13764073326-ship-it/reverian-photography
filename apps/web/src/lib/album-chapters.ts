@@ -18,6 +18,7 @@ export function albumResolver(photos: Photo[]) {
 }
 
 export function albumSequence(album: Album): Photo[] {
+  if (album.volumes?.length) return album.volumes.flatMap(albumSequence);
   const chapters = album.chapters?.flatMap(chapter => chapter.photos);
   const body = chapters?.length ? chapters : album.photos?.length ? album.photos : (album.spreads ?? []).flatMap(s => s.photos);
   return [album.cover.photo, ...body];
@@ -44,6 +45,9 @@ export function readableChapters(chapters: StoredChapter[], resolve: ReturnType<
 }
 
 export function chapterAlbums(parent: Album) {
+  if (parent.volumes?.length) {
+    return parent.volumes.map(album => ({chapterId: album.slug, album}));
+  }
   return (parent.chapters ?? []).flatMap(chapter => {
     const cover = chapter.photos.find(photo => photo.id === chapter.coverPhotoId) ?? chapter.photos[0];
     if (!cover) return [];
@@ -63,4 +67,24 @@ export function chapterAlbums(parent: Album) {
     };
     return [{chapterId: chapter.id, album}];
   });
+}
+
+// Both native chapters and pre-existing volumes use the same sibling navigation.
+export function albumPages(albums: Album[]) {
+  return albums.flatMap((album, i) => {
+    const children = chapterAlbums(album);
+    return [
+      {album, previous: albums[i-1], next: albums[i+1]},
+      ...children.map(({chapterId, album: child}, j) => ({
+        album: child, previous: children[j-1]?.album, next: children[j+1]?.album,
+        parent: {title: album.title, href: '/albums/' + album.slug + '/#' + chapterId},
+      })),
+    ];
+  });
+}
+
+export function albumPeriod(album: Album, yearsOnly = false) {
+  const dates = (album.volumes?.length ? album.volumes : [album])
+    .map(a => a.date.slice(0, yearsOnly ? 4 : 7).replace('-', '.')).sort();
+  return dates[0] === dates.at(-1) ? dates[0] : dates[0] + '–' + dates.at(-1);
 }

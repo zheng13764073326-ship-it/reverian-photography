@@ -1,5 +1,6 @@
 ---
 import type {Album} from '../lib/types';
+import {albumPeriod} from '../lib/album-chapters';
 import {albumFootprints,initialMapCamera,mapFrame,placeOnMap} from '../lib/footprints';
 import AlbumCard from './AlbumCard.astro';
 import chinaOutline from '../../public/maps/china.svg?raw';
@@ -55,7 +56,7 @@ const geometry=(svg:string)=>svg.replace(/^.*?<svg[^>]*>/s,'').replace(/<\/svg>\
             {place.pending?<p class="pending-message">影集整理中<span>照片还在路上，稍后与你分享。</span></p>:<div class="preview-albums">
               {place.albums.map(album=><div class="preview-entry">
                 <AlbumCard album={album} compact/>
-                <time datetime={album.date.slice(0,7)}>{album.date.slice(0,7).replace('-','.')}</time>
+                <time datetime={album.date.slice(0,7)}>{albumPeriod(album)}</time>
               </div>)}
             </div>}
           </div>)}

@@ -30,9 +30,9 @@ const spreads = [
         return <a class="selected-print" style={`--columns:${span}`} data-wide={wideOnPhone || undefined} href={photo.full} data-download-code={selectedWorkDownloadCode(photo)}
           data-title={photo.title} data-city={photo.city} aria-label={`放大《${photo.title}》，${photo.city}`}>
           <figure>
-            <div class="print-image">
+            <div class="print-image" data-print-source={photo.full}>
               <img src={photo.src} srcset={`${photo.src} ${previewWidth}w, ${photo.full} ${photo.w}w`}
-                sizes={`(max-width: 760px) ${wideOnPhone ? 90 : 45}vw, ${span * 7.5}vw`}
+                sizes={`(max-width: 760px) ${wideOnPhone ? '90vw' : 'calc(45vw - 8px)'}, ${span * 7.5}vw`}
                 width={photo.w} height={photo.h} alt={photo.alt} loading="lazy" decoding="async" />
             </div>
             <figcaption>

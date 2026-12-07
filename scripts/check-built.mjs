@@ -25,6 +25,10 @@ for(const file of pages){
   assert.ok(embedded.reduce((bytes,[,css])=>bytes+Buffer.byteLength(css),0)<=56*1024,'Homepage inline CSS budget');
   assert.match(html,/id="home-image-loader"/);
   const scripted=html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/g,'');
+  const prints=scripted.match(/class="selected-print"/g)??[];
+  const previews=scripted.match(/class="print-image"[^>]*background:url\(data:image\/webp;base64,/g)??[];
+  assert.equal(previews.length,prints.length,'A selected print lacks its inline preview');
+  assert.equal((scripted.match(/data-srcset="\/_photos\/selected-ring\//g)??[]).length,prints.length,'A selected print lacks responsive sources');
   for(const [tag] of scripted.matchAll(/<img\b[^>]*>/g))if(/loading="lazy"/.test(tag)&&!/id="viewer-image"/.test(tag)){assert.match(tag,/data-deferred-image/);assert.match(tag,/data-src="\/(?:images|_photos)\//);assert.match(tag,/\ssrc="data:image\/svg\+xml,/);}
  }
  assert.match(html,/<html lang="zh-CN"/);

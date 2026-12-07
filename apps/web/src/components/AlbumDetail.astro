@@ -6,7 +6,7 @@ import {getArchiveStats} from '../lib/archive-stats';
 import Photo from './Photo.astro';
 import ErhaiAmbience from './ErhaiAmbience.astro';
 import RichText from './RichText.astro';
-import {chapterAlbums} from '../lib/album-chapters';
+import {albumPeriod, chapterAlbums} from '../lib/album-chapters';
 import type {Album} from '../lib/types';
 import {imageUrl} from '../lib/images';
 import {hasPhotoStory} from '../lib/photo-stories';
@@ -44,7 +44,7 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
    <div class="album-topline"><a href={parent?.href ?? "/albums/"}>← {parent?.title ?? "光影存档"}</a><span>REVERIAN / PHOTO ARCHIVE</span></div>
    <div class="album-heading">
     <div class="album-title-block"><h1>{splitTitle?<><span class="album-city">{titleParts[0]}</span><span class="album-subtitle">{titleParts[1]}</span></>:album.title}</h1>{album.subtitle&&<p class:list={['album-english',{'album-subtitle-zh':/[\u3400-\u9fff]/.test(album.subtitle)}]}>{album.subtitle}</p>}</div>
-    <div class="album-edition"><p>{album.country} / {album.city}</p><p>{album.date.slice(0,7).replace('-','.')} <span>·</span> {photoCount} 张作品</p></div>
+    <div class="album-edition"><p>{album.country} / {album.city}</p><p>{albumPeriod(album)} <span>·</span> {photoCount} 张作品</p></div>
    </div>
   </header>
   {album.slug==='dali-2025'&&<ErhaiAmbience/>}
@@ -61,7 +61,7 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
    {album.preface.length ? <RichText value={album.preface}/> : <p>{album.intro}</p>}
   </section>}
   {grouped ? <nav id="album-sequence" class="album-grid child-albums" aria-label="选择影集">
-   {children.map(({chapterId,album:child},i)=><div id={chapterId}><AlbumCard album={child} priority={i===0}/></div>)}
+   {children.map(({chapterId,album:child},i)=><div id={chapterId}><AlbumCard album={child} chapter priority={i===0}/></div>)}
   </nav> : flatPhotos.length ? <div id="album-sequence"><AlbumPhotoGrid group={group} photos={flatPhotos.filter(p=>p.id!==album.cover.photo.id)}/></div> : <div class="spreads" id="album-sequence">
    {spreads.map((spread,i)=><section class:list={['spread',`spread-${spread.layout}`,{'spread-portrait-pair':isPortraitPair(spread),'spread-reverse':spread.layout==='text'&&i>0,'spread-quiet':spread.layout==='text'&&!spread.text.length,'spread-portrait':spread.photos.length===1&&spread.photos[0].image.height>spread.photos[0].image.width,'spread-single':spread.photos.length===1&&spread.layout==='pair'}]}>
     {spread.photos.map(p=><Photo anchorId={`photo-${p.id}`} photo={p} group={group} storyMark caption={false} showInfo={false} lightboxCaption={p.caption} sizes={spread.layout==='full'?'(max-width: 600px) calc(100vw - 40px), (max-width: 1280px) calc(100vw - 80px), 1200px':undefined}/>)}

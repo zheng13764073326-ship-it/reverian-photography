@@ -1,9 +1,11 @@
 ---
 import AlbumDetail from '../../components/AlbumDetail.astro';
 import {getContent} from '../../lib/content';
+import {albumPages} from '../../lib/album-chapters';
 export async function getStaticPaths(){
  const {albums}=await getContent();
- return albums.map((album,i)=>({params:{slug:album.slug},props:{album,previous:albums[i-1],next:albums[i+1]}}));
+ return albumPages(albums).filter(({album})=>!album.slug.includes('/'))
+  .map(props=>({params:{slug:props.album.slug},props}));
 }
 ---
 <AlbumDetail {...Astro.props}/>

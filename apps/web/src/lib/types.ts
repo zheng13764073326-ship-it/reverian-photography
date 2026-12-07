@@ -51,6 +51,8 @@ export interface AlbumChapter<T extends PhotoItem = PhotoItem> {
 export interface Album<T extends PhotoItem = AlbumPhoto> {
   photos?: T[];
   chapters?: AlbumChapter<T>[];
+  /** Published albums collected under one city, retaining their original permalinks and spreads. */
+  volumes?: Album<T>[];
   featuredOnHome?: boolean;
   homeOrder?: 1 | 2 | 3;
   enSubtitle?: string;

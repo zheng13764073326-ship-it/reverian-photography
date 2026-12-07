@@ -4,6 +4,7 @@ import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
 import {join,dirname,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {optimizeHome} from '../scripts/optimize-home.mjs';
+import sharp from 'sharp';
 
 async function fixture(t:any){
  const dist=await mkdtemp(join(tmpdir(),'reverian-home-'));
@@ -71,4 +72,40 @@ test('cover preload follows the picture media condition and preferred format',as
  assert.equal(hints.length,2);assert.ok(hints[0].includes('imagesrcset="/portrait.avif 780w"'));
  assert.ok(hints[0].includes('media="'+media+'"'));assert.ok(hints[1].includes('media="not all and '+media+'"'));
  assert.ok(!hints.some(tag=>tag.includes('/portrait.webp')));
+});
+
+test('selected prints include an inline photo, responsive files and an unchanged lightbox link',async t=>{
+ const f=await fixture(t),dir=join(f.dist,'images');
+ await mkdir(dir);
+ const full=await sharp({create:{width:1248,height:832,channels:3,background:'#6197b4'}}).webp().toBuffer();
+ await writeFile(join(dir,'print.webp'),full);
+ const photo='<div class="print-image" data-print-source="/images/print.webp"><img src="/images/small.webp" srcset="/images/small.webp 820w, /images/print.webp 1248w" sizes="90vw" width="1248" height="832" alt="作品" loading="lazy" decoding="async"></div>';
+ await writeFile(join(f.dist,'index.html'),'<head></head><body><a class="selected-print" href="/images/print.webp">'+photo+'</a></body>');
+ await optimizeHome(f);
+ const html=await readFile(join(f.dist,'index.html'),'utf8');
+ assert.match(html,/href="\/images\/print.webp"/);
+ assert.doesNotMatch(html,/data-print-source=/);
+ const preview=html.match(/background:url\(data:image\/webp;base64,([^)]+)\)/)![1];
+ const meta=await sharp(Buffer.from(preview,'base64')).metadata();
+ assert.ok(meta.width<=160 && Math.abs(meta.width/meta.height-1.5)<.02);
+ const set=html.match(/data-srcset="([^"]+)"/)![1];
+ assert.doesNotMatch(set,/\/images\/print.webp/);
+ assert.ok(html.includes('<noscript><img src="/images/small.webp" srcset="'+set+'"'));
+ const widths=[];
+ for(const item of set.split(', ')){
+  const [url,descriptor]=item.split(' ');
+  assert.match(url,/^\/_photos\/selected-ring\/[a-f0-9]+-\d+\.webp$/);
+  const photo=await sharp(await readFile(join(f.dist,url))).metadata();
+  assert.equal(descriptor,photo.width+'w');
+  assert.ok(Math.abs(photo.width/photo.height-1.5)<.01);
+  widths.push(photo.width);
+ }
+ assert.deepEqual(widths,[384,560,768,1080]);
+ assert.deepEqual(await readFile(join(dir,'print.webp')),full);
+});
+
+test('selected preview sources must stay in the published image directory',async t=>{
+ const f=await fixture(t);
+ await writeFile(join(f.dist,'index.html'),'<div data-print-source="https://example.invalid/a.webp"><img src="/a.webp"></div>');
+ await assert.rejects(optimizeHome(f),/Expected local print source/);
 });

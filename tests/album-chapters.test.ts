@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {albumResolver, chapterAlbums, readableChapters} from '../apps/web/src/lib/album-chapters.ts';
+import {groupCityAlbums} from '../apps/web/src/data/city-albums.ts';
+import {albumPages, albumPeriod, albumResolver, chapterAlbums, readableChapters} from '../apps/web/src/lib/album-chapters.ts';
 import {getArchiveStats} from '../apps/web/src/lib/archive-stats.ts';
 import {homeAlbumSelection} from '../apps/web/src/data/homepage.ts';
 import type {Album,Photo} from '../apps/web/src/lib/types.ts';
@@ -50,4 +51,35 @@ test('each child album has its own URL, cover, count and photo sequence',()=>{
   assert.deepEqual(children.map(a=>a.photos?.map(p=>p.id)),[['cover','opening'],['closing']]);
   assert.deepEqual(children.map(a=>getArchiveStats([a]).frames),[2,1]);
   assert.deepEqual(chapterAlbums(album),[]);
+});
+
+test('city collections keep original volumes, photo order, stories and links under one archive entry',()=>{
+  const alleys={...album,city:'广州',slug:'guangzhou-deep-alleys-2026',date:'2026-11-12'};
+  const river={...alleys,slug:'guangzhou-riverbank-2026',date:'2026-11-13',cover:{...album.cover,photo:opening},
+    photos:[openingItem],homeOrder:2 as const,featuredOnHome:true};
+  const city={...album,city:'苏州',slug:'suzhou-2025',date:'2025-10-01'};
+  const lake={...city,slug:'suzhou-yangchenghu',date:'2026-10-03'};
+  const book={...album,chapters:[chapter]};
+  const original=[city,book,lake,alleys,river];
+  const grouped=groupCityAlbums(original);
+  assert.deepEqual(grouped.map(a=>a.slug),['suzhou','book','guangzhou']);
+  assert.deepEqual(getArchiveStats(grouped),getArchiveStats(original));
+  assert.equal(getArchiveStats([grouped[2]]).frames,3);
+  assert.equal(grouped[0].cover,city.cover);
+  assert.equal(grouped[2].cover,alleys.cover);
+  assert.equal(albumPeriod(grouped[0],true),'2025–2026');
+  assert.equal(albumPeriod(grouped[0]),'2025.10–2026.10');
+  assert.equal(albumPeriod(grouped[2]),'2026.11');
+  assert.equal(homeAlbumSelection(grouped)[1],grouped[2]);
+  const pages=albumPages(grouped);
+  assert.deepEqual(pages.map(p=>p.album.slug),['suzhou',city.slug,lake.slug,'book','book/night','guangzhou',alleys.slug,river.slug]);
+  assert.equal(pages[1].album,city);
+  assert.equal(pages[1].next,lake);
+  assert.equal(pages[2].previous,city);
+  assert.equal(pages[2].next,undefined);
+  assert.equal(pages[3].next,grouped[2]);
+  assert.equal(pages[4].parent?.href,'/albums/book/#night');
+  assert.equal(pages[6].parent?.href,'/albums/guangzhou/#'+alleys.slug);
+  assert.equal(pages[7].album,river);
+  assert.deepEqual(groupCityAlbums([book,lake,river]),[book,lake,river]);
 });

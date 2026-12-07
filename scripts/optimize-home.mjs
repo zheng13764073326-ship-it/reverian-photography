@@ -1,9 +1,46 @@
-import {readFile,writeFile,realpath} from 'node:fs/promises';
+import {mkdir,readFile,writeFile,realpath} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import sharp from 'sharp';
 import {resolve,relative,isAbsolute,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const attr=(tag,name)=>tag.match(new RegExp('\\s'+name+'="([^"]*)"'))?.[1];
 const safePath=(root,file)=>{const rel=relative(root,file);return rel&&!rel.startsWith('..')&&!isAbsolute(rel);};
+
+// Give the prints their own responsive sizes. The link still opens the full
+// photograph. A tiny copy behind each image also survives a failed request.
+async function preparePrints(html,root) {
+  const folder = '/_photos/selected-ring/';
+  const output = join(root,folder);
+  if (!html.includes('data-print-source=')) return html;
+  await mkdir(output,{recursive:true});
+  const prints = html.matchAll(/<div\b[^>]*\sdata-print-source="([^"]+)"[^>]*>\s*<img\b[^>]*>/g);
+  for (const [markup,url] of prints) {
+    if (!url.startsWith('/images/')) throw Error('Expected local print source: '+url);
+    const file = await realpath(resolve(root,'.'+url));
+    if (!safePath(root,file)) throw Error('Print outside publish directory');
+    const input = await readFile(file);
+    const photo = sharp(input);
+    const {width} = await photo.metadata();
+    const render = (w,quality) => photo.clone().resize({width:w,withoutEnlargement:true}).webp({quality}).toBuffer();
+    const preview = (await render(136,44)).toString('base64');
+    const candidates = [];
+    for (const w of [Math.min(width,384),560,768,1080,1440]) {
+      if (w > width) break;
+      const image = await render(w,78);
+      const hash = createHash('sha256').update(image).digest('hex').slice(0,16);
+      const name = hash+'-'+w+'.webp';
+      await writeFile(join(output,name),image);
+      candidates.push(folder+name+' '+w+'w');
+    }
+    const optimized = markup
+      .replace(/data-print-source="[^"]+"/, 'style="background:url(data:image/webp;base64,'+preview+') center/100% 100% no-repeat"')
+      .replace(/\ssrcset="[^"]*"/, ' srcset="'+candidates.join(', ')+'"');
+    html = html.replace(markup,()=>optimized);
+  }
+  if (html.includes('data-print-source=')) throw Error('Unexpected selected print markup');
+  return html;
+}
 
 /** Inline small styles only; keep fingerprinted shared bundles cacheable. */
 export async function optimizeHome({dist,loader=join(import.meta.dirname,'home-image-loader.js'),log=console.log}) {
@@ -49,6 +86,7 @@ export async function optimizeHome({dist,loader=join(import.meta.dirname,'home-i
     const desktop = !source ? hint(hero,'') : portrait === '(max-width: 800px) and (orientation: portrait)' ? hint(hero,'not all and '+portrait) : '';
     html=html.replace(/<meta\b[^>]*name="viewport"[^>]*>/,tag=>tag+mobile+desktop);
   }
+  html=await preparePrints(html,root);
   html=html.replace(/<img\b[^>]*>/g,tag=>{
     const src=attr(tag,'src');
     if(attr(tag,'loading')!=='lazy'||!src||src.startsWith('data:'))return tag;

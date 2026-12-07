@@ -5,6 +5,7 @@ import type {Album} from '../lib/types';
  */
 export const homepageAlbums = [
   'dalian-2025',
+  'guangzhou',
   'guangzhou-deep-alleys-2026',
   'dali-2025',
 ] as const;

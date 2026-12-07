@@ -1,5 +1,6 @@
 import { createClient } from "@sanity/client";
 import { demo } from "../data/demo";
+import {groupCityAlbums} from '../data/city-albums';
 import { canPublishPhoto } from "./publishing";
 import type {
   Content,
@@ -15,7 +16,7 @@ import {localAlbumPhotos} from './local-album-photos';
 type Ref = { _ref: string };
 type RawCover = { photo?: Ref; focusX?: number; focusY?: number };
 type RawPhoto = Omit<Photo, "id"> & { _id: string };
-type RawAlbum = Omit<Album, "id" | "slug" | "cover" | "spreads" | "photos" | "chapters"> & {
+type RawAlbum = Omit<Album, "id" | "slug" | "cover" | "spreads" | "photos" | "chapters" | "volumes"> & {
   _id: string;
   slug: { current: string };
   cover: RawCover;
@@ -141,7 +142,7 @@ async function loadContent(): Promise<Content> {
   return {
     mode: "sanity",
     photos,
-    albums,
+    albums: groupCityAlbums(albums),
     journals,
     featured: resolveRefs(raw.featured || []),
     settings: {

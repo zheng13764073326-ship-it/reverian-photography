@@ -3,35 +3,39 @@ import Photo from './Photo.astro';
 import {getArchiveStats} from '../lib/archive-stats';
 import {imageUrl} from '../lib/images';
 import type {Album} from '../lib/types';
+import {albumPeriod} from '../lib/album-chapters';
 
 interface Props {
  album: Album;
  lead?: boolean;
  compact?: boolean;
  archive?: boolean;
+ chapter?: boolean;
  sizes?: string;
  priority?: boolean;
 }
 const {album,lead=false,compact=false,archive=false}=Astro.props;
 const {frames}=getArchiveStats([album]);
+const [city,...parts]=album.title.split(/\s*·\s*/);
+const title=Astro.props.chapter && city===album.city && parts.length ? parts.join(' · ') : album.title;
 const sizes=Astro.props.sizes ?? (lead
  ? '(max-width: 600px) calc(100vw - 40px), (max-width: 1000px) calc(100vw - 48px), (max-width: 1280px) calc(100vw - 80px), 1200px'
  : '(max-width: 600px) calc(100vw - 40px), (max-width: 760px) calc(100vw - 48px), (max-width: 1000px) calc((100vw - 72px) / 2), (max-width: 1280px) calc((100vw - 104px) / 2), 588px');
 ---
 <article class:list={['album-card',{'album-card-lead':lead,'album-card-compact':compact}]}>
- <a class="album-card-link" href={`/albums/${album.slug}/`} aria-label={`翻开影集：${album.title}，${frames} 张作品`}>
+ <a class="album-card-link" href={`/albums/${album.slug}/`} aria-label={`翻开影集：${title}，${frames} 张作品`}>
   {compact ? <img class="album-thumbnail" src={imageUrl(album.cover.photo,480,album.cover,4/3)} width="480" height="360" loading="lazy" decoding="async" alt={album.cover.photo.alt}/>
    : <Photo priority={Astro.props.priority} photo={album.cover.photo} cover={album.cover} ratio={3/2} fit={album.slug==='kunming-2025'?'contain':'cover'} lightbox={false} caption={false} sizes={sizes}/>}
   <div class="album-card-caption">
    <div class="album-card-copy">
-    <h3>{album.title}</h3>
+    <h3>{title}</h3>
     <p class="album-card-count">{frames} 张作品</p>
    </div>
    <span class="album-card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 18 18 6M6 6h12v12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
   </div>
  </a>
  {archive&&<div class="album-archive-note">
-  <p class="album-origin">{album.country} / {album.city} · {album.date.slice(0,4)}</p>
+  <p class="album-origin">{album.country} / {album.city} · {albumPeriod(album,true)}</p>
   {album.excerpt&&<p>{album.excerpt}</p>}
  </div>}
 </article>
