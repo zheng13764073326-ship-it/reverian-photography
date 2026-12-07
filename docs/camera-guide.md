@@ -1,36 +1,31 @@
-# 相机选择指南维护说明
+# 相机选购指南维护说明
 
-页面：/lab/guides/camera/。入口：光学实验室 / 摄影入门 / 相机选择。
-
-内容依据用户提供的 reverian_guide_01_codex.md（2026.11 版）。保持六章结构与预算分档；没有添加单台相机实时价格、购物链接或促销文案。预算分档是比较起点，购买前仍需核对行情、成色和套机组成。
+页面位于 `/lab/guides/camera/`。2026 年 12 月更新。原有六个章节锚点保留，新增 `#finder` 和 `#types`。页面沿用五档预算，只列区间，不显示单机价格或购物入口。
 
 ## 维护入口
 
-- apps/web/src/data/guide-data.json：画幅、品牌、题材、预算策略、验机方法、决策表和 74 条独立机型记录。
-- apps/web/src/data/guide01CameraData.ts：机型字段类型、中文画幅名与章节目录。
-- apps/web/src/pages/lab/guides/camera.astro：六章页面模板。
-- apps/web/src/components/guides/CameraImage.astro：本地真实产品照片、文件版本与缺图检查。
-- apps/web/src/lib/camera-guide.ts：画幅选择、题材切换、预算与 EVF 联动、阅读进度、目录跟随、验机保存。
-- apps/web/src/styles/camera-guide.css：所有选择器限定在 .camera-guide 内，不修改整站变量或首页样式。
+- `apps/web/src/data/guide-data.json` 保存四类设备、画幅、品牌、九个题材、预算、验机和决策内容。原有 74 条相机记录仍放在 `cameras` 中，摄影排版室也会读取它们。新增云台与运动设备放在 `recorders` 中，仅用于本指南。合计 79 条机型记录对应 103 个卡片位置。通过 `placements` 记录不同成色或套装的档位。
+- `apps/web/src/data/guide01CameraData.ts` 定义机型字段、画幅和设备类型标签以及八章目录。
+- `apps/web/src/lib/camera-finder.ts` 保存四组问题和本地选机规则。预算是整套开销的上限。优先按场景匹配，保留用手机和短租的选项。结果通过机型 ID 关联已有卡片，跳转到实际档位。变更档位后请运行 `tests/camera-finder.test.ts` 检查 432 种组合。
+- `apps/web/src/lib/camera-guide.ts` 控制题材、画幅、预算、选机、验机进度和阅读导航。验机保留浏览器本地键 `reverian_guide01_checklist_v1`。交易前四项共用，其余按设备单独计算，重置只影响当前可见项目。
+- 模板在 `apps/web/src/pages/lab/guides/camera.astro`，样式限定在 `apps/web/src/styles/camera-guide.css` 的 `.camera-guide` 内。
 
-新增机型时，在 cameras 数组追加一条独立记录；同一机型进入多个预算或新旧分组，只追加 placements，避免维护重复硬件资料。相机图路径设为 /images/cameras/唯一型号.webp。更改画幅、EVF、快门信息前请核对该具体型号的官方规格。
+## 图片与资料
 
-## 图片
+`CameraImage.astro` 读取本地 4:3 图片并计算版本号。旧有 74 张 WebP 产品图保持不变。新增五张 800 × 600 SVG 为本站编写的器材外观示意图，未使用第三方商品图、商标图形或嵌入的外部资源。对应机型、规格页与本地路径见 `camera-image-sources.json`。新增型号请同时维护记录，明确图像授权。
 
-已配齐 74 条机型记录的真实产品照片，覆盖 96 个预算卡片位置。统一为 800 × 600 WebP，每张不超过 80 KB。优先采用品牌产品档案，LX10 与早期 Leica Q 分别补自 Broadway Camera 和 Leica Store Miami。来源逐张记录于 docs/camera-image-sources.json。图片保存在本站，不依赖外部图片加载。
+以下按厂商规格页核对，照片为单张输出，视频区分普通录像与慢动作。视角和数码裁切不等同于光学变焦。
 
-不再渲染线稿。图片文件缺失会令构建失败；网络加载失败提供重新加载按钮。图片地址带内容指纹，替换机身照片后不会继续显示旧缓存。OM-1 已更正为第一代机身。系列记录标注实际图示型号；佳能日版机身标注对应名称，避免把地区名称差异误认为不同代际。
+| 机型 | 传感器与镜头 | 照片和录像 | 中国大陆预算依据 |
+| --- | --- | --- | --- |
+| [Osmo Pocket 3](https://www.dji.com/osmo-pocket-3/specs) | 1 英寸，等效 20 mm | 约 940 万，4K/60，4K/120 慢动作 | [标准版及全能套装](https://store.dji.com/cn/product/osmo-pocket-3) |
+| [Osmo Pocket 4](https://www.dji.com/uk/osmo-pocket-4/specs?set_region=GB) | 1 英寸，等效 20 mm | 约 3700 万，4K/60，最高 4K/240 慢动作 | [标准套装](https://store.dji.com/cn/product/osmo-pocket-4)与[全能套装](https://store.dji.com/cn/product/osmo-pocket-4-creator-combo) |
+| [Osmo Action 5 Pro](https://www.dji.com/osmo-action-5-pro/specs) | 1/1.3 英寸，视场角 155° | 约 4000 万，最高 4K/120 | [大陆标准套装](https://store.dji.com/cn/product/osmo-action-5-pro) |
+| [HERO13 Black](https://gopro.com/en/us/shop/cameras/buy/hero13black/CHDHX-131-master.html?tab=tech-specs) | 1/1.9 英寸，按数码视角等效 12–39 mm | 约 2700 万，5.3K/60 | [京东标准版行情](https://m.smzdm.com/p/186996615/) |
+| [Ace Pro 2](https://www.insta360.com/cn/specs/ace-pro2) | 1/1.3 英寸，等效 13 mm | 最高 5000 万，8K/30 | [大陆标准套装行情](https://m.smzdm.com/p/185816682/) |
 
-新增机型时必须同时提交对应产品图与来源记录，再执行生产构建。不要用相邻代机型代替缺图型号。
-
-## 交互与内容核对
-
-- 预算直达锚点：#budget-1k-3k、#budget-3k-5k、#budget-5k-8k、#budget-8k-12k、#budget-12k+。支持前进、后退和页面刷新。
-- EVF 筛选排除无电子取景器机型，以及仅有光学取景器的单反。
-- 验机进度只保存于访客当前浏览器的 localStorage，键为 reverian_guide01_checklist_v1；没有上传服务。无存储权限或旧数据损坏时仍可使用勾选功能。
-- 修正原稿中 E/FE 与 X/GFX 卡口混用；区分电子前帘、全机械与纯电子快门；不把大画幅等同于单位像素面积必然更大。
-- 验机方法按实际支持的功能检查，防抖组件关机活动声不直接判为故障，快门测试避免把正常曝光差异误判为损坏。
+Pocket 两代的基础版和全能套装分别归第一、第二档。三款运动机按标准版归第一档。配件、地区库存和促销会影响到手价。三款运动设备使用小尺寸传感器标签，不向原有画幅比例图添加未经核实的物理尺寸。
 
 ## 验证
 
-使用项目 build:production 与 Astro check。浏览器检查桌面与手机：锚点位置、横向目录、画幅 SVG、题材键盘切换、预算/成色/EVF 联动、空结果、全部机型图片加载与失败重试、14 项勾选保存/恢复/重置、存储异常和原有镜头指南弹窗。截图与运行记录保存在当前工作区 work/camera-guide/；本次配图验证位于 work/camera-images-complete/。
+使用项目生产构建、Astro 类型检查和自动化测试。浏览器检查 320、390、768、1440 像素视口、横向目录、画幅与题材、预算锚点、电子取景器筛选、图片解码、设备清单恢复和重置。

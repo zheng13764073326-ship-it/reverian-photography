@@ -1,11 +1,14 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import CameraImage from '../../../components/guides/CameraImage.astro';
-import {guide,cameras,sensorNames,chapters} from '../../../data/guide01CameraData';
+import {guide,guideCameras as cameras,sensorNames,chapters,deviceLabel,headings} from '../../../data/guide01CameraData';
+import {questions} from '../../../lib/camera-finder';
 import '../../../styles/camera-guide.css';
 const defaultSensor = 'FullFrame';
 const firstTierCount = cameras.filter(c=>c.placements.some(p=>p.budgetTier===guide.budgets[0].id)).length;
-const checklist = guide.checklist.map((item,index)=>({...item,number:String(index+1).padStart(2,'0')}));
+const checkGroups=[['after','微单与单反'],['gimbal','口袋云台相机'],['action','运动相机']];
+const commonCount=guide.checklist.filter(item=>item.group==='before').length;
+const defaultChecks=commonCount+guide.checklist.filter(item=>item.group==='after').length;
 ---
 <Base title="相机选购 · 摄影指南" description={guide.intro} lab>
  <div class="camera-guide container" data-camera-guide>
@@ -20,13 +23,53 @@ const checklist = guide.checklist.map((item,index)=>({...item,number:String(inde
    </aside>
    <article class="cg-article">
     <header class="cg-hero">
-     <div class="cg-imprint"><span>OPTICAL LAB · GUIDE 01 / CAMERA SYSTEM</span><time datetime="2026-11">2026.11</time></div>
+     <div class="cg-imprint"><span>OPTICAL LAB · GUIDE 01 / CAMERA SYSTEM</span><time datetime="2026-12">2026.12</time></div>
      <h1>相机选购</h1>
      <p class="cg-intro">{guide.intro}</p>
+     {guide.opening.map(p=><p class="cg-intro">{p}</p>)}
     </header>
 
+    <section id="finder" class="cg-section" aria-labelledby="finder-heading">
+     <p class="cg-kicker">{headings.finder}</p><h2 id="finder-heading">寻找你的第一台相机</h2>
+     <noscript><style is:inline>.camera-guide .cg-finder,.camera-guide .cg-finder+.cg-small{display:none}</style><p>开启 JavaScript 即可按需求即时匹配机型。也可以<a href="#types">查看四类相机介绍</a>。</p></noscript>
+     <div class="cg-finder">
+      <div class="cg-questions" role="group" aria-label="选机条件">
+       {questions.map((q,i)=><label><span><small>0{i+1}</small>{q.label}</span>
+        <select data-answer>{q.options.map((answer,j)=><option selected={i===1?j===1:j===0}>{answer}</option>)}</select>
+       </label>)}
+      </div>
+      <div class="cg-recommendation">
+       <div aria-live="polite" aria-atomic="true">
+        <p class="cg-kicker">你的选择方向</p>
+        <h3 data-finder-type></h3>
+        <p data-finder-models></p>
+        <p data-finder-reason></p>
+        <p class="cg-caution" data-finder-caution></p>
+       </div>
+       <a data-finder-jump href="#budget">查看预算建议 ↓</a>
+      </div>
+     </div>
+     <p class="cg-small">选择后即时更新。预算包括镜头和必要配件，合适的选择也可以低于预算。</p>
+    </section>
+
+    <section id="types" class="cg-section" aria-labelledby="types-heading">
+     <p class="cg-kicker">{headings.types}</p><h2 id="types-heading">你需要什么样的相机？</h2>
+     <div class="cg-types">
+      {guide.deviceTypes.map((item,i)=><article class="cg-kind">
+       <div class="cg-kind-plate"><CameraImage camera={cameras.find(c=>c.id===item.model)!}/><span aria-hidden="true">0{i+1}</span></div>
+       <h3>{item.title}</h3><p class="cg-kind-en" lang="en">{item.en}</p>
+       <p class="cg-examples">{item.examples}</p>
+       <dl>
+        <dt>优势</dt><dd>{item.benefit}</dd>
+        <dt>取舍</dt><dd>{item.tradeoff}</dd>
+        <dt>适合</dt><dd>{item.for}</dd>
+       </dl>
+      </article>)}
+     </div>
+    </section>
+
     <section id="sensor" class="cg-section" aria-labelledby="sensor-heading">
-     <p class="cg-kicker">01 / SENSOR FORMAT</p><h2 id="sensor-heading">先认识相机画幅</h2>
+     <p class="cg-kicker">{headings.sensor}</p><h2 id="sensor-heading">先认识相机画幅</h2>
      <p>画幅是传感器的物理尺寸。它会影响同一镜头的取景范围、景深和整套系统的体积与预算。先看差别，再决定哪些与你的拍摄有关。</p>
      <div class="cg-sensor-layout">
       <div class="cg-sensor-stage">
@@ -44,13 +87,13 @@ const checklist = guide.checklist.map((item,index)=>({...item,number:String(inde
     </section>
 
     <section id="brands" class="cg-section" aria-labelledby="brands-heading">
-     <p class="cg-kicker">02 / CAMERA ECOSYSTEMS</p><h2 id="brands-heading">认识品牌与卡口</h2>
-     <p>买相机，也是在选择一套镜头系统。机身会换代，镜头可以陪你更久。把常用镜头的价格、体积、对焦兼容性和升级路线一起考虑。</p>
+     <p class="cg-kicker">{headings.brands}</p><h2 id="brands-heading">认识品牌与卡口</h2>
+     <p>一体机先看使用场景和配件。选微单或单反时，卡口决定了能直接搭配哪些镜头。机身会换代，镜头可以陪你更久。把常用镜头的价格、体积、对焦兼容性和升级路线一起考虑。</p>
      {guide.brandGroups.map((group,i)=><div class="cg-brand-group"><h3><span>0{i+1}</span>{group.title}</h3><div class:list={['cg-brand-grid',{'cg-brand-trio':group.items.length===3}]}>{group.items.map(brand=><section class="cg-brand"><header><h4>{brand.name}<span>{brand.chinese}</span></h4><p>{brand.mount}</p></header><p>{brand.description}</p></section>)}</div></div>)}
     </section>
 
     <section id="genres" class="cg-section" aria-labelledby="genres-heading">
-     <p class="cg-kicker">03 / GENRE-BASED CHOICE</p><h2 id="genres-heading">先定题材，再看指标</h2>
+     <p class="cg-kicker">{headings.genres}</p><h2 id="genres-heading">先定题材，再看指标</h2>
      <p>先确定未来半年最常拍的题材。不同场景对器材的侧重不同，把预算留在真正影响成片的环节。</p>
      <div class="cg-tabs" role="tablist" aria-label="拍摄题材">{guide.genres.map((g,i)=><button type="button" id={g.id+'-tab'} role="tab" aria-controls={g.id} aria-selected={i===0} tabindex={i===0?0:-1} data-genre={g.id}>{g.name.replace('摄影','')}</button>)}</div>
      {guide.genres.map((g,i)=><div id={g.id} class="cg-genre-panel" role="tabpanel" aria-labelledby={g.id+'-tab'} data-genre-panel={g.id} hidden={i!==0} tabindex="0">
@@ -67,16 +110,15 @@ const checklist = guide.checklist.map((item,index)=>({...item,number:String(inde
        <h3>{g.name}</h3><p>{g.advice}</p>
        <dl class="cg-genre-index">
         <dt>推荐系统</dt><dd>{g.systems}</dd>
-        <dt>常用焦段</dt><dd>{g.focalLengths.map((lens,i)=><>{i>0&&' / '}<span class="cg-focal-length">{lens}</span></>)}</dd>
+        <dt>{i<6?'常用焦段':'取景建议'}</dt><dd>{g.focalLengths.map((lens,i)=><>{i>0&&' / '}<span class="cg-focal-length">{lens}</span></>)}</dd>
        </dl>
       </div>
      </div>)}
     </section>
 
     <section id="budget" class="cg-section" aria-labelledby="budget-heading">
-     <p class="cg-kicker">04 / BUDGET GUIDE</p><h2 id="budget-heading">按预算缩小范围</h2>
-     <p>先把常用镜头、存储卡和备用电池的钱留出来，再按余下的预算挑机身。</p>
-     <div class="cg-budget-tabs" aria-label="机身预算">{guide.budgets.map((t,i)=><a href={'#budget-'+t.id} data-budget-link={t.id} aria-current={i===0?'true':undefined}>{t.label}</a>)}</div>
+     <p class="cg-kicker">{headings.budget}</p><h2 id="budget-heading">按预算缩小范围</h2>
+     <div class="cg-budget-tabs" aria-label="设备预算">{guide.budgets.map((t,i)=><a href={'#budget-'+t.id} data-budget-link={t.id} aria-current={i===0?'true':undefined}>{t.label}</a>)}</div>
      <div class="cg-filters" data-camera-filters>
       <div class="cg-condition" role="group" aria-label="购买成色">{[['all','全部'],['new','全新'],['used','二手']].map(([id,label],i)=><>{i>0&&<span aria-hidden="true">/</span>}<button type="button" data-condition={id} aria-pressed={id==='all'}>{label}</button></>)}</div>
       <div class="cg-filter-result">
@@ -89,7 +131,7 @@ const checklist = guide.checklist.map((item,index)=>({...item,number:String(inde
       {i<4?<>
        <div class="cg-camera-grid">{cameras.flatMap(camera=>camera.placements.filter(p=>p.budgetTier===tier.id).map(placement=><article class="cg-camera-card" data-camera-card data-condition-value={placement.condition} data-has-evf={String(camera.hasEVF)} data-camera-id={camera.id}>
         <div class="cg-camera-display"><CameraImage camera={camera}/><span class="cg-condition-label">{placement.condition==='new'?'全新':'二手'}</span><span class="cg-format-label">{sensorNames[camera.sensor]}</span></div>
-        <div class="cg-camera-copy"><p class="cg-camera-type">{camera.lensType==='fixed'?'固定镜头':camera.bodyType==='dslr'?'可换镜头 · 单反':'可换镜头 · 微单'}</p><h4>{camera.name}</h4>{camera.alias&&<p class="cg-alias">{camera.alias}</p>}<p class="cg-camera-summary">{placement.summary}</p><p class="cg-caution">留意 · {placement.caution}</p></div>
+        <div class="cg-camera-copy"><p class="cg-camera-type">{deviceLabel(camera)}{placement.edition && ' · '+placement.edition}</p><h4>{camera.name}</h4>{camera.alias&&<p class="cg-alias">{camera.alias}</p>}<p class="cg-camera-summary">{placement.summary}</p><p class="cg-caution">留意 · {placement.caution}</p></div>
        </article>))}</div>
        <p class="cg-empty" data-empty hidden>这一组合没有候选机型。试试取消取景器限制，或切回“全部”。</p>
       </>:<>
@@ -104,26 +146,29 @@ const checklist = guide.checklist.map((item,index)=>({...item,number:String(inde
     </section>
 
     <section id="checklist" class="cg-section" aria-labelledby="checklist-heading">
-     <p class="cg-kicker">05 / SECOND-HAND CHECKLIST</p><h2 id="checklist-heading">确认收货前，逐项验机</h2>
+     <p class="cg-kicker">{headings.checklist}</p><h2 id="checklist-heading">确认收货前，逐项验机</h2>
      <p>{guide.checklistIntro}</p>
+     <div class="cg-tabs" role="group" aria-label="选择验机设备">
+      {checkGroups.map(([id,label],i)=><button type="button" data-check-kind={id} aria-pressed={i===0}>{label}</button>)}
+     </div>
      <div class="cg-check-progress">
       <div class="cg-check-toolbar">
-       <span data-check-count role="status" aria-live="polite">已完成 0 / {checklist.length}</span>
+       <span data-check-count role="status" aria-live="polite">已完成 0 / {defaultChecks}</span>
        <div class="cg-check-actions">
         <button type="button" data-check-reset>重置清单 ↺</button>
         <button type="button" data-check-expand-all aria-controls="cg-check-items" aria-expanded="false">展开全部</button>
        </div>
       </div>
-      <progress max={checklist.length} value="0" data-check-progress aria-label="验机完成进度"></progress>
+      <progress max={defaultChecks} value="0" data-check-progress aria-label="验机完成进度"></progress>
      </div>
      <div id="cg-check-items">
-      {['before','after'].map((group,i)=><div class="cg-check-group">
-       <h3>{i===0?'交易前 · 筛选卖家与信息':'到手后 · 十项实测'}</h3>
-       {checklist.filter(item=>item.group===group).map(item=><div class="cg-check-row">
+      {[['before','筛选卖家与信息'],...checkGroups].map(([group,label],i)=><div class="cg-check-group" data-check-group={group} hidden={i>1}>
+       <h3>{i===0?'交易前 · '+label:'到手后 · '+label+'实测'}</h3>
+       {guide.checklist.filter(item=>item.group===group).map((item,j)=><div class="cg-check-row">
         <label class="cg-check-hit"><input type="checkbox" data-check-id={item.id} aria-labelledby={'check-title-'+item.id}/></label>
-        <details open={item===checklist[0]}>
+        <details open={i===0 && j===0}>
          <summary>
-          <span class="cg-check-number" aria-hidden="true">{item.number}</span>
+          <span class="cg-check-number" aria-hidden="true">{String((i===0?0:commonCount)+j+1).padStart(2,'0')}</span>
           <span id={'check-title-'+item.id}>{item.title}</span>
           <span class="cg-disclosure-icon" aria-hidden="true"></span>
          </summary>
@@ -136,15 +181,19 @@ const checklist = guide.checklist.map((item,index)=>({...item,number:String(inde
     </section>
 
     <section id="decision" class="cg-section" aria-labelledby="decision-heading">
-     <p class="cg-kicker">06 / DECISION FRAMEWORK</p><h2 id="decision-heading">四步做出决定</h2>
+     <p class="cg-kicker">{headings.decision}</p><h2 id="decision-heading">四步做出决定</h2>
      <p>如果清单看完仍拿不定主意，就按这个顺序，把选择收窄。</p>
      <ol class="cg-decision-steps">{guide.decisionSteps.map((step,i)=><li><span>0{i+1}</span><div><h3>{step.title}</h3><p>{step.body}</p></div></li>)}</ol>
      <div class="cg-table-wrap" tabindex="0" role="region" aria-label="快速决策对照表，可横向滚动"><table><caption>从你的首要诉求出发</caption><thead><tr><th>首要诉求</th><th>优先方向</th><th>别忽略</th></tr></thead><tbody>{guide.decisionTable.map(row=><tr>{row.map((cell,j)=>j===0?<th>{cell}</th>:<td>{cell}</td>)}</tr>)}</tbody></table></div>
      <p class="cg-closing">{guide.closing}</p>
+     <a class="cg-revisit" href="#finder">回到选机助手 ↑</a>
     </section>
-    <details class="cg-sources"><summary>规格核对与图片来源<span class="cg-disclosure-icon" aria-hidden="true"></span></summary><p>产品照片来自品牌档案与器材商店。系列机型的照片下方标有图示型号。</p><ul>
-     <li><a href="https://bccamera.com/panasonic-dmc-lx10-black/" target="_blank" rel="noopener">Panasonic LX10 产品图 · Broadway Camera ↗</a></li>
-     <li><a href="https://leicastoremiami.com/collections/leica-q-system/products/leica-q-typ-116-black-anodized" target="_blank" rel="noopener">Leica Q 产品图 · Leica Store Miami ↗</a></li>
+    <details class="cg-sources"><summary>规格核对与图片来源<span class="cg-disclosure-icon" aria-hidden="true"></span></summary><p>口袋云台和运动相机采用本站绘制的器材示意图。其他产品照片来自品牌档案、Broadway Camera 与 Leica Store Miami。系列机型的照片下方标有图示型号。</p><ul>
+     <li><a href="https://www.dji.com/osmo-pocket-3/specs" target="_blank" rel="noopener">DJI Osmo Pocket 3 官方规格 ↗</a></li>
+     <li><a href="https://www.dji.com/uk/osmo-pocket-4/specs?set_region=GB" target="_blank" rel="noopener">DJI Osmo Pocket 4 官方规格 ↗</a></li>
+     <li><a href="https://www.dji.com/osmo-action-5-pro/specs" target="_blank" rel="noopener">DJI Osmo Action 5 Pro 官方规格 ↗</a></li>
+     <li><a href="https://gopro.com/en/us/shop/cameras/buy/hero13black/CHDHX-131-master.html?tab=tech-specs" target="_blank" rel="noopener">GoPro HERO13 Black 官方规格 ↗</a></li>
+     <li><a href="https://onlinemanual.insta360.com/acepro2/zh-cn/specs/hardware" target="_blank" rel="noopener">Insta360 Ace Pro 2 官方规格 ↗</a></li>
      <li><a href="https://helpguide.sony.net/ilc/2430/v1/en/contents/232h_specifications_ilc2430.html" target="_blank" rel="noopener">Sony ZV-E10 II 官方规格 ↗</a></li>
      <li><a href="https://www.sony.com.hk/en/electronics/interchangeable-lens-cameras/ilce-6100" target="_blank" rel="noopener">Sony α6100 对焦说明 ↗</a></li>
      <li><a href="https://www.usa.canon.com/learning/training-articles/training-articles-list/a-look-at-the-shutter-modes-in-canon-eos-cameras" target="_blank" rel="noopener">Canon 快门模式说明 ↗</a></li>

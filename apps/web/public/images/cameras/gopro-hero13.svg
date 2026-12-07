@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+ <title>GoPro HERO13 Black · 器材示意图</title>
+ <defs>
+  <linearGradient id="body"><stop stop-color="#141517"/><stop offset=".035" stop-color="#47494c"/><stop offset=".1" stop-color="#373a3d"/><stop offset=".55" stop-color="#282a2e"/><stop offset=".9" stop-color="#212225"/><stop offset=".98" stop-color="#101113"/><stop offset="1" stop-color="#313436"/></linearGradient>
+  <linearGradient id="rim" x2=".35" y2="1"><stop stop-color="#696a6a"/><stop offset=".22" stop-color="#343638"/><stop offset=".67" stop-color="#141619"/><stop offset="1" stop-color="#383b40"/></linearGradient>
+  <linearGradient id="steel" x2=".4" y2="1"><stop stop-color="#131416"/><stop offset=".36" stop-color="#45474b"/><stop offset=".58" stop-color="#14161a"/><stop offset="1" stop-color="#1c1f21"/></linearGradient>
+  <linearGradient id="screen" x2=".85" y2="1"><stop stop-color="#30363c"/><stop offset=".54" stop-color="#14181c"/><stop offset="1" stop-color="#0b0e10"/></linearGradient>
+  <radialGradient id="glass" cx=".34" cy=".31" r=".72"><stop stop-color="#535c68"/><stop offset=".19" stop-color="#2d3947"/><stop offset=".42" stop-color="#1c2036"/><stop offset=".83" stop-color="#070911"/><stop offset="1" stop-color="#232933"/></radialGradient>
+  <radialGradient id="shadow"><stop stop-color="#2b2421" stop-opacity=".42"/><stop offset="1" stop-color="#3f342b" stop-opacity="0"/></radialGradient>
+  <pattern id="grip" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="#888" opacity=".23"/></pattern>
+ </defs>
+ <ellipse cx="400" cy="480" rx="310" ry="23" fill="url(#shadow)"/>
+ <g>
+  <rect x="475" y="120" width="114" height="37" rx="15" fill="url(#body)" stroke="#191a1b" stroke-width="2"/>
+  <rect x="491" y="119" width="82" height="6" rx="3" fill="#a64635"/>
+  <rect x="142" y="140" width="516" height="340" rx="43" fill="url(#body)" stroke="#202226" stroke-width="2"/>
+  <rect x="151" y="144" width="498" height="324" rx="38" fill="url(#rim)" stroke="#373a3c" stroke-width="2"/>
+  <rect x="157" y="152" width="486" height="310" rx="34" fill="#282b2e"/>
+  <rect x="157" y="152" width="486" height="310" rx="34" fill="url(#grip)"/>
+
+   <g transform="translate(184 187)">
+  <rect x="0" y="0" width="182" height="166" rx="17" fill="url(#rim)" stroke="#161718" stroke-width="2"/>
+  <rect x="3" y="3" width="176" height="160" rx="15" fill="#0b0d10" stroke="#45494b" stroke-width="2"/>
+  <rect x="9" y="9" width="164" height="148" rx="11" fill="url(#screen)"/>
+  <path d="M12 106.24000000000001V17Q12 11 17 11H168Z" opacity=".035" fill="white"/>
+ </g>
+  <rect x="383" y="157" width="241" height="230" rx="39" fill="url(#body)" stroke="#101114" stroke-width="2"/>  <rect x="392" y="164" width="223" height="213" rx="33" fill="#0d1013" stroke="#3a3b3d" stroke-width="2"/>
+   <g transform="translate(504 272) scale(0.96)">
+  <circle cx="0" cy="0" r="97" fill="url(#rim)" stroke="#090b0d" stroke-width="4"/>
+  <circle cx="0" cy="0" r="92" fill="#151619" stroke="#646668" stroke-width="2"/>
+  <circle cx="0" cy="0" r="84" fill="#090b0d" stroke="#36393b" stroke-width="3"/>
+  <circle cx="0" cy="0" r="76" fill="url(#steel)" stroke="#525355" stroke-width="2"/>
+  <circle cx="0" cy="0" r="70" fill="#08080c" stroke="#050508" stroke-width="2"/>
+  <circle cx="0" cy="0" r="64" fill="url(#glass)" stroke="#333a45" stroke-width="1"/>
+  <circle cx="0" cy="0" r="41" fill="#090d17" stroke="#232435" stroke-width="4"/>
+  <circle cx="0" cy="0" r="28" fill="url(#glass)"/>
+  <circle cx="0" cy="0" r="14" fill="#06070c"/>
+  <path d="M-57-17Q-27-75 24-52L0-22Q-29-30-57-17Z" fill="#a1c2c8" opacity=".18"/>
+  <path d="M9 60Q38 54 55 29L36 26Q24 43 8 42Z" fill="#927896" opacity=".35"/>
+  <circle cx="-17" cy="-15" r="5" fill="#a7afca"/>
+  <circle cx="-8" cy="-10" r="2" fill="#dce5f6"/>
+ </g>
+
+  <rect x="195" y="387" width="24" height="7" rx="3" fill="#a94838"/>
+  <circle cx="459" cy="420" r="3.5" fill="#101315" stroke="#4b5054" stroke-width="1"/>  <circle cx="472" cy="420" r="3.5" fill="#101315" stroke="#4b5054" stroke-width="1"/>  <circle cx="485" cy="420" r="3.5" fill="#101315" stroke="#4b5054" stroke-width="1"/>  <circle cx="498" cy="420" r="3.5" fill="#101315" stroke="#4b5054" stroke-width="1"/>  <circle cx="511" cy="420" r="3.5" fill="#101315" stroke="#4b5054" stroke-width="1"/>  <circle cx="524" cy="420" r="3.5" fill="#101315" stroke="#4b5054" stroke-width="1"/>
+  <rect x="210" y="422" width="10" height="5" rx="2" fill="#537887"/>  <rect x="224" y="422" width="10" height="5" rx="2" fill="#537887"/>  <rect x="238" y="422" width="10" height="5" rx="2" fill="#537887"/>  <rect x="252" y="422" width="10" height="5" rx="2" fill="#474b4d"/>  <rect x="266" y="422" width="10" height="5" rx="2" fill="#474b4d"/>  <rect x="280" y="422" width="10" height="5" rx="2" fill="#474b4d"/>  <rect x="294" y="422" width="10" height="5" rx="2" fill="#474b4d"/>  <rect x="308" y="422" width="10" height="5" rx="2" fill="#474b4d"/>  <rect x="322" y="422" width="10" height="5" rx="2" fill="#474b4d"/>
+ </g>
+</svg>

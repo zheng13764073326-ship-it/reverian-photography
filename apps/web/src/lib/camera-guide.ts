@@ -1,10 +1,12 @@
+import {recommendCamera, type Answers} from './camera-finder';
+
 export function setupCameraGuide(root:HTMLElement){
  const all=<T extends Element=HTMLElement>(selector:string)=>[...root.querySelectorAll<T>(selector)];
  all<HTMLImageElement>('[data-camera-image]').forEach(img=>{
   const wrapper=img.closest<HTMLElement>('[data-product-image]')!;
   const message=wrapper.querySelector<HTMLElement>('[data-product-error]')!;
   const retry=wrapper.querySelector<HTMLButtonElement>('[data-image-retry]')!;
-  const failed=()=>{img.hidden=true;message.hidden=false;retry.disabled=false;retry.textContent='重新加载照片'};
+  const failed=()=>{img.hidden=true;message.hidden=false;retry.disabled=false;retry.textContent='重新加载图片'};
   img.addEventListener('error',failed);
   img.addEventListener('load',()=>{img.hidden=false;message.hidden=true;retry.disabled=false;retry.textContent='重新加载照片'});
   retry.addEventListener('click',()=>{retry.disabled=true;retry.textContent='正在加载…';img.loading='eager';img.src=img.dataset.photoSrc+'&retry='+Date.now()});
@@ -50,19 +52,71 @@ export function setupCameraGuide(root:HTMLElement){
   filters.hidden=id==='12k+';
   filter();
  }
- function fromHash(){let id=location.hash.slice(1);try{id=decodeURIComponent(id);}catch{return;}if(id.startsWith('budget-'))selectTier(id.slice(7));}
- all<HTMLAnchorElement>('[data-budget-link]').forEach(link=>link.addEventListener('click',event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();const id=link.dataset.budgetLink!;selectTier(id);if(location.hash!==link.hash)history.pushState(null,'',link.hash);const destination=link.closest('.cg-subnav')?root.querySelector('#budget'):root.querySelector('.cg-budget-tabs');destination?.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});}));
+ function fromHash(){resetOrder();let id=location.hash.slice(1);try{id=decodeURIComponent(id);}catch{return;}if(id.startsWith('budget-'))selectTier(id.slice(7));}
+ const answers=all<HTMLSelectElement>('[data-answer]');
+ let recommendations:HTMLElement[]=[];
+ let restoreOrder:(()=>void)|undefined;
+ function resetOrder(){
+  restoreOrder?.();
+  restoreOrder=undefined;
+ }
+ const jump=root.querySelector<HTMLAnchorElement>('[data-finder-jump]')!;
+ function updateFinder(){
+  const result=recommendCamera(answers.map(field=>field.value) as Answers);
+  const tierLink=root.querySelector<HTMLAnchorElement>(`.cg-budget-tabs [data-budget-link="${result.tier}"]`)!;
+  const panel=panels.find(p=>p.dataset.budgetPanel===result.tier)!;
+  recommendations=result.models.map(id=>panel.querySelector<HTMLElement>(`[data-camera-id="${id}"]`)!);
+  const names=recommendations.map(card=>
+   card.querySelector('h4')!.textContent+(result.rental?'':card.dataset.conditionValue==='used'?'（二手）':'')
+  );
+  root.querySelector('[data-finder-type]')!.textContent=result.type;
+  root.querySelector('[data-finder-models]')!.textContent=(result.rental?'试租参考 · ':'')+names.join('、');
+  root.querySelector('[data-finder-reason]')!.textContent=result.reason;
+  root.querySelector('[data-finder-caution]')!.textContent='留意 · '+result.caution;
+  jump.href=tierLink.hash;
+  jump.textContent=(result.rental||!names.length?'了解起步预算 · ':'查看 ')+tierLink.textContent+' 档 ↓';
+ }
+ answers.forEach(field=>field.addEventListener('change',()=>{resetOrder();updateFinder()}));
+ updateFinder();
+ window.addEventListener('pageshow',updateFinder);
+ all<HTMLAnchorElement>('[data-budget-link],[data-finder-jump]').forEach(link=>link.addEventListener('click',event=>{
+  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  resetOrder();
+  if(link===jump){
+   condition='all';
+   evf.checked=false;
+   // Keep reading and keyboard order aligned with the first visible cards.
+   const grid=recommendations[0]?.parentElement;
+   if(grid){
+    const original=[...grid.children];
+    grid.prepend(...recommendations);
+    restoreOrder=()=>grid.append(...original);
+   }
+  }
+  selectTier(link.hash.slice('#budget-'.length));
+  if(location.hash!==link.hash)history.pushState(null,'',link.hash);
+  const destination=link.closest('.cg-subnav')?root.querySelector<HTMLElement>('#budget'):root.querySelector<HTMLElement>('.cg-budget-tabs');
+  if(link===jump)destination?.querySelector<HTMLAnchorElement>('[aria-current]')?.focus({preventScroll:true});
+  destination?.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+ }));
  conditions.forEach(b=>b.addEventListener('click',()=>{condition=b.dataset.condition!;filter()}));evf.addEventListener('change',filter);
  window.addEventListener('hashchange',fromHash);window.addEventListener('popstate',fromHash);fromHash();filter();
  if(location.hash.startsWith('#budget-'))requestAnimationFrame(()=>root.querySelector('#budget')?.scrollIntoView({block:'start',behavior:'instant'}));
+ const checkKinds=all<HTMLButtonElement>('[data-check-kind]');
+ const groups=all<HTMLElement>('[data-check-group]');
  const checks=all<HTMLInputElement>('[data-check-id]');
+ const visibleChecks=()=>checks.filter(check=>!check.closest('[data-check-group][hidden]'));
  const storageKey='reverian_guide01_checklist_v1';
  const checkCount=root.querySelector<HTMLElement>('[data-check-count]')!;
  const checkProgress=root.querySelector<HTMLProgressElement>('[data-check-progress]')!;
  function updateCheckProgress(){
   const completed=checks.filter(check=>check.checked).map(check=>check.dataset.checkId!);
-  checkCount.textContent=`已完成 ${completed.length} / ${checks.length}`;
-  checkProgress.value=completed.length;
+  const visible=visibleChecks();
+  const done=visible.filter(check=>check.checked).length;
+  checkCount.textContent=`已完成 ${done} / ${visible.length}`;
+  checkProgress.max=visible.length;
+  checkProgress.value=done;
   return completed;
  }
  function saveChecks(){
@@ -77,24 +131,31 @@ export function setupCameraGuide(root:HTMLElement){
  updateCheckProgress();
  checks.forEach(check=>check.addEventListener('change',saveChecks));
  root.querySelector('[data-check-reset]')!.addEventListener('click',()=>{
-  checks.forEach(check=>check.checked=false);
+  visibleChecks().forEach(check=>check.checked=false);
   saveChecks();
  });
 
- const methods=all<HTMLDetailsElement>('.cg-check-row details');
+ const methods=()=>all<HTMLDetailsElement>('.cg-check-group:not([hidden]) details');
  const expandAll=root.querySelector<HTMLButtonElement>('[data-check-expand-all]')!;
  function syncExpansion(){
-  const expanded=methods.every(method=>method.open);
+  const expanded=methods().every(method=>method.open);
   expandAll.textContent=expanded?'收起全部':'展开全部';
   expandAll.setAttribute('aria-expanded',String(expanded));
  }
- methods.forEach(method=>method.addEventListener('toggle',()=>{
+ checkKinds.forEach(button=>button.addEventListener('click',()=>{
+  checkKinds.forEach(k=>k.setAttribute('aria-pressed',String(k===button)));
+  groups.forEach(g=>g.hidden=g.dataset.checkGroup!=='before' && g.dataset.checkGroup!==button.dataset.checkKind);
+  updateCheckProgress();
+  syncExpansion();
+  schedule();
+ }));
+ all<HTMLDetailsElement>('.cg-check-row details').forEach(method=>method.addEventListener('toggle',()=>{
   syncExpansion();
   schedule();
  }));
  expandAll.addEventListener('click',()=>{
-  const open=!methods.every(method=>method.open);
-  methods.forEach(method=>method.open=open);
+  const open=!methods().every(method=>method.open);
+  methods().forEach(method=>method.open=open);
   syncExpansion();
  });
  syncExpansion();

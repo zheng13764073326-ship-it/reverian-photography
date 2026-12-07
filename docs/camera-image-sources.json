@@ -725,5 +725,50 @@
     "local": "/images/cameras/sony-zv-e10-ii.webp",
     "bytes": 28168,
     "status": "downloaded"
+  },
+  {
+    "id": "dji-pocket-3",
+    "name": "DJI Osmo Pocket 3",
+    "local": "/images/cameras/dji-pocket-3.svg",
+    "page": "https://www.dji.com/osmo-pocket-3/specs",
+    "sourceType": "original-svg",
+    "status": "authored",
+    "verifiedDate": "2026-12-08"
+  },
+  {
+    "id": "dji-pocket-4",
+    "name": "DJI Osmo Pocket 4",
+    "local": "/images/cameras/dji-pocket-4.svg",
+    "page": "https://www.dji.com/uk/osmo-pocket-4/specs?set_region=GB",
+    "sourceType": "original-svg",
+    "status": "authored",
+    "verifiedDate": "2026-12-08"
+  },
+  {
+    "id": "dji-action-5-pro",
+    "name": "DJI Osmo Action 5 Pro",
+    "local": "/images/cameras/dji-action-5-pro.svg",
+    "page": "https://www.dji.com/osmo-action-5-pro/specs",
+    "sourceType": "original-svg",
+    "status": "authored",
+    "verifiedDate": "2026-12-08"
+  },
+  {
+    "id": "gopro-hero13",
+    "name": "GoPro HERO13 Black",
+    "local": "/images/cameras/gopro-hero13.svg",
+    "page": "https://gopro.com/en/us/shop/cameras/buy/hero13black/CHDHX-131-master.html?tab=tech-specs",
+    "sourceType": "original-svg",
+    "status": "authored",
+    "verifiedDate": "2026-12-08"
+  },
+  {
+    "id": "insta360-ace-pro-2",
+    "name": "Insta360 Ace Pro 2",
+    "local": "/images/cameras/insta360-ace-pro-2.svg",
+    "page": "https://onlinemanual.insta360.com/acepro2/zh-cn/specs/hardware",
+    "sourceType": "original-svg",
+    "status": "authored",
+    "verifiedDate": "2026-12-08"
   }
 ]
