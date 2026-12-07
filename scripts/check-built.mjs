@@ -1,5 +1,5 @@
 import {readdir,readFile,stat} from 'node:fs/promises';
-import {resolve,join,basename} from 'node:path';
+import {resolve,join,basename,sep} from 'node:path';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 const root=resolve(import.meta.dirname,'../apps/web/dist'),production=process.argv.includes('--production');
@@ -20,6 +20,16 @@ for(const file of pages){
  for(const [target] of html.matchAll(/\/(?:_photos|images)\/[^"'<>\s,()\\]+\.webp/g))assert.ok((await stat(join(root,target)).catch(()=>null))?.isFile(),file+': missing '+target);
  for(const [,srcset] of html.matchAll(/\bsrcset="([^"]+)"/g))for(const [,src,width] of srcset.matchAll(/(\/[^\s,]+)\s+(\d+)w/g)){const meta=await imageMeta(src);assert.equal(meta.width,Number(width),file+': inaccurate srcset descriptor '+src);}
  for(const [tag] of html.matchAll(/<a\b[^>]*data-lightbox[^>]*>/g)){const src=tag.match(/\bhref="([^\"]+)"/)?.[1];if(src?.startsWith('/')){assert.ok(src.endsWith('.webp'),file+': Lightbox still points to original');const meta=await imageMeta(src);assert.ok(Math.max(meta.width,meta.height)<=2048,file+': oversized Lightbox image');}}
+ if(production && file.startsWith(join(root,'albums') + sep)){
+  const content=html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/g,'');
+  const frames=content.match(/class="image-frame"/g)?.length ?? 0;
+  if(frames){
+   assert.match(content,/id="album-image-loader"/);
+   assert.equal(content.match(/class="image-frame"[^>]*background-image:url\(data:image\/webp;base64,/g)?.length,frames,file+': missing album previews');
+   assert.equal(content.match(/<img\b[^>]*\sdata-album-cover/g)?.length,1,file+': missing priority cover');
+   assert.equal(content.match(/<img\b[^>]*\sdata-album-lazy\s/g)?.length ?? 0,frames-1,file+': missing deferred photos');
+  }
+ }
  if(file===join(root,'index.html')){
   const embedded=[...html.matchAll(/<style data-home-css="[^"]+">([\s\S]*?)<\/style>/g)];
   assert.ok(embedded.reduce((bytes,[,css])=>bytes+Buffer.byteLength(css),0)<=56*1024,'Homepage inline CSS budget');

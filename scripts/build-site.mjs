@@ -41,6 +41,8 @@ if (localized.error) throw localized.error;
 if (localized.status !== 0) process.exit(localized.status ?? 1);
 const {optimizeHome}=await import('./optimize-home.mjs');
 await optimizeHome({dist:resolve(root,'apps/web/dist')});
+const {optimizeAlbums}=await import('./optimize-albums.mjs');
+await optimizeAlbums({dist:resolve(root,'apps/web/dist')});
 const checked = spawnSync(
   process.execPath,
   [resolve(root, "scripts/check-built.mjs"), "--production"],

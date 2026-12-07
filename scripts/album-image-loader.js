@@ -1,0 +1,112 @@
+// Album pages carry a small preview in every frame. Only compete for bandwidth
+// when a photo is visible or close to it, and drop skipped frames from the queue.
+(() => {
+  const photos = [...document.querySelectorAll('main .image-frame img')];
+  const cover = photos[0];
+  const pending = new Set(photos.filter(image => image.hasAttribute('data-album-lazy')));
+  const near = new Set(), active = new Set();
+  const connection = navigator.connection;
+  const save = connection?.saveData || /2g/.test(connection?.effectiveType);
+  const limited = save || connection?.effectiveType === '3g' || connection?.downlink < 2;
+  const mobile = matchMedia('(max-width: 520px)');
+  const limit = limited ? 2 : 3;
+  let observer, viewport, timer;
+  let ready = cover.complete;
+
+  function candidates(image, width) {
+    const all = image.dataset.srcset;
+    if (!all || !(mobile.matches || limited) || !width) return all;
+    // Two physical pixels per CSS pixel suffice for the reading view.
+    // Use the measured column width, especially for pairs of portraits.
+    const options = all.split(', ');
+    const stop = options.findIndex(item => parseInt(item.split(' ')[1], 10) >= width * 2);
+    return stop < 0 ? all : options.slice(0, stop + 1).join(', ');
+  }
+  function start(image, width, visible) {
+    if (!pending.delete(image)) return;
+    observer?.unobserve(image);
+    viewport?.unobserve(image);
+    near.delete(image);
+    active.add(image);
+    if (observer) {
+      image.loading = 'eager';
+      image.fetchPriority = visible ? 'high' : 'low';
+    }
+    const set = candidates(image, width);
+    if (set) image.srcset = set;
+    image.src = image.dataset.src;
+    image.removeAttribute('data-album-lazy');
+  }
+  function pump() {
+    clearTimeout(timer);
+    if (!near.size) return;
+    const queue = [];
+    for (const image of near) {
+      const {top, bottom, width} = image.getBoundingClientRect();
+      const distance = Math.max(0, top - innerHeight, -bottom);
+      if (width && (distance === 0 || ready)) queue.push({image, width, distance});
+    }
+    queue.sort((a,b) => a.distance - b.distance);
+    // An earlier request may still be in flight several screens away. Let
+    // one visible photograph pass it without starting the entire skipped run.
+    const stale = !save && [...active].some(image => {
+      const {top, bottom} = image.getBoundingClientRect();
+      return bottom <= 0 || top >= innerHeight;
+    });
+    const visibleLimit = stale ? limit + 1 : limit;
+    for (const {image, width, distance} of queue) {
+      if (active.size >= (distance ? limit - 1 : visibleLimit)) break;
+      start(image, width, distance === 0);
+    }
+  }
+  function settle(event) {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement) || !image.complete || image.currentSrc.startsWith('data:')) return;
+    if (image === cover) ready = true;
+    else if (!active.delete(image)) return;
+    // Let the browser defer off-screen resolution upgrades after a rotation.
+    if (image.naturalWidth && image !== cover) image.loading = 'lazy';
+    pump();
+  }
+  document.addEventListener('load', settle, true);
+  document.addEventListener('error', settle, true);
+  function revealAll() {
+    for (const image of pending) start(image, 0, true);
+  }
+  if ('IntersectionObserver' in window) {
+    const ahead = save ? 0 : Math.min(1800, Math.round(innerHeight * (limited ? .8 : 1.6)));
+    // Only react when an image crosses a boundary. Coalesce rapid swipes,
+    // without making a slow continuous drag wait for scrolling to stop.
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = setTimeout(pump, 75);
+    };
+    observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && pending.has(entry.target)) near.add(entry.target);
+        else near.delete(entry.target);
+      }
+      schedule();
+    }, {rootMargin: Math.round(ahead / 2) + 'px 0px ' + ahead + 'px'});
+    viewport = new IntersectionObserver(schedule);
+    pending.forEach(image => { observer.observe(image); viewport.observe(image); });
+  } else revealAll();
+  document.addEventListener('focusin', event => {
+    const image = event.target.closest('a')?.querySelector('img[data-album-lazy]');
+    if (image) start(image, image.getBoundingClientRect().width, true);
+  });
+  window.addEventListener('beforeprint', revealAll);
+  window.addEventListener('online', () => {
+    for (const image of photos) {
+      if (!pending.has(image) && image.complete && !image.naturalWidth) image.src = image.src;
+    }
+    pump();
+  });
+  // Native srcset still handles normal resizing. Restore larger candidates on rotation.
+  mobile.addEventListener?.('change', () => {
+    if (!mobile.matches) for (const image of photos) {
+      if (!pending.has(image) && image.dataset.srcset && image.srcset) image.srcset = image.dataset.srcset;
+    }
+    pump();
+  });
+})();

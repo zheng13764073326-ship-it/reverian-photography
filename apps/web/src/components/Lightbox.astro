@@ -48,6 +48,9 @@ function cancelNavigation(){navigation++;targetIndex=index;clearNotice();}
 function previewSource(a:HTMLAnchorElement){
  const thumbnail=a.querySelector('img'),shown=thumbnail?.currentSrc||thumbnail?.src;
  if(thumbnail?.complete&&thumbnail.naturalWidth&&shown&&!shown.startsWith('data:'))return shown;
+ // A visitor may open an album photograph before its network request finishes.
+ const embedded=a.style.backgroundImage.match(/^url\(["']?(data:image\/webp;base64,[A-Za-z0-9+/=]+)["']?\)$/)?.[1];
+ if(embedded)return embedded;
  // Homepage images outside the viewport may still contain an SVG placeholder.
  const candidates=thumbnail?.dataset.srcset||thumbnail?.srcset;
  return candidates?.split(',')[0]?.trim().split(/\s+/)[0]||a.dataset.fallbackSrc||thumbnail?.dataset.src||a.href;
