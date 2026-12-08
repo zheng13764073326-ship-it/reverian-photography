@@ -42,7 +42,11 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
 <Base title={album.title} description={album.excerpt} shareImage={imageUrl(album.cover.photo,1200)}>
  <article class="container page album-detail" data-book-destination={album.slug}>
   <header class="album-opening">
-   <div class="album-topline"><a href={parent?.href ?? "/albums/"}>← {parent?.title ?? "光影存档"}</a><span>REVERIAN / PHOTO ARCHIVE</span></div>
+   <div class="album-topline">
+    {parent ? <a href={parent.href}>← {parent.title}</a>
+     : <a href="/albums/" data-archive-return>← <span data-return-label>全部影集</span></a>}
+    <span>REVERIAN / PHOTO ARCHIVE</span>
+   </div>
    <div class="album-heading">
     <div class="album-title-block"><h1>{splitTitle?<><span class="album-city">{titleParts[0]}</span><span class="album-subtitle">{titleParts[1]}</span></>:album.title}</h1>{album.subtitle&&<p class:list={['album-english',{'album-subtitle-zh':/[\u3400-\u9fff]/.test(album.subtitle)}]}>{album.subtitle}</p>}</div>
     <div class="album-edition"><p>{album.country} / {album.city}</p><p>{albumPeriod(album)} <span>·</span> {photoCount} 张作品</p></div>
@@ -75,10 +79,14 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
     <h2 class="related-heading">{next?'下一本影集':'另一本影集'}</h2>
     <AlbumCard album={related} sizes="(max-width: 760px) calc(100vw - 40px), 580px"/>
     {related.excerpt&&<p class="related-excerpt">{related.excerpt}</p>}
-   </div>:<a class="return-stories" href="/albums/"><span class="eyebrow">PHOTO ARCHIVE</span><span>回到光影存档 <span aria-hidden="true">↗</span></span></a>}
+   </div>:<a class="return-stories" href="/albums/" data-archive-return><span class="eyebrow">PHOTO ARCHIVE</span><span>回到<span data-return-label>全部影集</span> <span aria-hidden="true">↗</span></span></a>}
   </nav>
  </article>
 </Base>
+<script>
+ import {setupAlbumReturn} from '../lib/album-return';
+ setupAlbumReturn();
+</script>
 <style>
  .child-albums>div{min-width:0;scroll-margin-top:calc(var(--header) + 24px)}
  .album-preface:has(+.child-albums){margin:36px 0 40px}
