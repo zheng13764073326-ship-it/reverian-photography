@@ -8,9 +8,6 @@ const defaultSensor = 'FullFrame';
 const defaultTier='1k-3k';
 const tiers=guide.budgets.map(t=>({...t,...budgetCards(t.id)}));
 const firstTierCount=tiers.find(t=>t.id===defaultTier)!.count;
-const checkGroups=[['after','微单与单反'],['gimbal','口袋云台相机'],['action','运动相机']];
-const commonCount=guide.checklist.filter(item=>item.group==='before').length;
-const defaultChecks=commonCount+guide.checklist.filter(item=>item.group==='after').length;
 ---
 <Base title="相机选购 · 摄影指南" description={guide.intro} lab>
  <div class="camera-guide container" data-camera-guide>
@@ -160,47 +157,15 @@ const defaultChecks=commonCount+guide.checklist.filter(item=>item.group==='after
      </div>)}
     </section>
 
-    <section id="checklist" class="cg-section" aria-labelledby="checklist-heading">
-     <p class="cg-kicker">{headings.checklist}</p><h2 id="checklist-heading">确认收货前，逐项验机</h2>
-     <p>{guide.checklistIntro}</p>
-     <div class="cg-tabs" role="group" aria-label="选择验机设备">
-      {checkGroups.map(([id,label],i)=><button type="button" data-check-kind={id} aria-pressed={i===0}>{label}</button>)}
-     </div>
-     <div class="cg-check-progress">
-      <div class="cg-check-toolbar">
-       <span data-check-count role="status" aria-live="polite">已完成 0 / {defaultChecks}</span>
-       <div class="cg-check-actions">
-        <button type="button" data-check-reset>重置清单 ↺</button>
-        <button type="button" data-check-expand-all aria-controls="cg-check-items" aria-expanded="false">展开全部</button>
-       </div>
-      </div>
-      <progress max={defaultChecks} value="0" data-check-progress aria-label="验机完成进度"></progress>
-     </div>
-     <div id="cg-check-items">
-      {[['before','筛选卖家与信息'],...checkGroups].map(([group,label],i)=><div class="cg-check-group" data-check-group={group} hidden={i>1}>
-       <h3>{i===0?'交易前 · '+label:'到手后 · '+label+'实测'}</h3>
-       {guide.checklist.filter(item=>item.group===group).map((item,j)=><div class="cg-check-row">
-        <label class="cg-check-hit"><input type="checkbox" data-check-id={item.id} aria-labelledby={'check-title-'+item.id}/></label>
-        <details open={i===0 && j===0}>
-         <summary>
-          <span class="cg-check-number" aria-hidden="true">{String((i===0?0:commonCount)+j+1).padStart(2,'0')}</span>
-          <span id={'check-title-'+item.id}>{item.title}</span>
-          <span class="cg-disclosure-icon" aria-hidden="true"></span>
-         </summary>
-         <div class="cg-check-method"><p>{item.method}</p>{item.warning&&<p class="cg-check-warning"><span>留意</span>{item.warning}</p>}</div>
-        </details>
-       </div>)}
-      </div>)}
-     </div>
-     <div class="cg-evidence"><h3>把证据留在平台上</h3><p>{guide.evidence}</p><p class="cg-small">按机型实际支持的功能检查，不支持直充、防抖、耳机口或电子取景器并不属于故障。</p></div>
-    </section>
-
     <section id="decision" class="cg-section" aria-labelledby="decision-heading">
      <p class="cg-kicker">{headings.decision}</p><h2 id="decision-heading">四步做出决定</h2>
-     <p>如果清单看完仍拿不定主意，就按这个顺序，把选择收窄。</p>
      <ol class="cg-decision-steps">{guide.decisionSteps.map((step,i)=><li><span>0{i+1}</span><div><h3>{step.title}</h3><p>{step.body}</p></div></li>)}</ol>
      <div class="cg-table-wrap" tabindex="0" role="region" aria-label="快速决策对照表，可横向滚动"><table><caption>从你的首要诉求出发</caption><thead><tr><th>首要诉求</th><th>优先方向</th><th>别忽略</th></tr></thead><tbody>{guide.decisionTable.map(row=><tr>{row.map((cell,j)=>j===0?<th>{cell}</th>:<td>{cell}</td>)}</tr>)}</tbody></table></div>
      <p class="cg-closing">{guide.closing}</p>
+     <article id="my-camera-story" class="cg-story" aria-labelledby="cg-story-heading">
+      <h3 id="cg-story-heading">{guide.personalStory.title}</h3>
+      {guide.personalStory.paragraphs.map(paragraph=><p>{paragraph}</p>)}
+     </article>
      <a class="cg-revisit" href="#finder">回到选机助手 ↑</a>
     </section>
     <details class="cg-sources"><summary>规格核对与图片来源<span class="cg-disclosure-icon" aria-hidden="true"></span></summary><p>口袋云台和运动相机采用本站绘制的器材示意图。其他产品照片来自品牌档案、Broadway Camera 与 Leica Store Miami。系列机型的照片下方标有图示型号。</p><ul>

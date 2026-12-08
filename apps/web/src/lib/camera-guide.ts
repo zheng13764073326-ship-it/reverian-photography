@@ -113,62 +113,6 @@ export function setupCameraGuide(root:HTMLElement){
  conditions.forEach(b=>b.addEventListener('click',()=>{condition=b.dataset.condition!;filter()}));evf.addEventListener('change',filter);
  window.addEventListener('hashchange',fromHash);window.addEventListener('popstate',fromHash);fromHash();filter();
  if(location.hash.startsWith('#budget-'))requestAnimationFrame(()=>root.querySelector('#budget')?.scrollIntoView({block:'start',behavior:'instant'}));
- const checkKinds=all<HTMLButtonElement>('[data-check-kind]');
- const groups=all<HTMLElement>('[data-check-group]');
- const checks=all<HTMLInputElement>('[data-check-id]');
- const visibleChecks=()=>checks.filter(check=>!check.closest('[data-check-group][hidden]'));
- const storageKey='reverian_guide01_checklist_v1';
- const checkCount=root.querySelector<HTMLElement>('[data-check-count]')!;
- const checkProgress=root.querySelector<HTMLProgressElement>('[data-check-progress]')!;
- function updateCheckProgress(){
-  const completed=checks.filter(check=>check.checked).map(check=>check.dataset.checkId!);
-  const visible=visibleChecks();
-  const done=visible.filter(check=>check.checked).length;
-  checkCount.textContent=`已完成 ${done} / ${visible.length}`;
-  checkProgress.max=visible.length;
-  checkProgress.value=done;
-  return completed;
- }
- function saveChecks(){
-  const completed=updateCheckProgress();
-  try{localStorage.setItem(storageKey,JSON.stringify(completed));}
-  catch{ /* The checklist remains usable when browser storage is disabled. */ }
- }
- try{
-  const saved:unknown=JSON.parse(localStorage.getItem(storageKey)||'[]');
-  if(Array.isArray(saved))checks.forEach(check=>check.checked=saved.includes(check.dataset.checkId));
- }catch{ /* Missing or unreadable progress starts a fresh checklist. */ }
- updateCheckProgress();
- checks.forEach(check=>check.addEventListener('change',saveChecks));
- root.querySelector('[data-check-reset]')!.addEventListener('click',()=>{
-  visibleChecks().forEach(check=>check.checked=false);
-  saveChecks();
- });
-
- const methods=()=>all<HTMLDetailsElement>('.cg-check-group:not([hidden]) details');
- const expandAll=root.querySelector<HTMLButtonElement>('[data-check-expand-all]')!;
- function syncExpansion(){
-  const expanded=methods().every(method=>method.open);
-  expandAll.textContent=expanded?'收起全部':'展开全部';
-  expandAll.setAttribute('aria-expanded',String(expanded));
- }
- checkKinds.forEach(button=>button.addEventListener('click',()=>{
-  checkKinds.forEach(k=>k.setAttribute('aria-pressed',String(k===button)));
-  groups.forEach(g=>g.hidden=g.dataset.checkGroup!=='before' && g.dataset.checkGroup!==button.dataset.checkKind);
-  updateCheckProgress();
-  syncExpansion();
-  schedule();
- }));
- all<HTMLDetailsElement>('.cg-check-row details').forEach(method=>method.addEventListener('toggle',()=>{
-  syncExpansion();
-  schedule();
- }));
- expandAll.addEventListener('click',()=>{
-  const open=!methods().every(method=>method.open);
-  methods().forEach(method=>method.open=open);
-  syncExpansion();
- });
- syncExpansion();
  const header = document.querySelector<HTMLElement>('.site-header');
  const toc = root.querySelector<HTMLElement>('.cg-toc')!;
  const chapters = all<HTMLElement>('.cg-section');

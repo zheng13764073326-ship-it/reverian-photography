@@ -55,7 +55,6 @@ export const chapters=[
   ['brands','04','品牌生态','CAMERA ECOSYSTEMS'],
   ['genres','05','按题材选','GENRE-BASED CHOICE'],
   ['budget','06','预算选机','BUDGET GUIDE'],
-  ['checklist','07','二手验机','SECOND-HAND CHECKLIST'],
-  ['decision','08','最终决策','DECISION FRAMEWORK'],
+  ['decision','07','最终决策','DECISION FRAMEWORK'],
 ] as const;
 export const headings=Object.fromEntries(chapters.map(([id,n,,en])=>[id,n+' / '+en]));

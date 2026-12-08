@@ -57,12 +57,21 @@ test('travel and video distinguish Pocket 4 editions, mirrorless kits and long l
   assert.notDeepEqual(select(0,1,0,0).kits,select(0,1,0,2).kits);
 });
 
-test('guide assets, model ids and checklist ids are valid across all device types',()=>{
+test('the decision chapter includes a personal account and the catalog reflects the revised guide',()=>{
+  const guides=JSON.parse(readFileSync(new URL('../apps/web/src/data/lab/guides.json',import.meta.url),'utf8'));
+  const camera=guides.find((item:{id:string})=>item.id==='camera');
+  assert.doesNotMatch(JSON.stringify(camera),/验机清单|二手验机/);
+  assert.equal('checklist' in data,false);
+  assert.ok(data.decisionSteps.length && data.decisionTable.length && data.personalStory.title);
+  const story=data.personalStory.paragraphs.join('\n');
+  for(const model of ['Z30','Z50 II','A7C II','Pocket 4'])assert.ok(story.includes(model),model);
+});
+
+test('guide assets and model ids are valid across all device types',()=>{
   assert.equal(new Set(cameras.map(c=>c.id)).size,cameras.length);
   assert.equal(data.deviceTypes.length,4);
   assert.ok(data.recorders.every((c:CameraItem)=>c.bodyType==='gimbal'||c.bodyType==='action'));
   assert.ok(data.cameras.every((c:CameraItem)=>c.bodyType!=='gimbal'&&c.bodyType!=='action'));
-  assert.equal(new Set(data.checklist.map((item:{id:string})=>item.id)).size,data.checklist.length);
   for(const c of cameras){
     const path=new URL('../apps/web/public'+c.image,import.meta.url);
     assert.ok(readFileSync(path).length>0,c.id);
