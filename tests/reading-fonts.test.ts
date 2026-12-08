@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import test from 'node:test';
+
+const require=createRequire(import.meta.url);
+const assets=new URL('../apps/web/src/assets/reading-fonts/',import.meta.url);
+const faces=(css:string)=>[...css.matchAll(/@font-face\s*\{([^}]+)\}/g)].map(([,body])=>({
+ family:body.match(/font-family:\s*'([^']+)'/)![1],
+ weights:body.match(/font-weight:\s*([^;]+)/)![1],
+ file:body.match(/url\(['"]?([^'")]+)/)![1],
+ ranges:[...body.matchAll(/U\+([A-F\d]+)(?:-([A-F\d]+))?/gi)].map(([,a,b])=>[parseInt(a,16),parseInt(b||a,16)]),
+}));
+
+test('reading subsets share weight descriptors with their full Unicode families',async()=>{
+ const local=faces(await readFile(new URL('reading.css',assets),'utf8'));
+ for(const family of ['serif','sans']){
+  const source=faces(await readFile(require.resolve('@fontsource-variable/noto-'+family+'-sc/wght.css'),'utf8'));
+  const shared=local.filter(face=>face.family===source[0].family);
+  assert.ok(shared.length);
+  // Different weight ranges can make Chromium skip the other ranges even at 400.
+  assert.deepEqual(new Set(shared.map(f=>f.weights)),new Set(source.map(f=>f.weights)));
+ }
+});
+
+test('the photo-note supplement covers Hong Kong text and flip controls without duplicating album glyphs',async()=>{
+ const css=await Promise.all(['reading.css','album-extra.css'].map(file=>readFile(new URL(file,assets),'utf8')));
+ const serif=faces(css.join('\n')).filter(face=>face.family.includes('Serif'));
+ const note=serif.find(face=>face.file.endsWith('notoserifsc-stories.woff2'))!;
+ assert.ok(note);
+ assert.equal((await readFile(new URL(note.file,assets))).toString('ascii',0,4),'wOF2');
+ const covers=(face:typeof note,cp:number)=>face.ranges.some(([a,b])=>a<=cp&&cp<=b);
+ for(const c of '闪烁旺遍剩幸童翻至背面返回照片'){
+  assert.equal(serif.filter(face=>covers(face,c.codePointAt(0)!)).length,1,c);
+ }
+ for(const face of serif.filter(face=>face!==note)){
+  if(face.family===note.family)assert.equal(face.weights,note.weights);
+  for(const [a,b] of note.ranges)assert.ok(!face.ranges.some(([x,y])=>a<=y&&x<=b));
+ }
+});
