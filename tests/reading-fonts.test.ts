@@ -38,3 +38,15 @@ test('the photo-note supplement covers Hong Kong text and flip controls without 
   for(const [a,b] of note.ranges)assert.ok(!face.ranges.some(([x,y])=>a<=y&&x<=b));
  }
 });
+
+test('Singapore preface and Dalian lightbox caption characters are present in both local album faces',async()=>{
+ const local=faces(await readFile(new URL('album-extra.css',assets),'utf8'));
+ for(const family of ['Album Serif SC','Album Sans SC']){
+  const extra=local.find(f=>f.family===family&&f.file.endsWith('-album-extra.woff2'))!;
+  assert.ok(extra);
+  for(const c of '井刹匿卷坡巴杂混滨皆盛纪违七贤岭鼠'){
+   const cp=c.codePointAt(0)!;
+   assert.ok(extra.ranges.some(([a,b])=>a<=cp&&cp<=b),family+' missing '+c);
+  }
+ }
+});

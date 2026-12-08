@@ -22,6 +22,7 @@ for(const file of pages){
  for(const [tag] of html.matchAll(/<a\b[^>]*data-lightbox[^>]*>/g)){const src=tag.match(/\bhref="([^\"]+)"/)?.[1];if(src?.startsWith('/')){assert.ok(src.endsWith('.webp'),file+': Lightbox still points to original');const meta=await imageMeta(src);assert.ok(Math.max(meta.width,meta.height)<=2048,file+': oversized Lightbox image');}}
  if(production && file.startsWith(join(root,'albums') + sep)){
   const content=html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/g,'');
+  assert.doesNotMatch(content,/\bdata-story-signature=|id="paper-signature"/,file+': the back of a photo should contain only the note, without a generated credit');
   const frames=content.match(/class="image-frame"/g)?.length ?? 0;
   if(frames){
    assert.match(content,/id="album-image-loader"/);
