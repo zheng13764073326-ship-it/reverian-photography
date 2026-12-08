@@ -3,15 +3,15 @@ import Base from '../layouts/Base.astro';
 import HomeCover from '../components/HomeCover.astro';
 import SelectedWorks from '../components/SelectedWorks.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import AlbumCard from '../components/AlbumCard.astro';
+import ArchiveIndex from '../components/ArchiveIndex.astro';
+import PhotobookShelf from '../components/PhotobookShelf.astro';
 import HomeAbout from '../components/HomeAbout.astro';
 import FilmFrame from '../components/film/FilmFrame.astro';
 import DriftCard from '../components/film/DriftCard.astro';
 import {getContent} from '../lib/content';
-import {homeAlbumSelection} from '../data/homepage';
 const content=await getContent();
 const filmPhotos=content.photos.filter(photo=>photo.sections.includes('film'));
-const albums=homeAlbumSelection(content.albums);
+const {albums}=content;
 ---
 <Base home>
  <div class="home-opening">
@@ -24,8 +24,8 @@ const albums=homeAlbumSelection(content.albums);
   {albums.length>0&&<section id="albums" aria-label="光影存档">
    <div class="archive-sheet">
     <div class="container section home-archive">
-     <SectionHeading title="光影存档" english="PHOTO ARCHIVE" href="/albums/" label="全部影集" actionIcon="album"/>
-     <div class="album-grid">{albums.map((album,index)=><AlbumCard album={album} lead={index===0}/>)}</div>
+     <ArchiveIndex albums={albums}/>
+     <PhotobookShelf albums={albums}/>
     </div>
    </div>
   </section>}
@@ -54,7 +54,7 @@ const albums=homeAlbumSelection(content.albums);
  .archive-wipe{display:none}
  /* Keep the paper behind the prints inside the isolated opening. */
  .home-opening[data-wipe] .archive-wipe{
-  display:block;position:relative;z-index:-1;height:65vh;height:65svh;pointer-events:none;
+  display:block;position:relative;z-index:-1;height:36vh;height:36svh;pointer-events:none;
   background:var(--paper);transform-origin:50% 100%;
  }
  .home-editorial .section{padding-block:80px}
@@ -67,6 +67,7 @@ const albums=homeAlbumSelection(content.albums);
   :global(.selected-hang){scale:none!important}
  }
  .home-editorial :global(.section-heading){margin-bottom:32px;padding-bottom:22px}
+ .home-editorial .home-archive{width:min(1640px,90%);color:#29382f}
  .home-editorial :global(.section-heading .eyebrow){font-size:12px;letter-spacing:.22em;margin-bottom:10px}
  .home-editorial :global(.section-heading h2){color:var(--ink);font-family:var(--serif-zh);font-weight:500;font-size:clamp(30px,3vw,40px);letter-spacing:.06em}
  .home-editorial .home-film{padding-top:0;padding-bottom:64px}
@@ -75,7 +76,8 @@ const albums=homeAlbumSelection(content.albums);
  .home-film :global(.film-reel){--reel-height:clamp(154px,14vw,192px);margin-bottom:0}
  @media(max-width:760px){
   .home-editorial .section{padding-block:48px}
-  .home-editorial .home-archive{padding-top:56px}
+  #albums{scroll-margin-top:-44px}
+  .home-editorial .home-archive{width:calc(100% - 40px);padding-top:56px}
   .home-editorial :global(.section-heading){margin-bottom:24px;padding-bottom:20px;gap:12px}
   .home-editorial :global(.section-heading h2){font-size:30px}
   .home-editorial .home-film{padding-top:8px;padding-bottom:40px}

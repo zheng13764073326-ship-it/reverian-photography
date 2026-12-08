@@ -1,0 +1,40 @@
+---
+import type {Album} from '../lib/types';
+import {catalogue,serial} from '../lib/photobooks';
+import PhotoBook from './PhotoBook.astro';
+import '../styles/photobooks.css';
+interface Props {albums:Album[]}
+const {albums}=Astro.props;
+const entries=catalogue(albums);
+---
+{entries.length>0&&<div class="photobooks" data-library>
+  <div class="book-display">
+    <div class="book-stage">
+      <div class="book-rail" role="region" aria-label="摄影画册展台" tabindex="0">
+        {entries.map(book=><PhotoBook book={book}/>)}
+      </div>
+      <div class="book-plinth" aria-hidden="true"><span></span></div>
+    </div>
+    <div class="shelf-caption">
+      <div class="shelf-notes" aria-live="polite" aria-atomic="true">
+        {entries.map((book,i)=><div class="book-note" data-entry={book.album.slug} hidden={i!==0}>
+          <div class="book-identity">
+            <h3>{book.title}</h3>
+            <p><span>{book.album.city}</span><span>{book.period}</span><span>{book.count} 张作品</span></p>
+          </div>
+          <p class="book-excerpt">{book.excerpt}</p>
+          <a class="book-enter" href={book.href} aria-label={`翻阅${book.title}`}>翻阅影集<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 17 17 4M5 4h12v12"/></svg></a>
+        </div>)}
+      </div>
+      <div class="book-controls" hidden>
+        <button data-step="-1" aria-label="上一本画册"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M24 9H2m7-7L2 9l7 7"/></svg></button>
+        <span class="book-counter"><b>01</b><span>/</span><span>{serial(entries.length)}</span></span>
+        <button data-step="1" aria-label="下一本画册"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M2 9h22M17 2l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>}
+<script>
+ import {mountLibrary} from '../lib/photobook-shelf';
+ document.querySelectorAll<HTMLElement>('[data-library]').forEach(mountLibrary);
+</script>

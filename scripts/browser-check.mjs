@@ -124,6 +124,9 @@ try {
       "document.querySelector('.hero-photo').naturalWidth>0",
       `${width}: cover image loaded`,
     );
+    const shelfPaths = await evaluate("Array.from(document.querySelectorAll('#albums .shelf-book'),a=>a.pathname)");
+    assert.ok(shelfPaths.length > 0, "homepage has a photobook shelf");
+    await check("document.querySelector('#albums .home-pill')?.pathname === '/albums/'", "homepage links to all albums");
     await screenshot(`home-${width}.png`);
     await evaluate(
       "document.querySelector('[data-lightbox]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))",
@@ -195,9 +198,11 @@ try {
         `${width}: ${path} has heading`,
       );
       if (path === "/albums/") {
-        const columns = await evaluate(
-          "getComputedStyle(document.querySelector('.album-grid')).gridTemplateColumns.split(' ').length",
-        );
+        const gridPaths = await evaluate("Array.from(document.querySelectorAll('.album-grid .album-card-link'),a=>a.pathname)");
+        assert.deepEqual(gridPaths, shelfPaths, "homepage and photo grid show the same albums");
+        await check("document.querySelector('h1').textContent.trim() === '全部影集'", "archive uses the all-albums title");
+        await check("!document.querySelector('.shelf-book,.library-tools,.archive-reading-note,.archive-intro,[data-stat]')", "archive opens directly onto photo covers");
+        const columns = await evaluate("getComputedStyle(document.querySelector('.album-grid')).gridTemplateColumns.split(' ').length");
         assert.equal(columns, width > 760 ? 2 : 1);
         await screenshot(`albums-${width}.png`);
       }

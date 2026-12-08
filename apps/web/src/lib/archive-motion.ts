@@ -19,19 +19,23 @@ export function setupArchiveMotion() {
   const paint = () => {
     frame = 0;
     const offset = window.scrollY - start;
-    const progress = travel ? Math.min(1, Math.max(0, offset / travel)) : 0;
+    // Leave the final spread on solid dark paper before the archive rises behind it.
+    const rest = Math.min(72, travel * .22);
+    const progress = travel ? Math.min(1, Math.max(0, (offset - rest) / (travel - rest))) : 0;
     // The lower edge follows the document, the upper edge crosses one viewport.
-    const expansion = (height - travel) * progress;
+    const distance = Math.min(travel, Math.max(0, offset));
+    const expansion = height * progress - distance;
     const edge = height - offset - expansion;
     header.classList.toggle('over-cover', edge > bar * .75);
-    if (!wipe || previous === progress) return;
-    previous = progress;
+    if (!wipe || previous === distance) return;
+    previous = distance;
     const scale = 1 - depth * progress;
-    wipe.style.scale = progress ? '1 ' + (1 + expansion / travel) : '';
+    // Compensate for document scroll while the last spread is still resting.
+    wipe.style.scale = distance ? '1 ' + (1 + expansion / travel) : '';
     gallery.style.scale = progress ? String(scale) : '';
 
     // Map the moving edge back into the unscaled gallery. Only the ink changes.
-    const rise = height * (.5 + (progress - .5) / scale);
+    const rise = height * (.5 + (.5 - edge / height) / scale);
     for (const {node, fromBottom, height: line} of labels) {
       const cut = fromBottom - rise;
       node.toggleAttribute('data-paper', cut <= 0);

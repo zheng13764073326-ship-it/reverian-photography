@@ -1,0 +1,34 @@
+<!-- Opt in only on the shelf and album routes. Ordinary navigation keeps the site's instant cut. -->
+<style is:inline>
+ @view-transition{navigation:auto}
+ ::view-transition-group(reverian-print){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.75,.2,1)}
+ ::view-transition-old(reverian-print),::view-transition-new(reverian-print){height:100%;width:100%;object-fit:cover;mix-blend-mode:normal}
+ ::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+</style>
+<script is:inline>
+  // The outgoing print stays visible until the browser takes its snapshot.
+  window.addEventListener('pageswap', event => {
+    if (!event.viewTransition) return;
+    // skipTransition() rejects ready even when navigation itself succeeds.
+    event.viewTransition.ready.catch(() => {});
+    const print = document.querySelector('[data-shared-print]');
+    if (!print || event.activation?.entry?.url !== print.dataset.sharedPrint) {
+      event.viewTransition.skipTransition();
+      return;
+    }
+    print.style.viewTransitionName = 'reverian-print';
+  });
+  window.addEventListener('pagereveal', event => {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    transition.ready.catch(() => {});
+    const photo = document.querySelector('[data-book-destination] .album-cover .image-frame img, [data-book-destination] .child-albums .image-frame img');
+    if (!photo || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      transition.skipTransition();
+      return;
+    }
+    photo.style.viewTransitionName = 'reverian-print';
+    const reset = () => { photo.style.viewTransitionName = ''; };
+    transition.finished.then(reset, reset);
+  });
+</script>

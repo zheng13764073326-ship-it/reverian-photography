@@ -1,0 +1,31 @@
+---
+import type {BookEntry} from '../lib/photobooks';
+import {imageSet,imageUrl} from '../lib/images';
+interface Props {book:BookEntry}
+const {book}=Astro.props;
+const {album,number,title,cloth,year,english,depth,href,count}=book;
+const {photo,focusX,focusY}=album.cover;
+const long=title.replace(/\s/g,'').length>11;
+---
+<a class="shelf-book" href={href} aria-label={`翻开影集：${title}，${count} 张作品`}
+  data-key={album.slug}
+  data-number={number} data-date={book.period} data-name={title} draggable="false">
+  <span class="book-object" style={`--cloth:${cloth};--depth:${depth}px`}>
+    <span class="book-block" aria-hidden="true"></span>
+    <span class="book-board">
+      <span class="book-front">
+        <span class="book-mast"><i>Reverian</i><span>VOL. {number}</span></span>
+        <span class="book-print">
+          <span class="image-frame" style="display:block">
+            <img src={imageUrl(photo,400)} srcset={imageSet(photo)} data-fallback-src={imageUrl(photo,400)}
+              sizes="(max-width: 600px) 45vw, (max-width: 960px) 27vw, (max-width: 1600px) 17vw, 290px"
+              width={photo.image.width} height={photo.image.height} alt={photo.alt}
+              style={`object-position:${focusX*100}% ${focusY*100}%;`} loading="lazy" decoding="async" draggable="false"/>
+          </span>
+        </span>
+        <span class:list={['book-title',{'book-long':long}]}>{title}</span>
+        <span class="book-imprint"><span>{english}</span><span>{year}</span></span>
+      </span>
+    </span>
+  </span>
+</a>

@@ -1,0 +1,217 @@
+import {bookPassage} from './photobook-motion';
+import '../styles/photobook-motion.css';
+
+type LibraryState={key:string;left:number;top:number;opening:boolean;focus:boolean};
+export function mountLibrary(root:HTMLElement) {
+  if(root.dataset.ready)return;
+  const one=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
+  const all=<T extends HTMLElement=HTMLElement>(selector:string)=>Array.from(root.querySelectorAll<T>(selector));
+  const rail=one('.book-rail');
+  const books=all<HTMLAnchorElement>('.shelf-book');
+  if(!rail||!books.length)return;
+  const controls=one('.book-controls'),prev=one<HTMLButtonElement>('[data-step="-1"]'),next=one<HTMLButtonElement>('[data-step="1"]');
+  const notes=all('.book-note'),slider=bookPassage();
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const abort=new AbortController(),{signal}=abort;
+  const key='photobook:'+location.pathname;
+  const digits=(n:number)=>String(n).padStart(2,'0');
+  const find=(id?:string)=>books.find(a=>a.dataset.key===id);
+  let current=books[0];
+  let moving=0,frame=0,scrollTimer=0,suppress=0,hoverLock=0;
+  let animation:Animation|undefined;
+  let returning=false;
+  let drag:{id:number;x:number;y:number;start:number;t:number;last:number;speed:number;active:boolean}|undefined;
+  let reveal:IntersectionObserver|undefined;
+  const cancelMove=()=>{
+    cancelAnimationFrame(frame);
+    frame=0;
+    clearTimeout(scrollTimer);
+    rail.classList.remove('is-dragging');
+    moving=0;
+  };
+  function select(book:HTMLAnchorElement,fade=true){
+    const pos=books.indexOf(book);
+    if(pos===-1)return;
+    const changed=current!==book;
+    current=book;
+    const note=notes[pos];
+    for(const b of books) {
+      if(b===book)b.setAttribute('aria-current','true');
+      else b.removeAttribute('aria-current');
+    }
+    for(const n of notes)n.classList.toggle('note-muted',n!==note);
+    one('.book-counter b').textContent=digits(pos+1);
+    prev.disabled=pos===0;
+    next.disabled=pos===books.length-1;
+    controls.hidden=books.length<2;
+    if(fade&&changed&&!reduced.matches&&typeof note.animate==='function'){
+      animation?.cancel();
+      const content=note.querySelector('.book-identity')!;
+      animation=content.animate([{opacity:.2,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:270,easing:'ease-out'});
+      note.querySelector('.book-excerpt')?.animate([{opacity:.1},{opacity:1}],{duration:285});
+    }
+  }
+  function locate(book:HTMLAnchorElement,focus=false){
+    if(!book)return;
+    cancelMove();
+    select(book);
+    const r=book.getBoundingClientRect(),box=rail.getBoundingClientRect();
+    const padding=parseFloat(getComputedStyle(rail).paddingLeft);
+    const left=rail.scrollLeft + r.left-box.left - (box.width-r.width)/2;
+    const target=Math.max(0,Math.min(left,rail.scrollWidth-rail.clientWidth));
+    if(r.left<box.left+padding-2||r.right>box.right-padding+2||focus){
+      moving=performance.now()+850;
+      rail.scrollTo({left:target,behavior:reduced.matches?'instant':'smooth'});
+    }
+    if(focus)book.focus({preventScroll:true});
+  }
+  function step(delta:number,focus=false){
+    const n=books.indexOf(current);
+    const book=books[Math.min(books.length-1,Math.max(0,n+delta))];
+    locate(book,focus);
+  }
+  function pickFromScroll(){
+    if(moving>performance.now()||drag?.active||document.querySelector('.book-scene[open]'))return;
+    const box=rail.getBoundingClientRect();
+    const left=rail.scrollLeft;
+    if(left<=2)return select(books[0]);
+    if(left>=rail.scrollWidth-rail.clientWidth-2)return select(books[books.length-1]);
+    const distance=(item:HTMLElement)=>Math.abs(item.getBoundingClientRect().left-box.left-12);
+    select(books.reduce((a,b)=>distance(a)<distance(b)?a:b));
+  }
+  function save(opening=false,focus=false){
+    const state:LibraryState={key:current.dataset.key!,left:rail.scrollLeft,top:scrollY,opening,focus};
+    try{history.replaceState({...history.state,photobook:state},'');}catch{}
+    if(opening)try{sessionStorage.setItem(key,JSON.stringify(state));}catch{}
+  }
+  function restore(persisted=false){
+    slider.reset();
+    let state=history.state?.photobook as LibraryState|undefined;
+    try{
+      if(!state && document.referrer.startsWith(location.origin+'/albums/'))state=JSON.parse(sessionStorage.getItem(key)||'null');
+      sessionStorage.removeItem(key);
+    }catch{}
+    if(!state)return false;
+    const book=find(state.key);
+    if(!book)return false;
+    cancelMove();
+    select(book,false);
+    moving=hoverLock=performance.now()+1250;
+    rail.scrollLeft=state.left;
+    returning=state.opening;
+    const apply=()=>{
+      if(signal.aborted)return;
+      moving=hoverLock=performance.now()+1250;
+      rail.scrollLeft=state!.left;
+      window.scrollTo({top:state!.top,behavior:'instant'});
+      if(state!.focus)book.focus({preventScroll:true});
+      if(returning){
+        returning=false;
+        slider.play(book,true);
+      }
+      save();
+    };
+    if(persisted||document.readyState==='complete')requestAnimationFrame(apply);
+    else window.addEventListener('pageshow',()=>requestAnimationFrame(apply),{once:true,signal});
+    return true;
+  }
+  for(const n of notes)n.hidden=false;
+  select(current,false);
+  root.dataset.ready='true';
+  const restored=restore();
+  root.addEventListener('click',event=>{
+    const el=event.target instanceof Element?event.target:null;
+    if(!el||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
+    const button=el.closest<HTMLElement>('button');
+    if(button?.dataset.step){step(Number(button.dataset.step));return;}
+    const link=el.closest<HTMLAnchorElement>('a');
+    if(!link)return;
+    const book=link.matches('.book-enter')?current:find(link.dataset.key);
+    if(!book)return;
+    if(event.detail!==0&&performance.now()<suppress){event.preventDefault();return;}
+    if(reduced.matches||!book.animate){select(book,false);save(true,event.detail===0);return;}
+    event.preventDefault();
+    cancelMove();
+    select(book,false);
+    save(true,event.detail===0);
+    slider.play(book);
+  },{signal});
+  rail.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1,true);}
+    if(e.key==='Home'||e.key==='End'){e.preventDefault();locate(e.key==='Home'?books[0]:books[books.length-1],true);}
+  },{signal});
+  rail.addEventListener('focusin',e=>{
+    const b=(e.target as Element).closest<HTMLAnchorElement>('.shelf-book');
+    if(b&&b!==current&&!drag)locate(b);
+  },{signal});
+  rail.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse'||drag||performance.now()<hoverLock||moving>performance.now()||document.querySelector('.book-scene[open]'))return;
+    const b=(e.target as Element).closest<HTMLAnchorElement>('.shelf-book');
+    if(b&&b!==current)select(b);
+  },{signal});
+  rail.addEventListener('scroll',()=>{
+    hoverLock=performance.now()+200;
+    clearTimeout(scrollTimer);
+    if(!drag?.active)scrollTimer=window.setTimeout(pickFromScroll,95);
+  },{passive:true,signal});
+  rail.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY))cancelMove();},{passive:true,signal});
+  rail.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!e.isPrimary)return;
+    cancelMove();
+    suppress=0;
+    if(e.pointerType!=='mouse')return; // Native touch scrolling supplies kinetic movement and vertical panning.
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:rail.scrollLeft,t:e.timeStamp,last:e.clientX,speed:0,active:false};
+  },{signal});
+  rail.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const dx=e.clientX-drag.x;
+    if(!drag.active){
+      if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(e.clientY-drag.y))return;
+      drag.active=true;
+      rail.setPointerCapture(e.pointerId);
+      rail.classList.add('is-dragging');
+    }
+    const dt=Math.max(5,e.timeStamp-drag.t);
+    drag.speed=.45*drag.speed+.55*(drag.last-e.clientX)/dt;
+    drag.last=e.clientX;
+    drag.t=e.timeStamp;
+    rail.scrollLeft=drag.start-dx;
+  },{signal});
+  function release(e:PointerEvent){
+    if(!drag||e.pointerId!==drag.id)return;
+    const last=drag;drag=undefined;
+    if(!last.active)return;
+    suppress=performance.now()+240;
+    const v=e.type==='pointercancel'||reduced.matches||e.timeStamp-last.t>100?0:Math.min(2.25,Math.max(-2.25,last.speed));
+    const from=rail.scrollLeft,begin=performance.now();
+    function coast(time:number){
+      const t=Math.min(1,(time-begin)/360);
+      rail.scrollLeft=from+v*122*(1-(1-t)**3);
+      if(t<1&&v)frame=requestAnimationFrame(coast);
+      else{cancelMove();pickFromScroll();}
+    }
+    frame=requestAnimationFrame(coast);
+  }
+  rail.addEventListener('pointerup',release,{signal});
+  rail.addEventListener('pointercancel',release,{signal});
+  rail.addEventListener('lostpointercapture',release,{signal});
+  window.addEventListener('pointerup',release,{signal});
+  window.addEventListener('pageshow',event=>{if(event.persisted)restore(true);},{signal});
+  window.addEventListener('pagehide',event=>{
+    if(!history.state?.photobook?.opening)save();
+    cancelMove();drag=undefined;animation?.cancel();reveal?.disconnect();
+    if(!event.persisted)abort.abort();
+  },{signal});
+  if(!restored&&!reduced.matches&&'IntersectionObserver' in window&&typeof rail.animate==='function'){
+    reveal=new IntersectionObserver(entries=>{
+      if(!entries.some(e=>e.isIntersecting))return;
+      reveal?.disconnect();
+      const header=root.previousElementSibling;
+      header?.animate([{opacity:.2,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
+      books.forEach((item,i)=>item.animate([{opacity:0,transform:'translateY(15px)'},{opacity:1,transform:'none'}],
+       {duration:440,delay:Math.min(i,5)*55,fill:'backwards',easing:'cubic-bezier(.2,.7,.2,1)'}));
+    });
+    reveal.observe(root);
+  }
+}

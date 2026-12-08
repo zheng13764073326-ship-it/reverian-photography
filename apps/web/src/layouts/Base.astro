@@ -6,6 +6,7 @@ import Lightbox from '../components/Lightbox.astro';
 import ImageLoading from '../components/ImageLoading.astro';
 import HoverFeedback from '../components/HoverFeedback.astro';
 import ScrollReveal from '../components/ScrollReveal.astro';
+import BookNavigation from '../components/BookNavigation.astro';
 import {getContent} from '../lib/content';
 import {imageUrl} from '../lib/images';
 import '../styles/fonts.css';
@@ -26,6 +27,7 @@ const shareImage=Astro.props.shareImage || (settings.seo.shareImage?imageUrl(set
  {shareImage && <meta property="og:image" content={new URL(shareImage,Astro.site)}/>}
  {mode==='demo' && <meta name="robots" content="noindex, nofollow"/>}
  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+ {(home || /^\/albums\/.+/.test(Astro.url.pathname)) && <BookNavigation/>}
  <script>
   import {enablePagePrefetch} from '../lib/page-prefetch';
   enablePagePrefetch();

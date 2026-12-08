@@ -32,7 +32,7 @@ const spreads=(album.spreads ?? []).map(s=>({...s,photos:s.photos.filter(p=>p.id
  }
  return [s];
 });
-const photoCount=getArchiveStats([album]).frames;
+const {frames:photoCount,stories}=getArchiveStats([album]);
 const related=next || previous;
 const titleParts=album.title.includes('·') ? album.title.split(/\s*·\s*/)
  : album.title.startsWith(album.city+' ') ? [album.city,album.title.slice(album.city.length).trim()] : [album.title];
@@ -40,13 +40,14 @@ const splitTitle=titleParts.length===2 && titleParts[0]===album.city;
 const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&spread.photos.length===2&&spread.photos.every(p=>p.image.height>p.image.width);
 ---
 <Base title={album.title} description={album.excerpt} shareImage={imageUrl(album.cover.photo,1200)}>
- <article class="container page album-detail">
+ <article class="container page album-detail" data-book-destination={album.slug}>
   <header class="album-opening">
    <div class="album-topline"><a href={parent?.href ?? "/albums/"}>← {parent?.title ?? "光影存档"}</a><span>REVERIAN / PHOTO ARCHIVE</span></div>
    <div class="album-heading">
     <div class="album-title-block"><h1>{splitTitle?<><span class="album-city">{titleParts[0]}</span><span class="album-subtitle">{titleParts[1]}</span></>:album.title}</h1>{album.subtitle&&<p class:list={['album-english',{'album-subtitle-zh':/[\u3400-\u9fff]/.test(album.subtitle)}]}>{album.subtitle}</p>}</div>
     <div class="album-edition"><p>{album.country} / {album.city}</p><p>{albumPeriod(album)} <span>·</span> {photoCount} 张作品</p></div>
    </div>
+   {!grouped && stories>0 && <p class="album-story-hint"><span aria-hidden="true">✦</span> 影集中带有印记的照片附有拍摄手记，点开单张照片即可阅读当时的故事。</p>}
   </header>
   {album.slug==='dali-2025'&&<ErhaiAmbience/>}
   {album.slug==='hong-kong-victoria/neon-reverie' && <figure class="airport-recording">
@@ -90,6 +91,9 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
  .album-topline{display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:16px;letter-spacing:.08em;margin-bottom:28px}
  .album-topline a{padding-block:8px}
  .album-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:34px}
+ .album-heading:has(+.album-story-hint){margin-bottom:18px}
+ .album-story-hint{margin:0 0 24px;font:14px/1.8 var(--serif-zh);letter-spacing:.035em;color:var(--muted);text-wrap:pretty}
+ .album-story-hint span{color:#91754f;margin-right:.45em}
  .album-heading h1{margin:0;font-size:clamp(36px,4.2vw,62px);letter-spacing:.04em}
  .album-title-block{min-width:0}.album-english{font:15px/1.7 var(--sans);letter-spacing:.12em;color:var(--muted);margin:18px 0 0}
  .album-subtitle-zh{font-family:var(--serif-zh);font-size:19px;font-style:italic;letter-spacing:.06em}
@@ -132,6 +136,8 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
  @media(max-width:600px){
   .album-detail{padding-top:calc(var(--header) + 24px)}.album-topline{font-size:17px;letter-spacing:0;margin-bottom:22px;gap:12px}.album-topline>span{font-size:14px;letter-spacing:.02em;text-align:right}
   .album-heading{display:block;margin-bottom:26px}.album-subtitle{font-size:22px;letter-spacing:.08em;margin-top:12px}.album-edition{text-align:left;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;margin-top:24px}
+  .album-heading:has(+.album-story-hint){margin-bottom:10px}
+  .album-story-hint{font-size:13px;margin-bottom:18px;line-height:1.75}
   .album-cover-note{font-size:12px;gap:8px;letter-spacing:0;flex-wrap:wrap}.album-cover-note>span:last-child{display:none}
   .album-preface{grid-template-columns:1fr;gap:24px;margin:48px 0 60px}.album-excerpt-lead{font-size:23px;max-width:none}.album-preface :global(.prose){font-size:17px}
   .album-detail :global(.spreads){gap:28px}.album-detail :global(.spread){gap:20px}.album-detail :global(.spread-text .prose){padding:12px 6px 0}.album-detail :global(.spread-text h2){font-size:27px;margin-bottom:20px}
