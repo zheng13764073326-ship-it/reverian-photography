@@ -100,6 +100,14 @@ try {
   };
   await send("Page.enable");
   await send("Runtime.enable");
+  let sampleAlbum;
+  const waitForPhotoChange = async (previous) => {
+    for (let i=0; i<60; i++) {
+      if (await evaluate("document.querySelector('#viewer-count').textContent") !== previous) return;
+      await pause(50);
+    }
+    assert.fail("the lightbox did not advance");
+  };
   for (const [width, height, mobile] of [
     [1440, 1000, false],
     [834, 1112, false],
@@ -140,33 +148,81 @@ try {
       }
     }
     await check(
-      "document.querySelectorAll('#film [data-reel-scroll]').length===2 && !document.querySelector('#film .reel-toggle')",
-      `${width}: film preview has two manual strips`,
+      "document.querySelectorAll('#film [data-reel-scroll][data-loop]').length===2 && !!document.querySelector('#film .reel-toggle')",
+      `${width}: film preview has two draggable loops and a pause control`,
     );
     await check(
-      "Array.from(document.querySelectorAll('#film [data-reel-scroll]')).every(row=>row.scrollWidth>row.clientWidth && row.querySelectorAll('.reel-frame').length===6 && getComputedStyle(row.querySelector('.reel-track')).animationName==='none')",
-      `${width}: film previews can scroll without autoplay or duplicates`,
+      "Array.from(document.querySelectorAll('#film [data-reel-scroll]')).every(row=>row.querySelector('.reel-copy').clientWidth>=row.clientWidth && row.querySelectorAll('.reel-copy:first-child .reel-frame').length===6 && row.querySelector('.reel-copy:last-child').getAttribute('aria-hidden')==='true')",
+      `${width}: each film strip fills the viewport with one accessible sequence`,
     );
     const shelfPaths = await evaluate("Array.from(document.querySelectorAll('#albums .shelf-book'),a=>a.pathname)");
     assert.ok(shelfPaths.length > 0, "homepage has a photobook shelf");
     await check("document.querySelector('#albums .home-pill')?.pathname === '/albums/'", "homepage links to all albums");
     await screenshot(`home-${width}.png`);
+    if (!(await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"))) {
+      await evaluate(`
+        document.querySelector('#film .film-reel').scrollIntoView({block:'center',behavior:'instant'});
+        window.filmTracks = [...document.querySelectorAll('#film .reel-track')];
+        window.filmPositions = () => filmTracks.map(t => t.getBoundingClientRect().left);
+      `);
+      await pause(250);
+      const [top, bottom] = await evaluate("filmPositions()");
+      await pause(400);
+      await check(`filmPositions()[0] < ${top} && filmPositions()[1] > ${bottom}`, "film strips drift in opposite directions");
+      const [x, y] = await evaluate(`(() => {
+        const r = filmTracks[0].parentElement.getBoundingClientRect();
+        return [r.left + r.width * .75, r.top + r.height / 2];
+      })()`);
+      const mouse = (type, left) => send("Input.dispatchMouseEvent", {
+        type, x:left, y, button:"left", buttons:type==="mouseReleased"?0:1, clickCount:1,
+      });
+      await mouse("mousePressed", x);
+      const pressed = await evaluate("filmPositions()[0]");
+      await mouse("mouseMoved", x-95);
+      await mouse("mouseReleased", x-95);
+      await pause(150);
+      const dropped = await evaluate("filmPositions()[0]");
+      assert.ok(Math.abs(pressed-dropped-95)<3, "drag follows the pointer without opening the issue");
+      await pause(1050);
+      await check(`location.pathname==='/' && filmPositions()[0] < ${dropped} && filmPositions()[0] > ${dropped-45}`, "film continues from the released position");
+      await evaluate("window.scrollTo({top:0,behavior:'instant'})");
+      await pause(180);
+    }
+    if (mobile) {
+      await evaluate("document.querySelector('.menu-toggle').click()");
+      await check(
+        "document.querySelector('.menu-toggle').getAttribute('aria-expanded')==='true' && document.querySelector('main').inert",
+        "mobile: accessible menu opens",
+      );
+      await screenshot("mobile-navigation.png");
+      await evaluate("document.querySelector('.menu-toggle').click()");
+      await check(
+        "!document.querySelector('main').inert",
+        "mobile: menu unlocks page",
+      );
+    }
+    // Production covers link to albums. Open the lightbox from the actual shelf.
+    sampleAlbum = shelfPaths[0];
+    await navigate(sampleAlbum);
+    await check("!!document.querySelector('h1') && document.documentElement.scrollWidth <= innerWidth", "album fits screen and has a heading");
     await evaluate(
       "document.querySelector('[data-lightbox]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))",
     );
     await check(
       "document.querySelector('#lightbox').open",
-      `${width}: cover lightbox opens`,
+      `${width}: album lightbox opens`,
     );
-    await evaluate("document.querySelector('#viewer-image').decode()");
+    await evaluate("document.querySelector('#viewer-image').decode().catch(()=>document.querySelector('#viewer-image').decode())");
     await check(
       "document.querySelector('#viewer-image').naturalWidth>0",
       `${width}: enlarged photo loaded`,
     );
+    const firstCount = await evaluate("document.querySelector('#viewer-count').textContent");
     const before = await evaluate(
       "document.querySelector('#viewer-image').src",
     );
     await evaluate("document.querySelector('#viewer-next').click()");
+    await waitForPhotoChange(firstCount);
     assert.notEqual(
       await evaluate("document.querySelector('#viewer-image').src"),
       before,
@@ -188,22 +244,8 @@ try {
       "!document.querySelector('#lightbox').open && document.body.style.overflow!== 'hidden'",
       `${width}: Esc closes and restores scrolling`,
     );
-    if (mobile) {
-      await evaluate("document.querySelector('.menu-toggle').click()");
-      await check(
-        "document.querySelector('.menu-toggle').getAttribute('aria-expanded')==='true' && document.querySelector('main').inert",
-        "mobile: accessible menu opens",
-      );
-      await screenshot("mobile-navigation.png");
-      await evaluate("document.querySelector('.menu-toggle').click()");
-      await check(
-        "!document.querySelector('main').inert",
-        "mobile: menu unlocks page",
-      );
-    }
     for (const path of [
       "/albums/",
-      "/albums/kyoto-2026/",
       "/works/",
       "/wild/",
       "/above/",
@@ -231,26 +273,28 @@ try {
       }
     }
   }
-  await navigate("/albums/kyoto-2026/");
+  await send("Emulation.setTouchEmulationEnabled", {enabled:true, maxTouchPoints:2});
+  await navigate(sampleAlbum);
   await evaluate("document.querySelector('[data-lightbox]').click()");
+  await evaluate("Promise.all(document.querySelector('#paper-stage').getAnimations().map(a=>a.finished))");
   const old = await evaluate(
     "document.querySelector('#viewer-count').textContent",
   );
+  const [cx,cy] = await evaluate(`(() => {
+    const r = document.querySelector('#viewer-image').getBoundingClientRect();
+    return [r.left+r.width/2, r.top+r.height/2];
+  })()`);
+  await check(`document.elementFromPoint(${cx},${cy}).id==='viewer-image'`, "swipe begins on the displayed photo");
   await send("Input.dispatchTouchEvent", {
     type: "touchStart",
-    touchPoints: [{ x: 290, y: 350 }],
+    touchPoints: [{ x: cx, y: cy }],
   });
   await send("Input.dispatchTouchEvent", {
     type: "touchMove",
-    touchPoints: [{ x: 110, y: 355 }],
+    touchPoints: [{ x: cx-100, y: cy+5 }],
   });
   await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await pause(100);
-  assert.notEqual(
-    await evaluate("document.querySelector('#viewer-count').textContent"),
-    old,
-    "mobile swipe changes photo",
-  );
+  await waitForPhotoChange(old);
   console.log("PASS mobile swipe changes photo");
   await screenshot("mobile-lightbox.png");
   assert.deepEqual(errors, [], "No JavaScript exceptions");
