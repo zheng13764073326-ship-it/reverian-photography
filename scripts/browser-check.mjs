@@ -126,13 +126,13 @@ try {
     );
     if (await evaluate("document.querySelectorAll('[data-cover-frame]').length > 1")) {
       await check(
-        "document.querySelector('.editorial-cover').dataset.interval === '6000' && !document.querySelector('.cover-console, .cover-credit, .cover-player')",
-        `${width}: six-second cover rotation without the bottom toolbar`,
+        "document.querySelector('.editorial-cover').dataset.interval === '8000' && !document.querySelector('.cover-console, .cover-credit, .cover-player')",
+        `${width}: eight-second cover rotation without the bottom toolbar`,
       );
       if (mobile && !(await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"))) {
         await check("document.querySelector('.editorial-cover').hasAttribute('data-playing')", "cover starts automatically");
         await evaluate("window.initialCover = document.querySelector('.cover-layer:not([aria-hidden]) img').currentSrc");
-        await pause(8100);
+        await pause(Number(await evaluate("document.querySelector('.editorial-cover').dataset.interval")) + 2100);
         await check(
           "document.querySelector('.cover-layer:not([aria-hidden]) img').currentSrc !== window.initialCover",
           "cover advances without input",

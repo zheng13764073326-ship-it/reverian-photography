@@ -2,7 +2,7 @@ import type {Album, Settings} from '../lib/types';
 import {albumSequence} from '../lib/album-chapters';
 import {imageSet, imageUrl} from '../lib/images';
 
-export const coverInterval = 6000;
+export const coverInterval = 8000;
 
 interface Frame {
   album: string;

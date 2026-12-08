@@ -78,7 +78,7 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
  .cover-layer{overflow:hidden}
  .cover-layer[data-preparing]{visibility:hidden}
  .cover-shade{background:linear-gradient(90deg,rgb(7 18 12 / var(--shade)),transparent 72%),linear-gradient(180deg,#07100c99,transparent 23%,transparent 55%,#07100c44)}
- .editorial-cover .home-identity{z-index:1;inset:auto 40px clamp(88px,12svh,152px) max(40px,calc((100% - 1200px)/2));max-width:720px;text-align:left;text-shadow:none;pointer-events:none}
+ .editorial-cover .home-identity{z-index:1;inset:auto 40px clamp(64px,9svh,116px) max(40px,calc((100% - 1200px)/2));max-width:720px;text-align:left;text-shadow:none;pointer-events:none}
  /* Keep pause available to keyboard and screen-reader users without a toolbar. */
  .cover-playback{position:absolute;left:168px;bottom:2px;white-space:nowrap;font:14px/1.5 var(--sans);padding:10px 12px;color:#fffaf0;background:#14241fde;border-radius:24px;pointer-events:auto}
  .cover-playback:not(:focus-visible){clip-path:inset(50%);pointer-events:none}
@@ -109,7 +109,7 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
   @media(min-aspect-ratio: 9/16){.cover-layer[data-full-road] .cover-picture{height:100%;mask:none}.cover-layer[data-full-road] .hero-photo{object-fit:cover}}
   .cover-shade{background:linear-gradient(180deg,#08130d8c,transparent 24%,rgb(6 17 10 / calc(var(--shade) + .08)) 77%,#08130d59)}
   /* Anchor the whole title group near the lower edge, independent of phone height. */
-  .editorial-cover .home-identity{inset:auto 24px calc(clamp(68px,10svh,110px) + env(safe-area-inset-bottom,0px));max-width:none}
+  .editorial-cover .home-identity{inset:auto 24px calc(clamp(48px,7.5svh,84px) + env(safe-area-inset-bottom,0px));max-width:none}
   .editorial-cover .cover-eyebrow{font-size:11px;letter-spacing:.22em;margin-bottom:14px}
   .editorial-cover .home-identity h1{font-size:clamp(76px,24vw,152px);line-height:.95;letter-spacing:-.045em}
   .cover-note{margin-top:22px;max-width:360px}
@@ -120,7 +120,7 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
  @media(max-height:539px) and (orientation:landscape){
   .editorial-cover{min-height:426px}
 
-  .editorial-cover .home-identity{inset:auto 32px 69px;max-width:600px}
+  .editorial-cover .home-identity{inset:auto 32px clamp(53px,442px - 100svh,69px);max-width:600px}
   .editorial-cover .home-identity h1{font-size:88px}
   .editorial-cover .cover-eyebrow{font-size:11px;margin-bottom:8px}
   .cover-note{margin-top:12px}
