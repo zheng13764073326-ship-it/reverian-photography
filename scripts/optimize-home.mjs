@@ -7,6 +7,22 @@ import {pathToFileURL} from 'node:url';
 const attr=(tag,name)=>tag.match(new RegExp('\\s'+name+'="([^"]*)"'))?.[1];
 const safePath=(root,file)=>{const rel=relative(root,file);return rel&&!rel.startsWith('..')&&!isAbsolute(rel);};
 
+// A small copy of each later frame lets the cover dissolve on time even
+// while its responsive image is still in flight. The first photo is preloaded.
+async function prepareCoverPreviews(html,root) {
+  const frames = [...html.matchAll(/<span\b[^>]*\sdata-cover-frame\b[^>]*>/g)];
+  for (const [tag] of frames.slice(1)) {
+    const url = attr(tag,'data-url');
+    if (!url || !/^\/(?:_photos|images)\//.test(url)) continue;
+    const file = await realpath(resolve(root,'.'+url));
+    if (!safePath(root,file)) throw Error('Cover outside publish directory');
+    const preview = await sharp(await readFile(file)).resize({width:480,withoutEnlargement:true}).webp({quality:50}).toBuffer();
+    const src = 'data:image/webp;base64,'+preview.toString('base64');
+    html = html.replace(tag,()=>tag.slice(0,-1)+' data-preview="'+src+'">');
+  }
+  return html;
+}
+
 // Give the prints their own responsive sizes. The link still opens the full
 // photograph. A tiny copy behind each image also survives a failed request.
 async function preparePrints(html,root) {
@@ -86,6 +102,7 @@ export async function optimizeHome({dist,loader=join(import.meta.dirname,'home-i
     const desktop = !source ? hint(hero,'') : portrait === '(max-width: 800px) and (orientation: portrait)' ? hint(hero,'not all and '+portrait) : '';
     html=html.replace(/<meta\b[^>]*name="viewport"[^>]*>/,tag=>tag+mobile+desktop);
   }
+  html=await prepareCoverPreviews(html,root);
   html=await preparePrints(html,root);
   html=html.replace(/<img\b[^>]*>/g,tag=>{
     const src=attr(tag,'src');

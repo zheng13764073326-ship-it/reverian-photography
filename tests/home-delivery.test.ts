@@ -109,3 +109,22 @@ test('selected preview sources must stay in the published image directory',async
  await writeFile(join(f.dist,'index.html'),'<div data-print-source="https://example.invalid/a.webp"><img src="/a.webp"></div>');
  await assert.rejects(optimizeHome(f),/Expected local print source/);
 });
+
+test('later covers carry an inline preview while the original responsive image remains available',async t=>{
+ const f=await fixture(t);
+ await mkdir(join(f.dist,'_photos'));
+ const source=await sharp({create:{width:1200,height:800,channels:3,background:'#6197b4'}}).webp().toBuffer();
+ await writeFile(join(f.dist,'_photos/next.webp'),source);
+ const first='<span hidden data-cover-frame data-url="/_photos/first.webp"></span>';
+ const next='<span hidden data-cover-frame data-url="/_photos/next.webp" data-candidates="/_photos/next.webp 1200w"></span>';
+ await writeFile(join(f.dist,'index.html'),'<head></head><body>'+first+next+'</body>');
+ await optimizeHome(f);
+ const html=await readFile(join(f.dist,'index.html'),'utf8');
+ assert.ok(html.includes(first));
+ assert.ok(html.includes('data-candidates="/_photos/next.webp 1200w"'));
+ const previews=[...html.matchAll(/data-preview="data:image\/webp;base64,([^"]+)"/g)];
+ assert.equal(previews.length,1);
+ const meta=await sharp(Buffer.from(previews[0][1],'base64')).metadata();
+ assert.equal(meta.width,480);
+ assert.ok(Math.abs(meta.width!/meta.height!-1.5)<.01);
+});

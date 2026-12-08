@@ -72,7 +72,27 @@ export function setupCoverPlayer(hero: HTMLElement) {
     scene.append(layer);
     const image = layer.querySelector('img')!;
     const ready = image.decode().then(() => image.naturalWidth > 0, () => false);
-    return {index, layer, ready};
+    if (index === 0 || !data.preview || (image.complete && image.naturalWidth)) return {index, layer, ready};
+
+    // Both layers use the same crop and drift, so detail can resolve mid-slide
+    // without shifting the subject. Keep the preview if the request fails.
+    const preview = new Image();
+    preview.alt = '';
+    preview.className = 'hero-photo cover-focus cover-preview';
+    preview.style.cssText = image.style.cssText;
+    preview.src = data.preview;
+    layer.insertBefore(preview, layer.querySelector('.cover-shade'));
+    const previewReady = preview.decode().then(() => true, () => ready);
+    // A successful retry can also replace the preview after the initial decode failed.
+    image.addEventListener('load', () => {
+      if (!layer.isConnected || layer.hasAttribute('data-preparing') || reduced.matches) {
+        preview.remove();
+      } else {
+        const sharpen = preview.animate([{opacity: 1}, {opacity: 0}], {duration: 500, easing: 'ease-out'});
+        sharpen.onfinish = () => preview.remove();
+      }
+    }, {once: true});
+    return {index, layer, ready: previewReady};
   }
 
   function stage(index: number) {
