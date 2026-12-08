@@ -1,11 +1,9 @@
 /** One reversible timeline. Geometry is measured only when the layout changes. */
-export function setupHeroMotion(opening: HTMLElement, hero: HTMLElement, setPlayback: (atTop: boolean, controlsVisible: boolean) => void) {
+export function setupHeroMotion(opening: HTMLElement, hero: HTMLElement, setPlayback: (atTop: boolean, interactive: boolean) => void) {
   const run = hero.parentElement!;
   const scene = hero.querySelector<HTMLElement>('.cover-scene')!;
   const identity = hero.querySelector<HTMLElement>('.home-identity')!;
   const textLines = identity.querySelectorAll<HTMLElement>('.cover-eyebrow, h1, .cover-note-zh, .cover-note-en, .cover-browse');
-  const controls = hero.querySelector<HTMLElement>('.cover-console')!;
-  const hint = controls.querySelector<HTMLElement>('.cover-descend')!;
   const exhibition = opening.querySelector<HTMLElement>('.selected-hang')!;
   const heading = exhibition.querySelector<HTMLElement>('.section-heading')!;
   const subheads = heading.querySelectorAll<HTMLElement>('h2, .heading-action');
@@ -34,17 +32,11 @@ export function setupHeroMotion(opening: HTMLElement, hero: HTMLElement, setPlay
     if (previous === p) return;
     previous = p;
     const mobile = short.matches;
-    const chrome = phase(p, .07, .27);
-    const dismiss = phase(p, 0, .12);
-    fade(hint, 1 - dismiss, 0);
-    hint.inert = dismiss >= .99;
-    fade(controls, 1 - chrome, -18 * chrome);
     textLines.forEach((line, i) => {
       const delay = i * .014;
       const out = phase(p, .11 + delay, .30 + delay);
       fade(line, 1 - out, -(mobile ? 40 : 76) * out);
     });
-    controls.inert = chrome >= .99;
     identity.inert = p >= .345;
 
     // Keep the photograph undistorted. The inner layer owns its own camera movement.

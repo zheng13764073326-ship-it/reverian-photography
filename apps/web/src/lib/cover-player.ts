@@ -5,7 +5,7 @@ export function setupCoverPlayer(hero: HTMLElement) {
   const scene = hero.querySelector<HTMLElement>('.cover-scene')!;
   const first = scene.querySelector<HTMLElement>('.cover-layer')!;
   const road = first.querySelector('img')!;
-  const player = hero.querySelector<HTMLElement>('.cover-player');
+  const play = hero.querySelector<HTMLButtonElement>('.cover-playback');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const controller = new AbortController();
   const {signal} = controller;
@@ -16,20 +16,18 @@ export function setupCoverPlayer(hero: HTMLElement) {
   }
   road.addEventListener('load', canopy, {signal});
   canopy();
-  if (!player || frames.length < 2 || !hero.animate) return () => {};
+  if (frames.length < 2 || !hero.animate) return () => {};
 
-  const play = player.querySelector('button[data-play]')!;
-  const credit = hero.querySelector<HTMLAnchorElement>('.cover-credit')!;
   const duration = Number(hero.dataset.interval);
-  const clock = player.querySelector('.cover-track span')!.animate(
-    [{transform: 'scaleX(0)'}, {transform: 'scaleX(1)'}], {duration, fill:'both'}
-  );
-  clock.pause();
+  const dissolve = 1600;
+  // The departing photograph keeps drifting until the next one is fully opaque.
+  hero.style.setProperty('--cover-drift', (duration + dissolve) + 'ms');
+  // A targetless timeline preserves the remaining interval across scrolling and tab changes.
+  const clock = new Animation(new KeyframeEffect(null, [], duration), document.timeline);
   let active = 0;
   let current = first;
   let atTop = false;
-  let controlsVisible = false;
-  let manualFade = false;
+  let interactive = false;
   let paused = reduced.matches;
   let warmTimer = 0;
   let request = 0;
@@ -69,6 +67,7 @@ export function setupCoverPlayer(hero: HTMLElement) {
       shade.className = 'cover-shade';
       layer.append(picture, shade);
     }
+    layer.toggleAttribute('data-pull-back', index % 2 === 1);
     layer.setAttribute('data-preparing', '');
     layer.setAttribute('aria-hidden', 'true');
     scene.append(layer);
@@ -88,8 +87,7 @@ export function setupCoverPlayer(hero: HTMLElement) {
   function sync() {
     const running = atTop && !paused && !document.hidden;
     hero.toggleAttribute('data-playing', running);
-    play.toggleAttribute('data-paused', paused);
-    play.setAttribute('aria-label', paused ? '播放封面' : '暂停自动播放');
+    if (play) play.textContent = paused ? '继续轮播' : '暂停轮播';
     clearTimeout(warmTimer);
     if (!running || waiting) clock.pause();
     else {
@@ -100,13 +98,13 @@ export function setupCoverPlayer(hero: HTMLElement) {
       }, delay);
     }
     if (transition) {
-      if (document.hidden || !(manualFade ? controlsVisible : atTop)) transition.pause();
+      if (document.hidden) transition.pause();
       else transition.play();
     }
   }
 
   async function show(index: number, automatic = false) {
-    if (transition || !controlsVisible || document.hidden || index === active) return;
+    if (transition || !interactive || document.hidden || index === active) return;
     const ticket = ++request;
     waiting = true;
     sync();
@@ -115,7 +113,7 @@ export function setupCoverPlayer(hero: HTMLElement) {
     if (ticket !== request || signal.aborted) return;
     waiting = false;
     clock.currentTime = 0;
-    if (!decoded || !controlsVisible || document.hidden || (automatic && (paused || !atTop))) {
+    if (!decoded || !interactive || document.hidden || (automatic && (paused || !atTop))) {
       next.layer.remove();
       candidate = undefined;
       if (!decoded && automatic) {
@@ -134,22 +132,13 @@ export function setupCoverPlayer(hero: HTMLElement) {
     old.setAttribute('aria-hidden', 'true');
     current.removeAttribute('data-preparing');
     current.removeAttribute('aria-hidden');
-    manualFade = !atTop;
-    const simple = manualFade || reduced.matches;
-    current.toggleAttribute('data-revealing', !simple);
-    transition = current.animate([
-      {opacity:0, maskPosition:'100% 0%'},
-      {opacity:1, maskPosition:'0% 0%'}
-    ], {duration:simple ? 160 : 1180, easing:'cubic-bezier(.35,0,.2,1)'});
-    const data = frames[active];
-    credit.href = data.href!;
-    credit.title = data.title!;
-    credit.querySelector('[data-city]')!.textContent = data.city!;
-    credit.querySelector('[data-year]')!.textContent = data.year!;
-    hero.querySelector('[data-current]')!.textContent = String(active + 1).padStart(2, '0');
+    // Fade only the incoming layer. The previous frame stays opaque underneath.
+    transition = current.animate([{opacity: 0}, {opacity: 1}], {
+      duration: reduced.matches ? 0 : automatic ? dissolve : 480,
+      easing: 'ease-in-out',
+    });
     transition.onfinish = () => {
       old.remove();
-      current.removeAttribute('data-revealing');
       transition = undefined;
     };
     sync();
@@ -157,11 +146,9 @@ export function setupCoverPlayer(hero: HTMLElement) {
 
   const step = (delta: number) => show((active + delta + frames.length) % frames.length);
   clock.onfinish = () => { if (atTop && !paused && !document.hidden) void show(nextAuto, true); };
-  player.querySelector('[data-next]')!.addEventListener('click', () => step(1), {signal});
-  player.querySelector('[data-prev]')!.addEventListener('click', () => step(-1), {signal});
-  play.addEventListener('click', () => { paused = !paused; sync(); }, {signal});
+  play?.addEventListener('click', () => { paused = !paused; sync(); }, {signal});
   document.addEventListener('keydown', event => {
-    if (!controlsVisible || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!interactive || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.target !== document.body && event.target !== document.querySelector('main') && !hero.contains(event.target as Node)) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
@@ -186,19 +173,19 @@ export function setupCoverPlayer(hero: HTMLElement) {
   }, {signal});
   document.addEventListener('visibilitychange', sync, {signal});
   window.addEventListener('pagehide', event => {
-    controlsVisible = atTop = false;
+    interactive = atTop = false;
     sync();
     if (event.persisted) return;
     controller.abort();
     clock.cancel();
     transition?.cancel();
   }, {signal});
-  player.hidden = false;
+  if (play) play.hidden = false;
   sync();
-  return (top: boolean, interactive: boolean) => {
-    if (atTop === top && controlsVisible === interactive) return;
+  return (top: boolean, visible: boolean) => {
+    if (atTop === top && interactive === visible) return;
     atTop = top;
-    controlsVisible = interactive;
+    interactive = visible;
     sync();
   };
 }

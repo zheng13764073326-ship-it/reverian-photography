@@ -124,6 +124,21 @@ try {
       "document.querySelector('.hero-photo').naturalWidth>0",
       `${width}: cover image loaded`,
     );
+    if (await evaluate("document.querySelectorAll('[data-cover-frame]').length > 1")) {
+      await check(
+        "document.querySelector('.editorial-cover').dataset.interval === '6000' && !document.querySelector('.cover-console, .cover-credit, .cover-player')",
+        `${width}: six-second cover rotation without the bottom toolbar`,
+      );
+      if (mobile && !(await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"))) {
+        await check("document.querySelector('.editorial-cover').hasAttribute('data-playing')", "cover starts automatically");
+        await evaluate("window.initialCover = document.querySelector('.cover-layer:not([aria-hidden]) img').currentSrc");
+        await pause(8100);
+        await check(
+          "document.querySelector('.cover-layer:not([aria-hidden]) img').currentSrc !== window.initialCover",
+          "cover advances without input",
+        );
+      }
+    }
     const shelfPaths = await evaluate("Array.from(document.querySelectorAll('#albums .shelf-book'),a=>a.pathname)");
     assert.ok(shelfPaths.length > 0, "homepage has a photobook shelf");
     await check("document.querySelector('#albums .home-pill')?.pathname === '/albums/'", "homepage links to all albums");

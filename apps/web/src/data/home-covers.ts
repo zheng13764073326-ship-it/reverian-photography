@@ -2,20 +2,16 @@ import type {Album, Settings} from '../lib/types';
 import {albumSequence} from '../lib/album-chapters';
 import {imageSet, imageUrl} from '../lib/images';
 
-export const coverInterval = 8000;
+export const coverInterval = 6000;
 
 interface Frame {
   album: string;
   studio?: boolean;
-  href?: string;
   image?: {src: string; srcset?: string; width: number; height: number; alt: string};
   photoId?: string;
   focus?: string;
   mobile?: [number, number]; // horizontal and vertical position, in percent
   shade: number;
-  title?: string;
-  city?: string;
-  year?: string;
 }
 
 // Keep the Studio selection attached to its own entry when reordering the sequence.
@@ -54,10 +50,6 @@ export function homeCovers(settings: Settings, albums: Album[]) {
       fallback: image?.src ?? imageUrl(photo, 800),
       width: image?.width ?? photo.image.width, height: image?.height ?? photo.image.height,
       alt: image?.alt ?? photo.alt,
-      title: frame.title ?? image?.alt ?? photo.title,
-      city: frame.city ?? photo.location?.city ?? album?.city ?? '',
-      year: frame.year ?? (photo.takenAt || album?.date)?.slice(0, 4) ?? '',
-      href: frame.href ?? (album ? '/albums/' + album.slug + '/' : '/albums/'),
       focus: frame.focus ?? cover.focusX * 100 + '% ' + cover.focusY * 100 + '%',
       mobile: x + '% ' + y + '%', portrait,
       shade: frame.shade,
