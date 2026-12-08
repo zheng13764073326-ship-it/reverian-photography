@@ -2,7 +2,7 @@
 import guides from '../data/lab/guides.json';
 import GuideIllustration from './GuideIllustration.astro';
 import '../styles/photography-guides.css';
-const href=(id:string)=>id==='camera'?'/lab/guides/camera/':`/lab/?guide=${id}`;
+const [camera]=guides;
 const tools=[
   {index:'02',title:'AI 提示词库',description:'以摄影师的视角，把画面拆解成一眼可见的生成词。',action:'进入',href:'/lab/ai-prompts/',tab:'ai'},
   {index:'03',title:'火烧云预测',description:'输入城市，查看未来几天的朝霞与晚霞出现概率。',action:'查看',href:'/lab/?tab=sunset',tab:'sunset'},
@@ -11,58 +11,28 @@ const tools=[
 ];
 ---
 <div class="photography-guides" data-photography-guides>
-  <header class="pg-introduction">
-    <div class="pg-opening-copy">
-      <p class="pg-kicker">OPTICAL LAB // 01</p>
-      <h1>摄影指南</h1>
-      <p class="pg-intro">端起相机，你是否总会在画幅、焦段与一排排数字前停顿片刻？这里整理了四篇基础笔记，顺着从器材到成像的脉络展开：选一台愿意常带出门的机身，配一支趁手的镜头，再看清焦距里的空间变化与曝光中的明暗分寸。理解这些底层秩序，是为了让操作化作直觉，在光线刚好落下的那一刻，稳稳按下快门。</p>
-    </div>
-    <dl class="pg-guide-info">
-      <dt>适合读者</dt>
-      <dd>准备挑选第一台相机、计划升级器材，或希望理清拍摄底层逻辑的爱好者</dd>
-      <dt>内容编排</dt>
-      <dd><span class="pg-chapter-pair">01–02 相机选购与镜头搭配 ·</span> <span class="pg-chapter-pair">03–04 焦距视角与曝光控制</span></dd>
-    </dl>
-    <a class="pg-start-reading" href="/lab/guides/camera/">
-      <span class="pg-start-copy">
-        <span class="pg-start-label" aria-hidden="true">START / GUIDE 01</span>
-        <span>从第一篇《相机选购》开始阅读</span>
-      </span>
-      <span class="pg-start-arrow" aria-hidden="true">→</span>
+  <article id="guide-card-camera" class="pg-feature" aria-labelledby="lab-section-guides">
+    <header class="pg-copy">
+      <p class="pg-kicker">摄影指南 <span lang="en">CAMERA GUIDE</span></p>
+      <h1 id="lab-section-guides">{camera.title}</h1>
+      <p class="pg-intro">{camera.summary}也可以直接<a href={camera.href+'#budget'}>按预算选机</a>。</p>
+      <div class="pg-actions">
+        <a class="pg-primary" href={camera.href}>阅读指南 <span aria-hidden="true">→</span></a>
+        <a class="pg-finder" href={camera.href+'#finder'}>选机助手 <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <a class="pg-story" href={camera.href+'#my-camera-story'} aria-label="阅读我的选机经历，从第一台尼康 Z30 说起">
+      <GuideIllustration/>
+      <div class="pg-caption">
+        <span class="pg-model">Nikon Z30 <time datetime="2024-09">2024.09</time></span>
+        <span>我的选机经历 <span aria-hidden="true">↗</span></span>
+      </div>
     </a>
-  </header>
-  <nav class="pg-learning-path" id="guide-reading-path" aria-label="摄影指南阅读顺序">
-    <span class="pg-path-label">阅读顺序</span>
-    <ol>{guides.map(guide => <li>
-      <a href={`#guide-card-${guide.id}`} data-guide-scroll><span>{guide.index}</span> <span>{guide.title}</span></a>
-    </li>)}</ol>
-  </nav>
-  <section class="pg-catalog" id="guide-catalog" aria-labelledby="lab-section-guides" tabindex="-1">
-    <div class="pg-section-heading"><h2 id="lab-section-guides">专题目录</h2><p>FIELD NOTES / 04 GUIDES</p></div>
-    <div class="pg-guide-grid">
-      {guides.map(guide=><a class="pg-card" id={`guide-card-${guide.id}`} href={href(guide.id)} data-guide={guide.id==='camera'?undefined:guide.id} aria-haspopup={guide.id==='camera'?undefined:'dialog'} aria-controls={guide.id==='camera'?undefined:'lab-reader'} aria-labelledby={`guide-title-${guide.id}`}>
-        <div class="pg-stage">
-          <div class="pg-stage-labels"><span>{guide.tag}</span>{guide.id==='camera'&&<span class="pg-start-badge"><span>START HERE · </span>从这里开始</span>}</div>
-          <GuideIllustration id={guide.id}/>
-        </div>
-        <div class="pg-card-copy">
-          <span class="pg-card-index">GUIDE {guide.index}</span>
-          <h3 id={`guide-title-${guide.id}`}>{guide.title}</h3>
-          <p class="pg-card-summary">{guide.summary}</p>
-          <ul>{guide.benefits.map(benefit=><li>{benefit}</li>)}</ul>
-          <div class="pg-card-footer"><span>{guide.value}</span><span class="pg-read-link">开始阅读 <span aria-hidden="true">↗</span></span></div>
-        </div>
-      </a>)}
-    </div>
-  </section>
+  </article>
   <section class="pg-tools" aria-labelledby="pg-tools-title">
-    <div class="pg-section-heading"><h2 id="pg-tools-title">实验室里的其他工具</h2><p>看完原理，去用工具拍出下一张好照片。</p></div>
+    <div class="pg-section-heading"><h2 id="pg-tools-title">实验室里的其他工具</h2></div>
     <div class="pg-tools-grid">{tools.map(tool=><a class="pg-tool-card" href={tool.href} data-lab-link={tool.tab} data-lab-label={tool.title}>
       <span class="pg-tool-index">OPTICAL LAB // {tool.index}</span><h3>{tool.title}</h3><p>{tool.description}</p><span class="pg-tool-action">{tool.action} <span aria-hidden="true">↗</span></span>
     </a>)}</div>
   </section>
 </div>
-<script>
-  import {setupPhotographyGuides} from '../lib/photography-guides';
-  document.querySelectorAll<HTMLElement>('[data-photography-guides]').forEach(setupPhotographyGuides);
-</script>

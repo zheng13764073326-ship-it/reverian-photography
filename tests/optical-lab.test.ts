@@ -1,3 +1,4 @@
+import {guideLandingUrl} from '../apps/web/src/lib/photography-guides.ts';
 import {dateAt} from '../apps/web/src/lib/local-time.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -54,11 +55,29 @@ test('weather requests abort on timeout and reject HTTP failures',async()=>{
   await assert.rejects(fetchForecast(city,slow,15),/timed out/);
   await assert.rejects(fetchForecast(city,(async()=>new Response('',{status:429})) as typeof fetch),/429/);
 });
-test('guide outlines and AI studies include real source/artwork pairs',async()=>{
+test('the only photography guide links directly to the full camera article',async()=>{
   const guides=JSON.parse(await readFile(new URL('guides.json',dataDir),'utf8'));
-  assert.deepEqual(guides.map((g:any)=>g.title),['相机选购','镜头搭配','焦距与视角','曝光控制']);
-  assert.equal(new Set(guides.map((g:any)=>g.id)).size,4);
-  for(const guide of guides){assert.ok(guide.summary&&guide.tag&&guide.readTime);assert.ok(guide.content.length>=3);assert.ok(guide.content.every((section:any)=>section.heading&&section.points.length));}
+  assert.equal(guides.length,1);
+  assert.equal(guides[0].id,'camera');
+  assert.equal(guides[0].title,'相机选购');
+  assert.equal(guides[0].href,'/lab/guides/camera/');
+  assert.ok(guides[0].summary);
+  assert.ok((await stat(new URL('../../pages/lab/guides/camera.astro',dataDir))).isFile());
+});
+
+test('legacy guide bookmarks land on the single guide without losing unrelated URL state',()=>{
+  const url=(path:string)=>new URL(path,'https://reverian.cc');
+  for(const id of ['lens','focal-length','exposure']){
+    const old=url('/lab/?guide='+id+'&via=archive#guide-card-'+id);
+    assert.equal(guideLandingUrl(old)?.href,url('/lab/?via=archive').href);
+  }
+  assert.equal(guideLandingUrl(url('/lab/#guide-reading-path'))?.href,url('/lab/').href);
+  assert.equal(guideLandingUrl(url('/lab/#guide-card-camera')),undefined);
+  assert.equal(guideLandingUrl(url('/lab/guides/camera/#finder')),undefined);
+  assert.equal(guideLandingUrl(url('/lab/ai-prompts/?q=night')),undefined);
+});
+
+test('AI studies include real source/artwork pairs',async()=>{
   const prompts=JSON.parse(await readFile(new URL('prompts.json',dataDir),'utf8'));
   assert.ok(prompts.length>0);
   assert.equal(new Set(prompts.map((p:any)=>p.id)).size,prompts.length);

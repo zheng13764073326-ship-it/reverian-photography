@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import PhotographyGuides from './PhotographyGuides.astro';
-import guides from '../data/lab/guides.json';
 import AICreations from '../components/AICreations.astro';
 import DarkroomCritique from '../components/DarkroomCritique.astro';
 import SunsetObservatory from '../components/SunsetObservatory.astro';
@@ -22,10 +21,6 @@ import '../styles/ai-creations.css';
     </header>
     <section id="lab-panel-guides" class="lab-panel" aria-labelledby="lab-section-guides" data-lab-panel="guides" hidden={isAI}>
       <PhotographyGuides/>
-      {guides.filter(guide=>guide.id!=='camera').map(guide=><template data-guide-template={guide.id} data-title={guide.title} data-index={guide.index} data-tag={guide.tag}>
-        <p class="lab-reader-intro">{guide.summary}</p><p class="lab-outline-label">指南大纲 · 内容与实拍对照持续补充</p>
-        {guide.content.map(section=><section><h3>{section.heading}</h3><ul>{section.points.map(point=><li>{point}</li>)}</ul></section>)}
-      </template>)}
     </section>
 
     <section id="lab-panel-ai" class="lab-panel" aria-labelledby="lab-section-ai" data-lab-panel="ai" hidden={!isAI}>
@@ -36,12 +31,7 @@ import '../styles/ai-creations.css';
       <SunsetObservatory/>
     </section>
     <section id="lab-panel-critique" class="lab-panel" aria-labelledby="lab-section-critique" data-lab-panel="critique" hidden><DarkroomCritique/></section>
-    <noscript><p class="lab-noscript">请开启 JavaScript，以使用栏目导航、阅读指南、天气观测和AI 评片。</p></noscript>
-    <dialog id="lab-reader" class="lab-reader" aria-labelledby="lab-reader-title">
-      <header><span data-reader-index>GUIDE</span><button type="button" data-reader-close autofocus aria-label="关闭指南">关闭 ×</button></header>
-      <div class="lab-reader-scroll" tabindex="0"><p class="lab-eyebrow" data-reader-tag></p><h2 id="lab-reader-title"></h2><div data-reader-body></div></div>
-      <footer>REVERIAN // OPTICAL LAB</footer>
-    </dialog>
+    <noscript><p class="lab-noscript">请开启 JavaScript，以使用天气观测、AI 评片和提示词筛选。</p></noscript>
   </div>
 </Base>
 <script>

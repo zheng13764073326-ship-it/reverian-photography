@@ -1,3 +1,4 @@
+import {guideLandingUrl} from './photography-guides';
 import {setupAICreations} from './ai-creations';
 import {AI_PROMPTS_PATH,PROMPT_SEARCH_THRESHOLD,matchesPromptSearch} from './ai-prompt-catalog';
 import introductions from '../data/lab/introductions.json';
@@ -80,6 +81,10 @@ export function setupOpticalLab(root:HTMLElement) {
     filter(filters.some(button=>button.dataset.promptFilter===use)?use!:'all');
     // Keep shared query URLs working while presenting a clean, canonical AI path.
     if(activeTab==='ai')writeLocation(true);
+    if(activeTab==='guides'){
+      const landing=guideLandingUrl(new URL(location.href));
+      if(landing)history.replaceState(history.state,'',landing);
+    }
   }
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
@@ -96,59 +101,6 @@ export function setupOpticalLab(root:HTMLElement) {
   root.querySelector('[data-prompt-search-clear]')!.addEventListener('click',()=>{query='';search.value='';filter(category);writeLocation(true);search.focus();});
   root.querySelector('[data-prompt-reset]')!.addEventListener('click',()=>{query='';search.value='';filter('all',true);});
 
-  const reader=root.querySelector<HTMLDialogElement>('#lab-reader')!;
-  const templates=[...root.querySelectorAll<HTMLTemplateElement>('[data-guide-template]')];
-  let returnFocus:HTMLElement|null=null,overflow='',readerGuide:string|null=null;
-  function openGuide(id:string,trigger:HTMLElement|null=null){
-    const template=templates.find(item=>item.dataset.guideTemplate===id);
-    if(!template)return;
-    root.querySelector('[data-reader-index]')!.textContent='GUIDE '+template.dataset.index;
-    root.querySelector('[data-reader-tag]')!.textContent=template.dataset.tag!;
-    root.querySelector('#lab-reader-title')!.textContent=template.dataset.title!;
-    root.querySelector('[data-reader-body]')!.replaceChildren(template.content.cloneNode(true));
-    readerGuide=id;
-    if(!reader.open){
-      returnFocus=trigger||root.querySelector<HTMLElement>(`#guide-card-${id}`);
-      overflow=document.body.style.overflow;document.body.style.overflow='hidden';
-      reader.showModal();
-    }
-    root.querySelector('.lab-reader-scroll')!.scrollTop=0;
-  }
-  function syncGuideReader(){
-    const id=new URL(location.href).searchParams.get('guide');
-    if(activeTab==='guides'&&templates.some(item=>item.dataset.guideTemplate===id))openGuide(id!);
-    else if(reader.open){readerGuide=null;reader.close();}
-  }
-  function requestReaderClose(){
-    // An in-page open adds one history entry; closing returns to the exact prior URL.
-    if(history.state?.labGuide===readerGuide)history.back();
-    else reader.close();
-  }
-  root.querySelectorAll<HTMLAnchorElement>('[data-guide]').forEach(link=>link.addEventListener('click',event=>{
-    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    const id=link.dataset.guide!;
-    if(!templates.some(item=>item.dataset.guideTemplate===id))return;
-    event.preventDefault();
-    const url=new URL(link.href,location.href);
-    history.pushState({labGuide:id},'',url);
-    openGuide(id,link);
-  }));
-  root.querySelector('[data-reader-close]')!.addEventListener('click',requestReaderClose);
-  reader.addEventListener('cancel',event=>{event.preventDefault();requestReaderClose();});
-  let outsideDown=false;
-  const outside=(event:MouseEvent)=>{const rect=reader.getBoundingClientRect();return event.target===reader&&(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom);};
-  reader.addEventListener('pointerdown',event=>{outsideDown=outside(event);});
-  reader.addEventListener('click',event=>{if(outsideDown&&outside(event))requestReaderClose();outsideDown=false;});
-  reader.addEventListener('close',()=>{
-    if(reader.open)return;
-    document.body.style.overflow=overflow;
-    const url=new URL(location.href);
-    if(readerGuide&&url.searchParams.get('guide')===readerGuide){
-      url.searchParams.delete('guide');history.replaceState(null,'',url);
-    }
-    readerGuide=null;
-    if(returnFocus&&!returnFocus.closest('[hidden]'))returnFocus.focus({preventScroll:true});
-  });
-  window.addEventListener('popstate',()=>{aiGallery.close();restore();syncGuideReader();});
-  restore();syncGuideReader();
+  window.addEventListener('popstate',()=>{aiGallery.close();restore();});
+  restore();
 }
