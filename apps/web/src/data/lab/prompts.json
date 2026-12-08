@@ -871,8 +871,8 @@
       "昼夜",
       "风景"
     ],
-    "description": "把同一处风景上下对照。上面留住按下快门的瞬间，下面用一道道竖线排开从黎明到入夜的光。",
-    "prompt": "创作目标：以我上传的照片制作一张 3:4 竖版时间切片海报。上下两幅各占一半，在中线处直接相接。上方保留拍摄时的光线，下方在同一处风景里呈现一整天的变化。若上传多张照片，请分别输出。\n原图依据：两幅使用相同的机位、取景范围和透视，主体的数量、大小、姿态和位置保持一致。上半幅只做轻微调色。若需补足画幅，沿原有环境自然延展，尽量给天空留出空间。若原图是插画，保留原有画风。\n画面语言：只将下半幅等分成 12–16 道竖条，每条都取自完整画面的对应位置。从左到右依次呈现黎明的冷蓝、清晨的粉金、明亮的正午、橙红的黄昏、蓝调时刻和夜色。把原片的光线留在其中一道，随时间改变阴影方向和亮度。若有建筑，让窗灯在入夜后逐渐亮起。\n约束：相邻竖条的明暗和色彩有清晰的硬边，景物轮廓在交界处连续对齐。不重复或错开主体，不用平滑渐变代替时间切片。上半幅不分条，不加分隔线、边框、文字或水印。",
+    "description": "从黎明的冷蓝到入夜的灯火，把同一处风景的一天排进一张照片里。",
+    "prompt": "创作目标：以我上传的照片创作一张 3:2 横版时间切片摄影作品。把从黎明到深夜的光线变化放进同一幅风景里。若上传多张照片，请分别输出，每张只呈现一个完整场景。\n原图依据：保留原片的机位、透视和地平线，主体的位置、大小、数量和姿态保持不变。需要适配横幅时，沿原有环境自然延展，给天空留出足够的空间。若参考图是插画，沿用原有画风。\n画面语言：将整幅画面从左到右等分为 12–16 道贯穿顶端与底边的竖条。每一条只呈现原场景中对应位置的景物，光线依次经过黎明的冷蓝、清晨的粉金、明亮的正午、橙红的黄昏、蓝调时刻和夜色。让其中一道保留拍摄时的光线，其余各道随时刻改变阴影方向和亮度。若有建筑，让窗灯在入夜后逐渐亮起。\n约束：相邻竖条的色彩和明暗有清晰的硬边，景物轮廓在交界处连续对齐。不重复或错开主体，不用平滑渐变代替切片。只输出单幅成片，不做上下拼图或原片对照，不加分隔线、边框、文字和水印。",
     "style": "光影竖线",
     "index": "11",
     "createdAt": "2026-12-08",
@@ -880,9 +880,9 @@
     "generator": "OpenAI image_gen",
     "usage": {
       "mode": "上传参考图 + 发送提示词",
-      "ratio": "3:4",
+      "ratio": "3:2",
       "models": "多模态图生图（支持参考图输入）",
-      "note": "适合有开阔天空和清晰轮廓的横幅照片。上传多张时，每张单独成图。"
+      "note": "适合天空开阔、轮廓清楚的风景照。一次上传多张时，每张单独出图。"
     },
     "examples": [
       {
@@ -902,16 +902,16 @@
           "albumHref": "/albums/dalian-2025/"
         },
         "artwork": {
-          "src": "/images/ai-creations/time-slices-1-artwork.webp",
-          "preview": "/images/ai-creations/time-slices-1-artwork_thumb.webp",
-          "srcset": "/images/ai-creations/time-slices-1-artwork_thumb.webp 800w, /images/ai-creations/time-slices-1-artwork.webp 1086w",
+          "src": "/images/ai-creations/time-slices-1-panorama.webp",
+          "preview": "/images/ai-creations/time-slices-1-panorama_thumb.webp",
+          "srcset": "/images/ai-creations/time-slices-1-panorama_thumb.webp 800w, /images/ai-creations/time-slices-1-panorama.webp 1086w",
           "width": 1086,
-          "height": 1448,
-          "alt": "同一座大连跨海大桥，上方是海雾中的日景，下方用竖条呈现一天的光。"
+          "height": 724,
+          "alt": "大连海湾和跨海大桥连成一幅横向全景，光线沿竖条从清晨过渡到夜晚。"
         },
         "sourceLabel": "大连 · 海湾之上",
         "sourceHref": "/albums/dalian-2025/#photo-dalian-2025-1226",
-        "thumbnail": "/images/ai-creations/time-slices-1_mini.webp"
+        "thumbnail": "/images/ai-creations/time-slices-1-panorama_mini.webp"
       },
       {
         "original": {
@@ -930,16 +930,16 @@
           "albumHref": "/albums/guangzhou-riverbank-2026/"
         },
         "artwork": {
-          "src": "/images/ai-creations/time-slices-2-artwork.webp",
-          "preview": "/images/ai-creations/time-slices-2-artwork_thumb.webp",
-          "srcset": "/images/ai-creations/time-slices-2-artwork_thumb.webp 800w, /images/ai-creations/time-slices-2-artwork.webp 1086w",
+          "src": "/images/ai-creations/time-slices-2-panorama.webp",
+          "preview": "/images/ai-creations/time-slices-2-panorama_thumb.webp",
+          "srcset": "/images/ai-creations/time-slices-2-panorama_thumb.webp 800w, /images/ai-creations/time-slices-2-panorama.webp 1086w",
           "width": 1086,
-          "height": 1448,
-          "alt": "广州塔与古塔上下对照，下半幅从清晨的冷蓝过渡到城市灯火。"
+          "height": 724,
+          "alt": "广州塔和江岸建筑贯穿同一幅时间切片，右侧楼群渐次亮灯。"
         },
         "sourceLabel": "广州 · 江畔双塔",
         "sourceHref": "/albums/guangzhou-riverbank-2026/#photo-guangzhou-2026-05989",
-        "thumbnail": "/images/ai-creations/time-slices-2_mini.webp"
+        "thumbnail": "/images/ai-creations/time-slices-2-panorama_mini.webp"
       }
     ]
   },
@@ -957,8 +957,8 @@
       "胶片",
       "纪实"
     ],
-    "description": "上半页保留完整的场景，下半页用一张小小的拍立得，单独留下最想记住的细节。",
-    "prompt": "创作目标：把我上传的照片排成一张 3:4 竖版即时成像摄影页。上半页是一张铺满宽度的横幅照片，下半页在大片白色留白中放一张小拍立得。可选文字为 [一句短语] 和 [地点 · 日期]，未填写的部分留白。\n原图依据：保留原片的人物、动作、环境和自然光线。上方用完整场景交代当时的氛围，尽量在主体一侧留出空间。下方从同一瞬间选取一个有辨识度的局部，保留与上图对应的神态、方向和细节。\n画面语言：两幅照片用一致的暖灰色调、柔和反差和轻微颗粒表现即时相纸的质感，亮处略有泛光。小相纸竖放在下半页中央，宽约整页的三分之一，三边窄、底边宽，略微倾斜，纸边有很轻的投影。若填写了文字，用小号打字机字体把短语放在留白区左上角，地点和日期放在右下角。\n约束：下半页保持干净平整，四周留足空白。不要放大相纸填满版面，不添加其他照片、标题、贴纸、道具或水印。不推测地点与时间，不把括号里的占位文字印在画面上。",
+    "description": "把照片收进一张经典白边拍立得。窗光轻轻掠过亮面相纸，宽底边留给日后想写下的话。",
+    "prompt": "创作目标：把我上传的照片做成一张经典白边拍立得的实物摄影图。用 3:2 横幅，从正上方拍摄一张竖放在暖白背景上的相纸。整幅画面里只出现这一张相纸。可选配文为 [一句短语]，未填写时底边留白。\n原图依据：从原片中选出最想保留的瞬间，裁成接近正方形的画幅。保留主体的身份、动作、视线和彼此的位置，保留能交代环境的细节。若主体靠近边缘，可顺着背景适当延展，避免截断人物或拉伸画面。\n画面语言：参照经典 Polaroid i-Type 相纸，外框约宽 88 毫米、高 107 毫米，成像区约宽 79 毫米、高 77 毫米。上边与左右两边窄而均匀，下方留出约四分之一纸高的宽白边。相纸居中略微倾斜，约占整幅画面高度的八成，纸边薄而挺，有轻柔的接触阴影。照片呈暖灰色，反差柔和。让一束窗光斜掠过光滑的透明膜面，在一角形成清晰可见、向内渐淡的亮泽，纸边接住细微高光。若填写短语，用小号打字机字体排在底边。\n约束：反光只落在相纸表面，避开主体，保留照片的色彩和细节。不加发光描边、星芒或镜头光斑，不做粗糙纸纹和厚卡纸效果。不做上下拼图，不另放原片、相框、贴纸、手或其他道具，不印出占位文字或水印。",
     "style": "拍立得留白",
     "index": "12",
     "createdAt": "2026-12-08",
@@ -966,9 +966,9 @@
     "generator": "OpenAI image_gen",
     "usage": {
       "mode": "上传参考图 + 发送提示词",
-      "ratio": "3:4",
+      "ratio": "3:2",
       "models": "多模态图生图（支持参考图输入）",
-      "note": "可填写 [一句短语] 和 [地点 · 日期]。两处都留空时，生成无字版。"
+      "note": "画面比例为 3:2，相纸竖放。可选填 [一句短语]，留空时保留干净的白边。"
     },
     "examples": [
       {
@@ -988,16 +988,16 @@
           "albumHref": "/albums/singapore-2026/"
         },
         "artwork": {
-          "src": "/images/ai-creations/instant-print-1-artwork.webp",
-          "preview": "/images/ai-creations/instant-print-1-artwork_thumb.webp",
-          "srcset": "/images/ai-creations/instant-print-1-artwork_thumb.webp 800w, /images/ai-creations/instant-print-1-artwork.webp 1086w",
-          "width": 1086,
-          "height": 1448,
-          "alt": "骑手驶过彩色百叶窗，下半页用一张小拍立得留住他经过的瞬间。"
+          "src": "/images/ai-creations/instant-print-1-gloss.webp",
+          "preview": "/images/ai-creations/instant-print-1-gloss_thumb.webp",
+          "srcset": "/images/ai-creations/instant-print-1-gloss_thumb.webp 800w, /images/ai-creations/instant-print-1-gloss.webp 1536w",
+          "width": 1536,
+          "height": 1024,
+          "alt": "一张亮面拍立得记录骑手经过新加坡彩窗的瞬间，白色宽底边留空。"
         },
         "sourceLabel": "新加坡 · 彩窗下的骑手",
         "sourceHref": "/albums/singapore-2026/#photo-singapore-2026-08",
-        "thumbnail": "/images/ai-creations/instant-print-1_mini.webp"
+        "thumbnail": "/images/ai-creations/instant-print-1-gloss_mini.webp"
       },
       {
         "original": {
@@ -1016,16 +1016,16 @@
           "albumHref": "/albums/zhoushan-2026/"
         },
         "artwork": {
-          "src": "/images/ai-creations/instant-print-2-artwork.webp",
-          "preview": "/images/ai-creations/instant-print-2-artwork_thumb.webp",
-          "srcset": "/images/ai-creations/instant-print-2-artwork_thumb.webp 800w, /images/ai-creations/instant-print-2-artwork.webp 1086w",
-          "width": 1086,
-          "height": 1448,
-          "alt": "海边两人牵着狗，白色留白中央的相纸放大了浅水边的身影。"
+          "src": "/images/ai-creations/instant-print-2-gloss.webp",
+          "preview": "/images/ai-creations/instant-print-2-gloss_thumb.webp",
+          "srcset": "/images/ai-creations/instant-print-2-gloss_thumb.webp 800w, /images/ai-creations/instant-print-2-gloss.webp 1536w",
+          "width": 1536,
+          "height": 1024,
+          "alt": "一张白边拍立得里，两个人和小狗停在舟山海边，光泽映在相纸表面。"
         },
         "sourceLabel": "舟山 · 海边散步",
         "sourceHref": "/albums/zhoushan-2026/#photo-zhoushan-2026-dsc08074",
-        "thumbnail": "/images/ai-creations/instant-print-2_mini.webp"
+        "thumbnail": "/images/ai-creations/instant-print-2-gloss_mini.webp"
       }
     ]
   },
