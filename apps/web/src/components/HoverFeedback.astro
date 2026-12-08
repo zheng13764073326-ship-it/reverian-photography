@@ -16,7 +16,7 @@
  function paint(){
   frame=0;
   const target=document.elementFromPoint(x,y);
-  if(!enabled.matches||!target||target.closest('dialog[open],input,textarea,select,[contenteditable="true"]')){hide();return;}
+  if(!enabled.matches||!target||target.closest('dialog[open],input,textarea,select,[contenteditable="true"],[data-reel-scroll]')){hide();return;}
   const link=target.closest('a,button,summary,[role="button"]');
   const photo=target.closest('a[data-lightbox]');
   const album=target.closest('.album-card-link,.drift-card');

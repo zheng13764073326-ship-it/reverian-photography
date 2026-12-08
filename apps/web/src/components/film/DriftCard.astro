@@ -1,33 +1,50 @@
 ---
 import issue from '../../data/film/drift-01.json';
+interface Props {manual?: boolean}
+const {manual=false}=Astro.props;
+const Card=manual?'div':'a';
+const Row=manual?'a':'div';
+const href='/film/spring-drift-2026/';
 const rows=[[35,9,22,11,34,28],[10,36,19,23,33,12]].map(ids=>ids.map(id=>issue.photos.find(photo=>photo.id===id)!));
 ---
-<div class="film-reel" data-film-reel>
- <a class="drift-card" href="/film/spring-drift-2026/" aria-label="进入暗房，翻阅春日胶片漂流">
-  {rows.map((photos,row)=><div class="reel-row" aria-hidden="true">
-   <div class:list={['reel-track',{'reel-reverse':row===1}]}>
-    {[0,1].map(()=> <div class="reel-copy">
+<div class="film-reel" data-film-reel data-manual={manual||undefined}>
+ <Card class="drift-card" href={manual?undefined:href} aria-label={manual?undefined:'进入暗房，翻阅春日胶片漂流'}>
+  {rows.map((photos,row)=><Row class:list={['reel-row',{'reel-band':!manual}]} data-reel-scroll={manual||undefined}
+    href={manual?href:undefined} draggable={manual?'false':undefined} aria-hidden={manual?undefined:'true'}
+    aria-label={manual?`第 ${row+1} 排胶片，可左右滑动或用方向键浏览，点击进入春日胶片漂流`:undefined}>
+   <div class:list={['reel-track',{'reel-moving':!manual,'reel-reverse':!manual&&row===1,'reel-band':manual}]}>
+    {(manual?[0]:[0,1]).map(()=> <div class="reel-copy">
      {photos.map(photo=><figure class:list={['reel-frame',{'reel-frame-portrait':photo.height>photo.width}]} style={`--frame-ratio:${photo.width/photo.height}`}>
-      <span class="reel-image"><img src={photo.preview} srcset={photo.srcset} sizes="(max-width:600px) 240px, 340px" width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async"/></span>
+      <span class="reel-image"><img src={photo.preview} srcset={photo.srcset} sizes="(max-width:600px) 240px, 340px" width={photo.width} height={photo.height} alt={photo.alt} draggable={manual?'false':undefined} loading="lazy" decoding="async"/></span>
       <figcaption><span>{String(photo.number).padStart(2,'0')}A</span><span>SILVER HALIDE <span class="reel-arrow">▸</span></span></figcaption>
      </figure>)}
     </div>)}
    </div>
-  </div>)}
- </a>
- <button class="reel-toggle" type="button" aria-label="暂停胶片滚动" aria-pressed="false" title="暂停胶片滚动">
+  </Row>)}
+ </Card>
+ {!manual&&<button class="reel-toggle" type="button" aria-label="暂停胶片滚动" aria-pressed="false" title="暂停胶片滚动">
   <svg class="reel-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10M13 5v10"/></svg>
   <svg class="reel-play" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 5 8 5-8 5Z"/></svg>
- </button>
+ </button>}
 </div>
 <style>
  .film-reel{position:relative;margin:0 0 32px;--reel-height:clamp(164px,17vw,232px);--reel-gap:14px;--reel-gold:#c7a065}
  .drift-card{display:block;color:var(--reel-gold)}
- .reel-row{position:relative;overflow:hidden;background:#1c1b18;padding:25px 0 31px;isolation:isolate}
+ .reel-row{display:block;position:relative;overflow:hidden;background:#1c1b18;isolation:isolate}
+ .reel-band{position:relative;padding:25px 0 31px}
  .reel-row+.reel-row{margin-top:12px}
- .reel-row::before,.reel-row::after{content:'';position:absolute;inset-inline:0;height:10px;z-index:1;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 10px,#f2f0e9 10px 19px,transparent 19px 29px);opacity:.9}
- .reel-row::before{top:7px}.reel-row::after{bottom:7px}
- .reel-track{display:flex;width:max-content;animation:film-travel 72s linear infinite;animation-play-state:paused;will-change:transform}
+ .reel-band::before,.reel-band::after{content:'';position:absolute;inset-inline:0;height:10px;z-index:1;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 10px,#f2f0e9 10px 19px,transparent 19px 29px);opacity:.9}
+ .reel-band::before{top:7px}.reel-band::after{bottom:7px}
+ .reel-track{display:flex;width:max-content}
+ .reel-moving{animation:film-travel 72s linear infinite;animation-play-state:paused;will-change:transform}
+ /* The perforations and the photographs travel together under the pointer. */
+ [data-reel-scroll]{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none}
+ [data-reel-scroll]::-webkit-scrollbar{display:none}
+ [data-reel-scroll]:focus-visible{outline:2px solid #aa7d42;outline-offset:3px}
+ [data-reel-scroll] .reel-copy{padding-left:var(--reel-gap)}
+ [data-reel-scroll][data-dragging]{cursor:grabbing}
+ [data-reel-scroll][data-dragging] img{animation:none!important;transform:none!important}
+
  .reel-reverse{animation-direction:reverse;animation-duration:80s}
  .reel-copy{display:flex;gap:var(--reel-gap);padding-right:var(--reel-gap);flex-shrink:0}
  /* Caption text must not widen portrait frames beyond the photograph. */
@@ -47,10 +64,56 @@ const rows=[[35,9,22,11,34,28],[10,36,19,23,33,12]].map(ids=>ids.map(id=>issue.p
  @media(hover:hover){.drift-card:hover .reel-track{animation-play-state:paused}}
  @keyframes film-travel{to{transform:translateX(-50%)}}
  @media(max-width:600px){.film-reel{--reel-height:154px;--reel-gap:10px}.reel-row+.reel-row{margin-top:10px}.reel-frame figcaption{font-size:8px;letter-spacing:.07em}.reel-toggle{right:8px;width:34px;height:34px}}
- @media(prefers-reduced-motion:reduce){.reel-track{animation:none;transform:none;will-change:auto}.reel-copy:nth-child(2){display:none}.reel-row{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#9c8155 #1c1b18}.reel-toggle{display:none}}
+ @media(prefers-reduced-motion:reduce){.reel-track{animation:none;transform:none;will-change:auto}.reel-copy:nth-child(2){display:none}.reel-row:not([data-reel-scroll]){overflow-x:auto;scrollbar-width:thin;scrollbar-color:#9c8155 #1c1b18}.reel-toggle{display:none}}
 </style>
 <script>
- document.querySelectorAll<HTMLElement>('[data-film-reel]').forEach(reel=>{
+ document.querySelectorAll<HTMLElement>('[data-reel-scroll]').forEach(row=>{
+  // Touch and trackpads use native scrolling, including vertical page gestures.
+  let drag:{id:number;x:number;left:number}|undefined;
+  let dragged=false;
+  row.addEventListener('pointerdown',event=>{
+   dragged=false;
+   if(event.pointerType!=='mouse'||event.button!==0||!event.isPrimary)return;
+   drag={id:event.pointerId,x:event.clientX,left:row.scrollLeft};
+   row.setPointerCapture(event.pointerId);
+  });
+  row.addEventListener('pointermove',event=>{
+   if(!drag||event.pointerId!==drag.id)return;
+   const distance=event.clientX-drag.x;
+   if(!dragged&&Math.abs(distance)<5)return;
+   if(!dragged){
+    dragged=true;
+    row.setAttribute('data-dragging','');
+   }
+   row.scrollLeft=drag.left-distance;
+  });
+  const release=(event:PointerEvent)=>{
+   if(drag?.id!==event.pointerId)return;
+   drag=undefined;
+   row.removeAttribute('data-dragging');
+  };
+  row.addEventListener('pointerup',release);
+  row.addEventListener('pointercancel',release);
+  row.addEventListener('lostpointercapture',release);
+  row.addEventListener('click',event=>{
+   if(dragged&&event.detail!==0)event.preventDefault();
+   dragged=false;
+  });
+  row.addEventListener('keydown',event=>{
+   if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+   if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+   event.preventDefault();
+   const frames=[...row.querySelectorAll<HTMLElement>('.reel-frame')];
+   const max=row.scrollWidth-row.clientWidth;
+   const stops=frames.map(frame=>Math.min(max,frame.offsetLeft-frames[0].offsetLeft));
+   const left=event.key==='Home'?0:event.key==='End'?max:event.key==='ArrowRight'
+    ? stops.find(x=>x>row.scrollLeft+1)??max
+    : stops.reverse().find(x=>x<row.scrollLeft-1)??0;
+   row.scrollTo({left,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  });
+ });
+
+ document.querySelectorAll<HTMLElement>('[data-film-reel]:not([data-manual])').forEach(reel=>{
   const button=reel.querySelector<HTMLButtonElement>('.reel-toggle')!;
   reel.dataset.paused='false';
   let visible=false;

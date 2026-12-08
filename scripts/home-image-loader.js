@@ -59,7 +59,17 @@
       }
     }
     const onApproach = entries => {
-      for (const entry of entries) if (entry.isIntersecting) load(entry.target, entry.boundingClientRect.width);
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        // Once a strip is in view, prepare its small thumbnails for a fast swipe.
+        const strip = !saveData && entry.target.closest('[data-reel-scroll]');
+        if (strip) {
+          strip.querySelectorAll('img[data-deferred-image]').forEach(image => {
+            image.loading = 'eager';
+            load(image);
+          });
+        } else load(entry.target, entry.boundingClientRect.width);
+      }
     };
     const margin = heroSettled ? 200 : 0;
     observer = new IntersectionObserver(onApproach, {rootMargin: margin+'px'});

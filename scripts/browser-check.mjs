@@ -139,6 +139,14 @@ try {
         );
       }
     }
+    await check(
+      "document.querySelectorAll('#film [data-reel-scroll]').length===2 && !document.querySelector('#film .reel-toggle')",
+      `${width}: film preview has two manual strips`,
+    );
+    await check(
+      "Array.from(document.querySelectorAll('#film [data-reel-scroll]')).every(row=>row.scrollWidth>row.clientWidth && row.querySelectorAll('.reel-frame').length===6 && getComputedStyle(row.querySelector('.reel-track')).animationName==='none')",
+      `${width}: film previews can scroll without autoplay or duplicates`,
+    );
     const shelfPaths = await evaluate("Array.from(document.querySelectorAll('#albums .shelf-book'),a=>a.pathname)");
     assert.ok(shelfPaths.length > 0, "homepage has a photobook shelf");
     await check("document.querySelector('#albums .home-pill')?.pathname === '/albums/'", "homepage links to all albums");
