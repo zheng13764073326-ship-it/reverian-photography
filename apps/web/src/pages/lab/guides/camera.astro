@@ -1,11 +1,14 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import CameraImage from '../../../components/guides/CameraImage.astro';
-import {guide,guideCameras as cameras,sensorNames,chapters,deviceLabel,headings} from '../../../data/guide01CameraData';
+import {priceLabel} from '../../../data/camera-kits';
+import {guide,budgetCards,guideCameras as cameras,sensorNames,chapters,deviceLabel,headings} from '../../../data/guide01CameraData';
 import {questions} from '../../../lib/camera-finder';
 import '../../../styles/camera-guide.css';
 const defaultSensor = 'FullFrame';
-const firstTierCount = cameras.filter(c=>c.placements.some(p=>p.budgetTier===guide.budgets[0].id)).length;
+const defaultTier='1k-3k';
+const tiers=guide.budgets.map(t=>({...t,...budgetCards(t.id)}));
+const firstTierCount=tiers.find(t=>t.id===defaultTier)!.count;
 const checkGroups=[['after','微单与单反'],['gimbal','口袋云台相机'],['action','运动相机']];
 const commonCount=guide.checklist.filter(item=>item.group==='before').length;
 const defaultChecks=commonCount+guide.checklist.filter(item=>item.group==='after').length;
@@ -42,14 +45,14 @@ const defaultChecks=commonCount+guide.checklist.filter(item=>item.group==='after
        <div aria-live="polite" aria-atomic="true">
         <p class="cg-kicker">你的选择方向</p>
         <h3 data-finder-type></h3>
-        <p data-finder-models></p>
+        <ol data-finder-models aria-label="三套相机推荐"></ol>
         <p data-finder-reason></p>
         <p class="cg-caution" data-finder-caution></p>
        </div>
        <a data-finder-jump href="#budget">查看预算建议 ↓</a>
       </div>
      </div>
-     <p class="cg-small">选择后即时更新。预算包括镜头和必要配件，合适的选择也可以低于预算。</p>
+     <p class="cg-small">整套估价含所列镜头、供电和存储。参考 2026 年 12 月行情，成交价随渠道和成色浮动。</p>
     </section>
 
     <section id="types" class="cg-section" aria-labelledby="types-heading">
@@ -118,7 +121,7 @@ const defaultChecks=commonCount+guide.checklist.filter(item=>item.group==='after
 
     <section id="budget" class="cg-section" aria-labelledby="budget-heading">
      <p class="cg-kicker">{headings.budget}</p><h2 id="budget-heading">按预算缩小范围</h2>
-     <div class="cg-budget-tabs" aria-label="设备预算">{guide.budgets.map((t,i)=><a href={'#budget-'+t.id} data-budget-link={t.id} aria-current={i===0?'true':undefined}>{t.label}</a>)}</div>
+     <div class="cg-budget-tabs" aria-label="设备预算">{guide.budgets.map(t=><a href={'#budget-'+t.id} data-budget-link={t.id} aria-current={t.id===defaultTier?'true':undefined}>{t.label}</a>)}</div>
      <div class="cg-filters" data-camera-filters>
       <div class="cg-condition" role="group" aria-label="购买成色">{[['all','全部'],['new','全新'],['used','二手']].map(([id,label],i)=><>{i>0&&<span aria-hidden="true">/</span>}<button type="button" data-condition={id} aria-pressed={id==='all'}>{label}</button></>)}</div>
       <div class="cg-filter-result">
@@ -126,21 +129,35 @@ const defaultChecks=commonCount+guide.checklist.filter(item=>item.group==='after
        <span class="cg-result-count" data-camera-count role="status" aria-live="polite">{firstTierCount} 款</span>
       </div>
      </div>
-     {guide.budgets.map((tier,i)=><div id={'budget-'+tier.id} data-budget-panel={tier.id} hidden={i!==0}>
+     {tiers.map((tier,i)=><div id={'budget-'+tier.id} data-budget-panel={tier.id} hidden={tier.id!==defaultTier}>
       <div class="cg-budget-intro"><p class="cg-kicker">BUDGET / 0{i+1}</p><h3>{tier.title}</h3><p>{tier.strategy}</p></div>
-      {i<4?<>
-       <div class="cg-camera-grid">{cameras.flatMap(camera=>camera.placements.filter(p=>p.budgetTier===tier.id).map(placement=><article class="cg-camera-card" data-camera-card data-condition-value={placement.condition} data-has-evf={String(camera.hasEVF)} data-camera-id={camera.id}>
+      <div class="cg-camera-grid">{tier.offers.map(({id,kit,camera,name,type,hasEVF})=>
+       <article class="cg-camera-card" data-camera-card data-kit-id={id} data-price={kit.price} data-condition-value={kit.condition} data-has-evf={String(hasEVF)} data-camera-id={kit.model}>
+        {camera&&<div class="cg-camera-display"><CameraImage camera={camera}/><span class="cg-condition-label">{kit.condition==='new'?'全新':'二手'}</span><span class="cg-format-label">{sensorNames[camera.sensor]}</span></div>}
+        <div class:list={['cg-camera-copy',{'cg-text-kit':!camera}]}>
+         <p class="cg-camera-type">{!camera&&(kit.condition==='new'?'全新 · ':'二手 · ')}{type}</p>
+         <h4>{name}</h4>
+         <p class="cg-kit-price">约 {priceLabel(kit.price)}</p>
+         <p class="cg-alias">{kit.bundle}</p>
+         <p class="cg-camera-summary">{kit.benefit}</p>
+        </div>
+       </article>)}</div>
+      {tier.others.length>0&&<div data-more-bodies>
+       <h4>更多机型参考</h4>
+       <p class="cg-small">以下可换镜头相机按单机身划分预算，另购镜头和配件需单独计价。</p>
+       <div class="cg-camera-grid">{tier.others.map(({camera,placement})=><article class="cg-camera-card" data-camera-card data-condition-value={placement.condition} data-has-evf={String(camera.hasEVF)} data-camera-id={camera.id}>
         <div class="cg-camera-display"><CameraImage camera={camera}/><span class="cg-condition-label">{placement.condition==='new'?'全新':'二手'}</span><span class="cg-format-label">{sensorNames[camera.sensor]}</span></div>
         <div class="cg-camera-copy"><p class="cg-camera-type">{deviceLabel(camera)}{placement.edition && ' · '+placement.edition}</p><h4>{camera.name}</h4>{camera.alias&&<p class="cg-alias">{camera.alias}</p>}<p class="cg-camera-summary">{placement.summary}</p><p class="cg-caution">留意 · {placement.caution}</p></div>
-       </article>))}</div>
+       </article>)}</div>
+      </div>}
        <p class="cg-empty" data-empty hidden>这一组合没有候选机型。试试取消取景器限制，或切回“全部”。</p>
-      </>:<>
+      {tier.id==='12k+'&&<>
        <div class="cg-table-wrap" tabindex="0" role="region" aria-label="高预算系统对照表，可横向滚动"><table><thead><tr><th>品牌</th><th>代表系统 / 机型方向</th><th>核心场景</th></tr></thead><tbody>{tier.flagships?.map(row=><tr>{row.map((cell,j)=>j===0?<th>{cell}</th>:<td>{cell}</td>)}</tr>)}</tbody></table></div>
        <h4 class="cg-principles-heading">高预算，先问五个问题</h4><ol class="cg-principles">{tier.principles?.map(p=><li>{p}</li>)}</ol>
       </>}
       <aside class="cg-budget-caution" aria-label="本档留意">
        <span>本档留意</span>
-       <div><p>{tier.caution}</p>{i===0&&<p>偏爱口袋机，也可以看看旧款 1 英寸卡片机。试机时让镜头伸缩几次，再检查屏幕和电池。</p>}</div>
+       <div><p>{tier.caution}</p>{tier.id==='1k-3k'&&<p>偏爱口袋机，也可以看看旧款 1 英寸卡片机。试机时让镜头伸缩几次，再检查屏幕和电池。</p>}</div>
       </aside>
      </div>)}
     </section>
@@ -188,7 +205,13 @@ const defaultChecks=commonCount+guide.checklist.filter(item=>item.group==='after
      <p class="cg-closing">{guide.closing}</p>
      <a class="cg-revisit" href="#finder">回到选机助手 ↑</a>
     </section>
-    <details class="cg-sources"><summary>规格核对与图片来源<span class="cg-disclosure-icon" aria-hidden="true"></span></summary><p>口袋云台和运动相机采用本站绘制的器材示意图。其他产品照片来自品牌档案、Broadway Camera 与 Leica Store Miami。系列机型的照片下方标有图示型号。</p><ul>
+    <details class="cg-sources"><summary>价格参考、规格核对与图片来源<span class="cg-disclosure-icon" aria-hidden="true"></span></summary><p>口袋云台和运动相机采用本站绘制的器材示意图。其他产品照片来自品牌档案、Broadway Camera 与 Leica Store Miami。系列机型的照片下方标有图示型号。</p><ul>
+     <li><a href="https://www.bjnews.com.cn/detail/1794983415129290.html" target="_blank" rel="noopener">新京报 · 大疆套装调价 ↗</a></li>
+     <li><a href="https://post.smzdm.com/p/arzd5grq/" target="_blank" rel="noopener">Pocket 4 二手标准套装行情 ↗</a></li>
+     <li><a href="https://post.smzdm.com/p/anv5e790/" target="_blank" rel="noopener">奥林巴斯二手机身行情 ↗</a></li>
+     <li><a href="https://post.smzdm.com/p/a959gvvp/" target="_blank" rel="noopener">富士 X 系列二手机身行情 ↗</a></li>
+     <li><a href="https://store.dji.com/cn/product/osmo-action-6?set_region=CN" target="_blank" rel="noopener">大疆商城 · Osmo Action 6 骑行套装 ↗</a></li>
+     <li><a href="https://store.dji.com/cn/product/osmo-360-adventure-combo?set_region=CN" target="_blank" rel="noopener">大疆商城 · Osmo 360 畅拍套装 ↗</a></li>
      <li><a href="https://www.dji.com/osmo-pocket-3/specs" target="_blank" rel="noopener">DJI Osmo Pocket 3 官方规格 ↗</a></li>
      <li><a href="https://www.dji.com/uk/osmo-pocket-4/specs?set_region=GB" target="_blank" rel="noopener">DJI Osmo Pocket 4 官方规格 ↗</a></li>
      <li><a href="https://www.dji.com/osmo-action-5-pro/specs" target="_blank" rel="noopener">DJI Osmo Action 5 Pro 官方规格 ↗</a></li>

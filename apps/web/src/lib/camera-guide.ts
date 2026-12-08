@@ -1,3 +1,4 @@
+import {kits,priceLabel} from '../data/camera-kits';
 import {recommendCamera, type Answers} from './camera-finder';
 
 export function setupCameraGuide(root:HTMLElement){
@@ -23,7 +24,6 @@ export function setupCameraGuide(root:HTMLElement){
  let tier='1k-3k',condition='all';
  const panels=all<HTMLElement>('[data-budget-panel]'),conditions=all<HTMLButtonElement>('[data-condition]');
  const evf=root.querySelector<HTMLInputElement>('[data-evf]')!;
- const filters=root.querySelector<HTMLElement>('[data-camera-filters]')!;
  const countLabel=root.querySelector<HTMLElement>('[data-camera-count]')!;
  function filter(){
   const models=new Set<string>();
@@ -34,6 +34,8 @@ export function setupCameraGuide(root:HTMLElement){
     card.hidden=(condition!=='all' && card.dataset.conditionValue!==condition) || (evf.checked && card.dataset.hasEvf!=='true');
     if(!card.hidden)models.add(card.dataset.cameraId!);
    }
+   const more=panel.querySelector<HTMLElement>('[data-more-bodies]');
+   if(more)more.hidden=!more.querySelector('[data-camera-card]:not([hidden])');
    const empty=panel.querySelector<HTMLElement>('[data-empty]');
    if(empty)empty.hidden=models.size>0;
   }
@@ -49,7 +51,6 @@ export function setupCameraGuide(root:HTMLElement){
     if(link.parentElement?.classList.contains('cg-budget-tabs'))revealInStrip(link,link.parentElement);
    }else link.removeAttribute('aria-current');
   }
-  filters.hidden=id==='12k+';
   filter();
  }
  function fromHash(){resetOrder();let id=location.hash.slice(1);try{id=decodeURIComponent(id);}catch{return;}if(id.startsWith('budget-'))selectTier(id.slice(7));}
@@ -65,18 +66,30 @@ export function setupCameraGuide(root:HTMLElement){
   const result=recommendCamera(answers.map(field=>field.value) as Answers);
   const tierLink=root.querySelector<HTMLAnchorElement>(`.cg-budget-tabs [data-budget-link="${result.tier}"]`)!;
   const panel=panels.find(p=>p.dataset.budgetPanel===result.tier)!;
-  recommendations=result.models.map(id=>panel.querySelector<HTMLElement>(`[data-camera-id="${id}"]`)!);
-  const names=recommendations.map(card=>
-   card.querySelector('h4')!.textContent+(result.rental?'':card.dataset.conditionValue==='used'?'（二手）':'')
-  );
+  recommendations=result.kits.map(id=>panel.querySelector<HTMLElement>(`[data-kit-id="${id}"]`)!);
   root.querySelector('[data-finder-type]')!.textContent=result.type;
-  root.querySelector('[data-finder-models]')!.textContent=(result.rental?'试租参考 · ':'')+names.join('、');
+  const rows=result.kits.map((id,index)=>{
+   const kit=kits[id];
+   const row=document.createElement('li');
+   row.dataset.model=kit.model;
+   row.dataset.price=String(kit.price);
+   row.dataset.offer=id;
+   const name=document.createElement('strong');
+   name.textContent=recommendations[index].querySelector('h4')!.textContent;
+   const price=document.createElement('span');
+   price.textContent='约 '+priceLabel(kit.price);
+   const detail=document.createElement('small');
+   detail.textContent=(kit.condition==='used'?'二手':'全新')+' · '+kit.bundle;
+   row.append(name,price,detail);
+   return row;
+  });
+  root.querySelector('[data-finder-models]')!.replaceChildren(...rows);
   root.querySelector('[data-finder-reason]')!.textContent=result.reason;
   root.querySelector('[data-finder-caution]')!.textContent='留意 · '+result.caution;
   jump.href=tierLink.hash;
-  jump.textContent=(result.rental||!names.length?'了解起步预算 · ':'查看 ')+tierLink.textContent+' 档 ↓';
+  jump.textContent='查看 '+tierLink.textContent+' 档 ↓';
  }
- answers.forEach(field=>field.addEventListener('change',()=>{resetOrder();updateFinder()}));
+ answers.forEach(field=>field.addEventListener('change',()=>{resetOrder();updateFinder();selectTier(jump.hash.slice('#budget-'.length))}));
  updateFinder();
  window.addEventListener('pageshow',updateFinder);
  all<HTMLAnchorElement>('[data-budget-link],[data-finder-jump]').forEach(link=>link.addEventListener('click',event=>{
