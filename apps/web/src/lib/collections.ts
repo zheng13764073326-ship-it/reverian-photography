@@ -26,6 +26,9 @@ export interface GalleryFrame {
   aspectRatio?: string;
   alt?: string;
   fullSrc?: string;
+  smallSrc?: string;
+  /** When two species share a photograph, keep each name with its translation. */
+  otherBird?: {name: string; english: string};
   seriesId?: string;
   layoutSpan?: string;
   featured?: boolean;

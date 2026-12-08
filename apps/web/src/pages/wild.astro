@@ -10,7 +10,7 @@ const intro = '在人类的刻度之外，凝视另一种心跳与羽翼。';
 const {photos} = await getContent();
 const published = new Map(photos.map(photo => [photo.id, photo]));
 const frames = entries.flatMap<GalleryFrame>(entry => {
-  if (entry.src) return [{...entry, src: entry.src}];
+  if (entry.src) return [{...entry, src: entry.src, alt: entry.category === 'living-portraits' ? entry.title : entry.caption}];
   const photo = entry.photoId && published.get(entry.photoId);
   if (!photo) return [];
   return [{...entry, alt: photo.alt, src: imageUrl(photo, 1200),
@@ -20,6 +20,6 @@ const frames = entries.flatMap<GalleryFrame>(entry => {
 <Base title="万物生灵" description={intro} collection>
   <CollectionGallery kind="wild" number="03" title="万物生灵" english="WILD ENCOUNTERS"
     intro={intro} translation="Beyond human scales—quiet encounters with wings, fins, and untamed gazes."
-    filters={[{id:'all',label:'ALL'},{id:'birds',label:'BIRDS'},{id:'beneath-the-blue',label:'BENEATH THE BLUE'},{id:'living-portraits',label:'LIVING PORTRAITS'}]}
+    filters={[{id:'all',label:'精选'},{id:'birds',label:'鸟类'},{id:'beneath-the-blue',label:'海洋动物'},{id:'living-portraits',label:'动物肖像'}]}
     frames={frames} chapters={chapters}/>
 </Base>

@@ -74,3 +74,34 @@ test('aerial sequences retain wide/half/half rhythm after each category filter',
   assert.equal(frameGeometry({aspectRatio:'2:3'}).padding,150);
   for(const aspectRatio of ['0:3','-1:2','1:NaN','3:2:1','landscape'])assert.throws(()=>frameGeometry({aspectRatio}),/Invalid frame/);
 });
+
+test('Mandai plates keep all thirty photographs, translated names and separate marine and bird sequences', async()=>{
+  const plates=wild.filter(frame=>frame.seriesId==='mandai');
+  assert.equal(plates.length,30);
+  const marine=plates.filter(frame=>frame.category==='beneath-the-blue');
+  assert.deepEqual(marine.map(frame=>frame.id).sort(),['mandai-dsc02803','mandai-dsc02851']);
+  assert.equal(plates.filter(frame=>frame.category==='birds').length,28);
+  assert.equal(new Set(plates.map(frame=>'src' in frame && frame.fullSrc)).size,30);
+  for(const frame of plates){
+    assert.equal(frame.title.includes('企鹅'),frame.category==='beneath-the-blue');
+    assert.match(frame.metaLeft,/[A-Za-z]/);
+    assert.ok(frame.caption && 'src' in frame && frame.smallSrc);
+    for(const asset of [frame.smallSrc,frame.src,frame.fullSrc]){
+      assert.ok((await stat(new URL('../apps/web/public'+asset,import.meta.url))).isFile());
+    }
+  }
+  for(const id of ['mandai-dsc03184','mandai-dsc03226']){
+    assert.ok(plates.find(frame=>frame.id===id)?.otherBird?.english);
+  }
+});
+
+test('wildlife layouts keep smaller photographs in pairs between full-width plates',()=>{
+  for(const category of ['all','birds','beneath-the-blue']){
+    let pending=false;
+    for(const frame of selectWildFrames(wild,category,chapterIds)){
+      if(frame.layoutSpan==='half') pending=!pending;
+      else assert.equal(pending,false,frame.id);
+    }
+    assert.equal(pending,false,category);
+  }
+});

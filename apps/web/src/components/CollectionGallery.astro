@@ -17,7 +17,8 @@ interface Props {
 const {kind, number, title, english, intro, translation, filters, frames, chapters = []} = Astro.props;
 const wild = kind === 'wild';
 const initial = wild ? selectWildFrames(frames, 'all', []) : frames;
-const firstPage = new Set(wild ? initial.slice(0, 12) : initial);
+const initialOrder = new Map(initial.map((frame, index) => [frame, index+1]));
+const chapterIds = chapters.map(chapter=>chapter.id);
 const frameCount = String(initial.length).padStart(2,'0');
 ---
 <section class:list={['collection container',`collection-${kind}`]} data-collection={kind} aria-labelledby="collection-title">
@@ -33,29 +34,43 @@ const frameCount = String(initial.length).padStart(2,'0');
   </header>
   <div class="collection-toolbar">
     <div class="collection-filters" role="group" aria-label={`${title}分类筛选`}>
-      {filters.map(filter => <button type="button" data-filter={filter.id} aria-pressed={filter.id==='all'?'true':'false'} aria-controls="collection-frames">{filter.label}</button>)}
+      {filters.map(filter => <button type="button" data-filter={filter.id} aria-pressed={filter.id==='all'?'true':'false'} aria-controls="collection-frames">{filter.label}{wild && <span class="filter-total">{String(selectWildFrames(frames, filter.id, chapterIds).length).padStart(2,'0')}</span>}</button>)}
     </div>
-    <output class="collection-count" aria-live="polite" aria-atomic="true">{String(firstPage.size).padStart(2,'0')}{firstPage.size < initial.length && ` / ${initial.length}`} FRAMES</output>
+    <output class="collection-count" aria-live="polite" aria-atomic="true">{frameCount} FRAMES</output>
   </div>
   <div id="collection-frames">
     <div class="collection-frames" data-flat>
     {frames.map((frame, index) => {
       const {aspectRatio, width, height, padding} = frameGeometry(frame);
-      const serial = String(index + 1).padStart(2,'0');
-      return <figure class:list={['collection-frame',{'frame-wide':frame.layout==='wide' || frame.layoutSpan==='full'}]}
-        hidden={!firstPage.has(frame)} data-series={frame.seriesId} data-featured={frame.featured?.toString()}
-        data-frame-id={frame.id} data-download-code={frame.src ? photoDownloadCode(kind + '/' + frame.id) : undefined} data-category={frame.category} data-title={frame.title}
+      const serial = String(initialOrder.get(frame) ?? index+1).padStart(2,'0');
+      const bird = wild && (frame.category==='birds' || frame.category==='beneath-the-blue');
+      const subject = frame.otherBird ? frame.title+'、'+frame.otherBird.name : frame.title;
+      const englishName = frame.otherBird ? frame.metaLeft+' · '+frame.otherBird.english : frame.metaLeft;
+      const sizes = frame.layoutSpan==='full' ? '(max-width: 800px) 100vw, (max-width: 1280px) 67vw, 806px' : '(max-width: 767px) 100vw, (max-width: 1280px) 50vw, 588px';
+      return <figure class:list={['collection-frame',{'frame-wide':frame.layout==='wide' || frame.layoutSpan==='full','wild-plate':bird}]}
+        hidden={!initialOrder.has(frame)} data-series={frame.seriesId} data-featured={frame.featured?.toString()}
+        data-frame-id={frame.id} data-download-code={frame.src ? photoDownloadCode(kind + '/' + frame.id) : undefined} data-category={frame.category} data-title={subject}
+        data-english={bird ? englishName : undefined}
         data-detail={wild ? frame.caption : frame.meta} data-full={frame.fullSrc}
         data-ratio={aspectRatio} data-width={width} data-height={height} data-serial={serial}>
-        <button type="button" class="frame-surface" style={`--frame-padding:${padding}%`} aria-label={`预览 ${frame.title}${frame.src?'':' · 未曝光胶片'}`} aria-haspopup="dialog">
+        <button type="button" class="frame-surface" style={`--frame-padding:${padding}%`} aria-label={`预览 ${subject}${frame.src?'':' · 未曝光胶片'}`} aria-haspopup="dialog">
           {!frame.src && <span class="frame-placeholder" aria-hidden="true">
             <span class="frame-corner">{number} / {serial}</span>
             <span class="frame-mark">FRAME {serial}<span>// {aspectRatio} · PENDING</span></span>
             <span class="frame-edge">UNEXPOSED FILM</span>
           </span>}
-          {frame.src && <img class="collection-image" src={frame.src} alt={frame.alt || frame.title} width={width} height={height} loading="lazy" decoding="async"/>}
+          {frame.src && <img class="collection-image" src={frame.src}
+            srcset={frame.smallSrc ? `${frame.smallSrc} 720w, ${frame.src} 1200w` : undefined}
+            sizes={frame.smallSrc ? sizes : undefined} alt={bird ? subject+'。'+(frame.alt || frame.caption || '') : frame.alt || frame.title} width={width} height={height} loading="lazy" decoding="async"/>}
         </button>
-        <figcaption class="frame-footnote"><span>{wild ? frame.metaLeft : frame.meta}</span><span>{wild ? frame.metaRight : serial}</span></figcaption>
+        {bird ? <figcaption class="species-label">
+          <span class="plate-locator"><span class="plate-number" aria-hidden="true">{serial}</span>{frame.metaRight}</span>
+          <span class="species-names">
+            <span class="species-pair"><strong>{frame.title}</strong><em lang="en">{frame.metaLeft}</em></span>
+            {frame.otherBird && <span class="species-pair"><strong>{frame.otherBird.name}</strong><em lang="en">{frame.otherBird.english}</em></span>}
+          </span>
+          {frame.layoutSpan==='full' && <span class="plate-note">{frame.caption}</span>}
+        </figcaption> : <figcaption class="frame-footnote"><span>{wild ? frame.metaLeft : frame.meta}</span><span>{wild ? frame.metaRight : serial}</span></figcaption>}
       </figure>;
     })}
     </div>
@@ -69,15 +84,13 @@ const frameCount = String(initial.length).padStart(2,'0');
   </div>
   <p class="collection-empty" hidden={initial.length > 0}>这一卷还在整理中。</p>
   <div class="collection-end">
-    <span data-roll-end>{firstPage.size < initial.length ? 'CONTINUED' : 'END OF ROLL'} // {frameCount} FRAMES</span>
-    {kind==='wild' && <button type="button" class="collection-load" disabled aria-describedby="collection-load-note">加载更多 <span lang="en">· LOAD MORE</span></button>}
-    {kind==='wild' && <small id="collection-load-note">新的相遇，等待曝光。</small>}
+    <span data-roll-end>END OF ROLL // {frameCount} FRAMES</span>
   </div>
   <dialog class="collection-viewer" aria-labelledby="collection-viewer-title">
     <header class="collection-viewer-head"><span>{english} // <span data-preview-count></span></span><PhotoDownload/><button type="button" data-preview-close autofocus aria-label="关闭预览">关闭 ×</button></header>
     <div class="collection-viewer-stage" role="img" aria-label="未曝光胶片预览"></div>
     <footer class="collection-viewer-foot">
-      <div><h2 id="collection-viewer-title"></h2><p data-preview-detail></p></div>
+      <div><h2 id="collection-viewer-title"></h2><em lang="en" data-preview-english hidden></em><p data-preview-detail></p></div>
       <div class="collection-viewer-controls"><button type="button" data-preview-prev aria-label="上一张">←</button><button type="button" data-preview-next aria-label="下一张">→</button></div>
     </footer>
   </dialog>

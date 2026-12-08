@@ -14,24 +14,27 @@ export function setupCollectionGallery(root: HTMLElement) {
   const chapterIds = chapters.map(chapter => chapter.id);
   const filters = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
   const count = root.querySelector<HTMLOutputElement>('.collection-count')!;
-  const more = root.querySelector<HTMLButtonElement>('.collection-load');
   const end = root.querySelector<HTMLElement>('[data-roll-end]')!;
   const empty = root.querySelector<HTMLElement>('.collection-empty')!;
   const dialog = root.querySelector<HTMLDialogElement>('.collection-viewer')!;
   const setDownload = bindPhotoDownload(dialog);
   const stage = root.querySelector<HTMLElement>('.collection-viewer-stage')!;
   const title = root.querySelector<HTMLElement>('#collection-viewer-title')!;
+  const english = root.querySelector<HTMLElement>('[data-preview-english]')!;
   const detail = root.querySelector<HTMLElement>('[data-preview-detail]')!;
   const counter = root.querySelector<HTMLElement>('[data-preview-count]')!;
   const previous = root.querySelector<HTMLButtonElement>('[data-preview-prev]')!;
   const next = root.querySelector<HTMLButtonElement>('[data-preview-next]')!;
-  let category = 'all', limit = more ? 12 : Infinity, current = 0;
+  let category = 'all', current = 0;
   let visible = frames, returnFocus: HTMLElement | null = null, previousOverflow = '';
 
   function update() {
     const chapterView = wild && category === 'living-portraits';
-    const all = wild ? selectWildFrames(frames, category, chapterIds) : selectFrames(frames, category);
-    visible = chapterView ? all : all.slice(0, limit);
+    visible = wild ? selectWildFrames(frames, category, chapterIds) : selectFrames(frames, category);
+    visible.forEach(({element}, index) => {
+      const number = element.querySelector('.plate-number');
+      if (number) number.textContent = String(index+1).padStart(2,'0');
+    });
     const shown = new Set(visible);
     frames.forEach(frame => {frame.element.hidden = !shown.has(frame);});
     flat.hidden = chapterView;
@@ -42,10 +45,10 @@ export function setupCollectionGallery(root: HTMLElement) {
     }
     if (wild && !chapterView) flat.append(...visible.map(frame => frame.element));
     filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
-    count.textContent = `${String(visible.length).padStart(2, '0')}${visible.length < all.length ? ` / ${all.length}` : ''} FRAMES`;
-    empty.hidden = all.length !== 0;
-    end.textContent = `${visible.length < all.length ? 'CONTINUED' : 'END OF ROLL'} // ${String(all.length).padStart(2, '0')} FRAMES`;
-    if (more) more.disabled = visible.length >= all.length;
+    const total = String(visible.length).padStart(2, '0');
+    count.textContent = `${total} FRAMES`;
+    empty.hidden = visible.length !== 0;
+    end.textContent = `END OF ROLL // ${total} FRAMES`;
   }
 
   function readLocation() {
@@ -53,25 +56,17 @@ export function setupCollectionGallery(root: HTMLElement) {
     const value = wild && requested === 'portraits' ? 'living-portraits'
       : wild && requested === 'beneath' ? 'beneath-the-blue' : requested;
     category = filters.some(button => button.dataset.filter === value) ? value! : 'all';
-    limit = more ? 12 : Infinity;
     update();
   }
   filters.forEach(button => button.addEventListener('click', () => {
     if (category === button.dataset.filter) return;
     category = button.dataset.filter!;
-    limit = more ? 12 : Infinity;
     const url = new URL(location.href);
     if (category === 'all') url.searchParams.delete('category');
     else url.searchParams.set('category', category);
     history.pushState(null, '', url);
     update();
   }));
-  more?.addEventListener('click', () => {
-    const oldLength = visible.length;
-    limit += 12;
-    update();
-    visible[oldLength]?.element.querySelector<HTMLButtonElement>('button')?.focus();
-  });
   window.addEventListener('popstate', () => {if (dialog.open) dialog.close(); readLocation();});
   readLocation();
 
@@ -84,11 +79,14 @@ export function setupCollectionGallery(root: HTMLElement) {
     const frame = visible[current].element;
     const ratio = Number(frame.dataset.width) / Number(frame.dataset.height);
     const style = getComputedStyle(dialog);
-    const availableWidth = Math.max(1, dialog.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+    const sideBySide = style.display === 'grid';
+    const sidebar = root.querySelector<HTMLElement>('.collection-viewer-foot')!;
+    const availableWidth = Math.max(1, dialog.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      - (sideBySide ? sidebar.offsetWidth + parseFloat(style.columnGap) : 0));
     const head = root.querySelector<HTMLElement>('.collection-viewer-head')!.offsetHeight;
-    const foot = root.querySelector<HTMLElement>('.collection-viewer-foot')!.offsetHeight;
+    const foot = sideBySide ? 0 : sidebar.offsetHeight;
     const availableHeight = Math.max(1, dialog.clientHeight - head - foot - parseFloat(style.paddingTop)
-      - parseFloat(style.paddingBottom) - 2 * parseFloat(style.rowGap));
+      - parseFloat(style.paddingBottom) - (sideBySide ? 1 : 2) * parseFloat(style.rowGap));
     const width = Math.min(availableWidth, availableHeight * ratio);
     stage.style.width = `${width}px`;
     stage.style.height = `${width / ratio}px`;
@@ -104,6 +102,8 @@ export function setupCollectionGallery(root: HTMLElement) {
       const image = source.cloneNode(true) as HTMLImageElement;
       image.loading = 'eager';
       if (frame.dataset.full) {
+        image.removeAttribute('srcset');
+        image.removeAttribute('sizes');
         image.src = frame.dataset.full;
         image.dataset.fallbackSrc = source.src;
       }
@@ -112,6 +112,9 @@ export function setupCollectionGallery(root: HTMLElement) {
       stage.append(image);
     }
     title.textContent = frame.dataset.title!;
+    english.textContent = frame.dataset.english || '';
+    english.hidden = !english.textContent;
+    dialog.toggleAttribute('data-species', !english.hidden);
     detail.textContent = frame.dataset.detail || '';
     detail.hidden = !detail.textContent;
     stage.setAttribute('aria-label', `${frame.dataset.title}${source ? '' : ' · 未曝光胶片预览'}`);
@@ -138,6 +141,20 @@ export function setupCollectionGallery(root: HTMLElement) {
       if (event.key === 'ArrowLeft') previous.click(); else next.click();
     }
   });
+  if (wild) {
+    let start: {x: number; y: number} | undefined;
+    stage.addEventListener('touchstart', event => {
+      const touch = event.touches[0];
+      start = event.touches.length === 1 ? {x:touch.clientX, y:touch.clientY} : undefined;
+    }, {passive:true});
+    stage.addEventListener('touchcancel', () => { start = undefined; });
+    stage.addEventListener('touchend', event => {
+      if (!start) return;
+      const touch = event.changedTouches[0], dx = touch.clientX - start.x, dy = touch.clientY - start.y;
+      start = undefined;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > 1.4 * Math.abs(dy)) (dx < 0 ? next : previous).click();
+    }, {passive:true});
+  }
   // Only a gesture entirely outside the paper closes it; dragging off a control does not.
   let backdropDown = false;
   function isBackdrop(event: PointerEvent | MouseEvent) {
