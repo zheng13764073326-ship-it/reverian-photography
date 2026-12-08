@@ -51,7 +51,7 @@ const frameCount = String(initial.length).padStart(2,'0');
         hidden={!initialOrder.has(frame)} data-series={frame.seriesId} data-featured={frame.featured?.toString()}
         data-frame-id={frame.id} data-download-code={frame.src ? photoDownloadCode(kind + '/' + frame.id) : undefined} data-category={frame.category} data-title={subject}
         data-english={bird ? englishName : undefined}
-        data-detail={wild ? frame.caption : frame.meta} data-full={frame.fullSrc}
+        data-detail={wild ? undefined : frame.meta} data-full={frame.fullSrc}
         data-ratio={aspectRatio} data-width={width} data-height={height} data-serial={serial}>
         <button type="button" class="frame-surface" style={`--frame-padding:${padding}%`} aria-label={`预览 ${subject}${frame.src?'':' · 未曝光胶片'}`} aria-haspopup="dialog">
           {!frame.src && <span class="frame-placeholder" aria-hidden="true">
@@ -61,15 +61,11 @@ const frameCount = String(initial.length).padStart(2,'0');
           </span>}
           {frame.src && <img class="collection-image" src={frame.src}
             srcset={frame.smallSrc ? `${frame.smallSrc} 720w, ${frame.src} 1200w` : undefined}
-            sizes={frame.smallSrc ? sizes : undefined} alt={bird ? subject+'。'+(frame.alt || frame.caption || '') : frame.alt || frame.title} width={width} height={height} loading="lazy" decoding="async"/>}
+            sizes={frame.smallSrc ? sizes : undefined} alt={frame.alt || subject} width={width} height={height} loading="lazy" decoding="async"/>}
         </button>
         {bird ? <figcaption class="species-label">
-          <span class="plate-locator"><span class="plate-number" aria-hidden="true">{serial}</span>{frame.metaRight}</span>
-          <span class="species-names">
-            <span class="species-pair"><strong>{frame.title}</strong><em lang="en">{frame.metaLeft}</em></span>
-            {frame.otherBird && <span class="species-pair"><strong>{frame.otherBird.name}</strong><em lang="en">{frame.otherBird.english}</em></span>}
-          </span>
-          {frame.layoutSpan==='full' && <span class="plate-note">{frame.caption}</span>}
+          <span class="species-pair"><strong>{frame.title}</strong><em lang="en">{frame.metaLeft}</em></span>
+          {frame.otherBird && <span class="species-pair"><strong>{frame.otherBird.name}</strong><em lang="en">{frame.otherBird.english}</em></span>}
         </figcaption> : <figcaption class="frame-footnote"><span>{wild ? frame.metaLeft : frame.meta}</span><span>{wild ? frame.metaRight : serial}</span></figcaption>}
       </figure>;
     })}
@@ -90,7 +86,7 @@ const frameCount = String(initial.length).padStart(2,'0');
     <header class="collection-viewer-head"><span>{english} // <span data-preview-count></span></span><PhotoDownload/><button type="button" data-preview-close autofocus aria-label="关闭预览">关闭 ×</button></header>
     <div class="collection-viewer-stage" role="img" aria-label="未曝光胶片预览"></div>
     <footer class="collection-viewer-foot">
-      <div><h2 id="collection-viewer-title"></h2><em lang="en" data-preview-english hidden></em><p data-preview-detail></p></div>
+      <div><h2 id="collection-viewer-title"></h2><em lang="en" data-preview-english hidden></em>{!wild && <p data-preview-detail></p>}</div>
       <div class="collection-viewer-controls"><button type="button" data-preview-prev aria-label="上一张">←</button><button type="button" data-preview-next aria-label="下一张">→</button></div>
     </footer>
   </dialog>

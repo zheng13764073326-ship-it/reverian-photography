@@ -21,7 +21,7 @@ export function setupCollectionGallery(root: HTMLElement) {
   const stage = root.querySelector<HTMLElement>('.collection-viewer-stage')!;
   const title = root.querySelector<HTMLElement>('#collection-viewer-title')!;
   const english = root.querySelector<HTMLElement>('[data-preview-english]')!;
-  const detail = root.querySelector<HTMLElement>('[data-preview-detail]')!;
+  const detail = root.querySelector<HTMLElement>('[data-preview-detail]');
   const counter = root.querySelector<HTMLElement>('[data-preview-count]')!;
   const previous = root.querySelector<HTMLButtonElement>('[data-preview-prev]')!;
   const next = root.querySelector<HTMLButtonElement>('[data-preview-next]')!;
@@ -31,10 +31,6 @@ export function setupCollectionGallery(root: HTMLElement) {
   function update() {
     const chapterView = wild && category === 'living-portraits';
     visible = wild ? selectWildFrames(frames, category, chapterIds) : selectFrames(frames, category);
-    visible.forEach(({element}, index) => {
-      const number = element.querySelector('.plate-number');
-      if (number) number.textContent = String(index+1).padStart(2,'0');
-    });
     const shown = new Set(visible);
     frames.forEach(frame => {frame.element.hidden = !shown.has(frame);});
     flat.hidden = chapterView;
@@ -115,8 +111,10 @@ export function setupCollectionGallery(root: HTMLElement) {
     english.textContent = frame.dataset.english || '';
     english.hidden = !english.textContent;
     dialog.toggleAttribute('data-species', !english.hidden);
-    detail.textContent = frame.dataset.detail || '';
-    detail.hidden = !detail.textContent;
+    if (detail) {
+      detail.textContent = frame.dataset.detail || '';
+      detail.hidden = !detail.textContent;
+    }
     stage.setAttribute('aria-label', `${frame.dataset.title}${source ? '' : ' · 未曝光胶片预览'}`);
     counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(visible.length).padStart(2, '0')}`;
     previous.disabled = current === 0;

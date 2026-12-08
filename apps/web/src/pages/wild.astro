@@ -10,11 +10,11 @@ const intro = '在人类的刻度之外，凝视另一种心跳与羽翼。';
 const {photos} = await getContent();
 const published = new Map(photos.map(photo => [photo.id, photo]));
 const frames = entries.flatMap<GalleryFrame>(entry => {
-  if (entry.src) return [{...entry, src: entry.src, alt: entry.category === 'living-portraits' ? entry.title : entry.caption}];
+  if (entry.src) return [{...entry, src: entry.src}];
   const photo = entry.photoId && published.get(entry.photoId);
   if (!photo) return [];
-  return [{...entry, alt: photo.alt, src: imageUrl(photo, 1200),
-    fullSrc: imageUrl(photo, 2048, undefined, undefined, 'lightbox'), caption: entry.caption || photo.caption || ''}];
+  return [{...entry, src: imageUrl(photo, 1200),
+    fullSrc: imageUrl(photo, 2048, undefined, undefined, 'lightbox')}];
 });
 ---
 <Base title="万物生灵" description={intro} collection>

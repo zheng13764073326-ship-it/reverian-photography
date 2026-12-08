@@ -85,10 +85,15 @@ test('Mandai plates keep all thirty photographs, translated names and separate m
   for(const frame of plates){
     assert.equal(frame.title.includes('企鹅'),frame.category==='beneath-the-blue');
     assert.match(frame.metaLeft,/[A-Za-z]/);
-    assert.ok(frame.caption && 'src' in frame && frame.smallSrc);
+    assert.ok('src' in frame && frame.smallSrc);
     for(const asset of [frame.smallSrc,frame.src,frame.fullSrc]){
       assert.ok((await stat(new URL('../apps/web/public'+asset,import.meta.url))).isFile());
     }
+  }
+  for(const frame of wild.filter(f=>f.category==='birds'||f.category==='beneath-the-blue')){
+    assert.equal(frame.caption,'');
+    assert.doesNotMatch(frame.title+(frame.otherBird?.name??''),/疑似/);
+    assert.match(frame.metaLeft,/[A-Za-z]/);
   }
   for(const id of ['mandai-dsc03184','mandai-dsc03226']){
     assert.ok(plates.find(frame=>frame.id===id)?.otherBird?.english);

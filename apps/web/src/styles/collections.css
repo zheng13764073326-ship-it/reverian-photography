@@ -63,7 +63,6 @@ body.is-collection {
 .collection-viewer-foot {width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .collection-viewer-foot h2 {font:500 22px/1.5 var(--collection-serif);margin:0 0 4px}
 .collection-viewer-foot p {font:400 11px/1.8 var(--collection-mono);margin:0;color:rgba(34,34,34,.6)}
-.collection-wild .collection-viewer-foot [data-preview-detail] {max-width:54em;font:400 15px/1.7 var(--collection-serif)}
 .collection-viewer-controls {display:flex;gap:8px;flex:none}
 .collection-viewer-controls button {width:44px;height:44px;border:1px solid rgba(34,34,34,.16);border-radius:50%;color:#1E4D54;font:400 20px/1 var(--collection-mono)}
 .collection-viewer-controls button:disabled {opacity:.3;cursor:default}
@@ -113,30 +112,20 @@ body.is-collection {
 .collection-wild .collection-count {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .collection-wild .collection-frames {column-gap:clamp(24px,3vw,40px);row-gap:clamp(40px,5vw,74px)}
 .collection-wild .frame-surface {cursor:zoom-in}
-.wild-plate .species-label {display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-top:16px}
-.plate-locator {order:2;display:flex;align-items:center;gap:10px;flex:none;color:var(--caption);font:400 13px/1.6 var(--collection-serif);letter-spacing:.09em}
-.plate-number {display:flex;align-items:center;gap:10px;color:var(--bronze);font:400 11px/1 var(--collection-mono)}
-.plate-number::after {content:'';width:22px;height:1px;background:#aa916b99}
-.species-names,.species-pair {display:grid;gap:5px}
-.species-names {gap:13px}
+.wild-plate .species-label {display:grid;gap:13px;padding-top:16px}
+.species-pair {display:grid;gap:5px}
 .species-pair strong {font:500 clamp(19px,1.6vw,23px)/1.45 var(--collection-serif);letter-spacing:.045em;color:#233b35}
 .species-pair em,.collection-wild [data-preview-english] {font:italic 400 19px/1.25 var(--serif);color:var(--caption)}
-.plate-note {font:400 16px/1.95 var(--collection-serif);letter-spacing:.025em;color:#50564d;text-wrap:pretty}
 @media(min-width:801px){
   .wild-plate.frame-wide {display:grid;grid-template-columns:minmax(0,2.3fr) minmax(220px,1fr);column-gap:clamp(32px,4.5vw,76px);align-items:center}
-  .wild-plate.frame-wide .species-label {display:grid;gap:clamp(18px,2vw,31px);padding:0 8px 0 0;justify-content:stretch}
-  .wild-plate.frame-wide .plate-locator {order:0;gap:15px;font-size:14px}
-  .wild-plate.frame-wide .plate-number {gap:15px;font-size:12px}
-  .wild-plate.frame-wide .plate-number::after {width:42px}
+  .wild-plate.frame-wide .species-label {padding:0 8px 0 0;gap:24px}
   .wild-plate.frame-wide .species-pair {gap:7px}
   .wild-plate.frame-wide strong {font-size:clamp(24px,2.4vw,34px)}
   .wild-plate.frame-wide em {font-size:clamp(20px,1.7vw,24px)}
-  .wild-plate.frame-wide .plate-note {border-top:1px solid #36463a29;padding-top:clamp(15px,1.6vw,24px);max-width:20em}
 }
 .collection-wild .collection-viewer-stage {touch-action:pan-y pinch-zoom}
-.collection-wild .collection-viewer-foot [data-preview-english] {display:block;margin:4px 0 12px}
+.collection-wild .collection-viewer-foot [data-preview-english] {display:block;margin:4px 0 0}
 .collection-wild .collection-viewer-foot h2 {color:var(--forest);letter-spacing:.04em;text-wrap:balance}
-.collection-wild .collection-viewer-foot [data-preview-detail] {color:#4f5149;line-height:1.85}
 @media(min-width:960px) and (min-height:560px){
   .collection-wild .collection-viewer[open][data-species] {
     max-width:1520px;display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,20vw,306px);
@@ -146,7 +135,7 @@ body.is-collection {
   .collection-wild [data-species] .collection-viewer-stage {justify-self:center}
   .collection-wild [data-species] .collection-viewer-foot {flex-direction:column;align-items:flex-start;gap:36px}
   .collection-wild [data-species] .collection-viewer-foot h2 {font-size:clamp(24px,2.1vw,32px)}
-  .collection-wild [data-species] .collection-viewer-foot [data-preview-english] {font-size:21px;margin:6px 0 18px}
+  .collection-wild [data-species] .collection-viewer-foot [data-preview-english] {font-size:21px;margin:6px 0 0}
 }
 @media(max-width:800px){
   .collection-wild .collection-heading {gap:12px}
@@ -155,28 +144,20 @@ body.is-collection {
   .collection-wild .collection-filters {gap:0;width:100%;justify-content:space-between}
   .collection-wild .collection-filters button {font-size:clamp(14px,3.8vw,16px);letter-spacing:.02em;gap:5px;padding:13px 0}
   .collection-wild .filter-total {font-size:10px}
-  .wild-plate .species-label {display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px;row-gap:12px;padding-top:12px}
-  .wild-plate .plate-locator {order:0;grid-column:2;grid-row:1;gap:8px;font-size:12px}
-  .wild-plate .plate-number {gap:8px;font-size:10px}
-  .wild-plate .plate-number::after {width:16px}
-  .wild-plate .species-names {grid-column:1;grid-row:1;min-width:0}
+  .wild-plate .species-label {padding-top:12px}
   .wild-plate .species-pair em {font-size:18px}
-  .wild-plate .plate-note {grid-column:1/-1;font-size:15px;line-height:1.8}
   .collection-wild .collection-viewer[open][data-species] {justify-content:flex-start}
   .collection-wild [data-species] .collection-viewer-stage {margin-top:auto}
   .collection-wild [data-species] .collection-viewer-foot {margin-bottom:auto}
   .collection-wild .collection-viewer-foot {display:grid;grid-template-columns:1fr;gap:16px}
   .collection-wild .collection-viewer-controls {justify-self:center;gap:32px}
   .collection-wild [data-species] .collection-viewer-controls {margin-top:6px}
-  .collection-wild .collection-viewer-foot [data-preview-detail] {font-size:14px}
 }
 @media(max-width:374px){
   .collection-wild .filter-total {display:none}
-  .wild-plate .plate-number {display:none}
 }
 @media(max-height:540px) and (orientation:landscape){
   .collection-wild .collection-viewer[open] {gap:8px;padding-block:6px}
   .collection-wild .collection-viewer-foot {display:flex;flex-direction:row}
-  .collection-wild .collection-viewer-foot [data-preview-detail] {display:none}
   .collection-wild .collection-viewer-foot [data-preview-english] {margin:0;font-size:16px}
 }
