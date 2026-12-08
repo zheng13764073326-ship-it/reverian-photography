@@ -3,7 +3,7 @@ import {cameras} from './guide01CameraData';
 import {cameraBacks} from './camera-backs';
 import type {Catalog,Material,Sample} from '../lib/print-studio/model';
 const samples:Sample[]=['coastal-atlas','lighthouse-stamp','architecture-archive','autumn-journal','rainy-harbor','water-whale','hyrule-journey','travel-magnet'].map(id=>{
- const photo=prompts.find(p=>p.id===id)!.original;
+ const photo=prompts.find(p=>p.id===id)!.examples[0].original;
  return {src:photo.src,thumb:photo.preview,title:photo.title,alt:photo.alt,...(id==='coastal-atlas'?{exposure:{camera:'Sony α7C II',focal:'80',aperture:'11',shutter:'1/500',iso:'100'}}:{})};
 });
 const materials:Material[]=[

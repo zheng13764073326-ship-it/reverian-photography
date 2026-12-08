@@ -25,23 +25,35 @@ export function setupAICreations(root:HTMLElement) {
     const links=[...card.querySelectorAll<HTMLAnchorElement>('[data-creation-image]')];
     const switches=[...card.querySelectorAll<HTMLButtonElement>('[data-creation-view]')];
     const stage=card.querySelector<HTMLElement>('.lab-art-stage')!,status=card.querySelector<HTMLElement>('.lab-art-status')!;
+    const examples=[...card.querySelectorAll<HTMLButtonElement>('[data-creation-example]')];
+    const origins=[...card.querySelectorAll<HTMLAnchorElement>('[data-example-origin]')];
+    let selected='0',view='artwork';
     let request=0,notice:ReturnType<typeof setTimeout>|undefined;
-    switches.forEach(button=>button.addEventListener('click',async()=>{
-      const token=++request,kind=button.dataset.creationView!;
-      const target=links.find(link=>link.dataset.creationImage===kind)!,image=target.querySelector('img')!;
+    async function show(index:string,kind:string){
+      const token=++request;
+      selected=index;view=kind;
+      const target=links.find(link=>link.dataset.creationImage===kind&&link.dataset.exampleIndex===index)!;
+      const image=target.querySelector('img')!;
+      image.loading='eager';
       clearTimeout(notice);status.hidden=true;stage.setAttribute('aria-busy','true');
       notice=setTimeout(()=>{if(token===request){status.textContent='图片载入中…';status.hidden=false;}},450);
       try{
         await image.decode();
         if(token!==request)return;
         links.forEach(link=>{const active=link===target;link.dataset.active=String(active);link.inert=!active;link.tabIndex=active?0:-1;if(active)link.removeAttribute('aria-hidden');else link.setAttribute('aria-hidden','true');});
-        switches.forEach(control=>control.setAttribute('aria-pressed',String(control===button)));
+        switches.forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.creationView===kind)));
+        examples.forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.creationExample===index)));
+        origins.forEach(link=>{link.hidden=link.dataset.exampleOrigin!==index;});
         status.hidden=true;
       }catch{
         if(token!==request)return;
+        const current=links.find(link=>link.dataset.active==='true')!;
+        selected=current.dataset.exampleIndex!;view=current.dataset.creationImage!;
         status.textContent='图片暂未载入，请再点一次重试。';status.hidden=false;
       }finally{if(token===request){clearTimeout(notice);stage.removeAttribute('aria-busy');}}
-    }));
+    }
+    switches.forEach(button=>button.addEventListener('click',()=>show(selected,button.dataset.creationView!)));
+    examples.forEach(button=>button.addEventListener('click',()=>show(button.dataset.creationExample!,view)));
   });
 
   const dialog=root.querySelector<HTMLDialogElement>('#lab-prompt-drawer')!;

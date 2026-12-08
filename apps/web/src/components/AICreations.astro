@@ -3,6 +3,7 @@ import {photoDownloadCode} from '../lib/photo-download-code';
 import entries from '../data/lab/prompts.json';
 import {sortPrompts,recentPrompts,promptTimestamp,RECENT_PROMPT_DAYS,PROMPT_SEARCH_THRESHOLD} from '../lib/ai-prompt-catalog';
 const creations=sortPrompts(entries);
+const imageId=(id:string,index:number,kind:string)=>`${id}${index ? '-'+(index+1) : ''}-${kind}`;
 const recent=new Set(recentPrompts(creations));
 const categories=[['all','全部'],['objects','周边物件'],['paper','平面设计'],['worlds','游戏电影'],['forms','艺术画风']];
 const sections=(prompt:string)=>prompt.split('\n').filter(Boolean).map(line=>{const colon=line.indexOf('：');return {title:line.slice(0,colon),text:line.slice(colon+1)};});
@@ -20,29 +21,45 @@ const sections=(prompt:string)=>prompt.split('\n').filter(Boolean).map(line=>{co
  <button type="button" data-prompt-search-clear>清空</button>
 </div>
 <p class="lab-prompt-empty" data-prompt-empty hidden role="status">没有找到匹配的提示词。<button type="button" data-prompt-reset>查看全部</button></p>
-<output class="lab-sr-only" data-prompt-count aria-live="polite">{creations.length} 组创作</output>
+<output class="lab-sr-only" data-prompt-count aria-live="polite">{creations.length} 条提示词</output>
 <div class="lab-prompt-grid" id="lab-prompt-grid">
   {creations.map(work=><article class="lab-prompt-card" id={work.id} data-prompt-category={work.category} data-prompt-search-text={[work.title,work.description,work.categoryLabel,...work.keywords].join(' ')} aria-labelledby={`${work.id}-title`}>
     <div class="lab-creation-card-body">
-      <div class="lab-art-stage" style={`aspect-ratio:${work.artwork.width}/${work.artwork.height}`} aria-label={`${work.title}原片对照`}>
-        {(['artwork','original'] as const).map(kind=>{
-          const image=work[kind],active=kind==='artwork',label=active?'成品':'原片';
-          return <a class="lab-art-link" id={`${work.id}-${kind}`} data-download-code={active ? photoDownloadCode('lab/artwork/' + work.id) : work.original.albumHref.startsWith('/albums/') ? photoDownloadCode(work.original.photoId) : undefined} data-creation-image={kind} data-active={String(active)} aria-hidden={active?undefined:'true'} inert={!active} tabindex={active?0:-1} href={image.src} data-lightbox data-group={`study-${work.id}`} data-title={`${label} · ${active?work.title:work.original.title}`} data-alt={image.alt} data-caption={active?work.description:work.sourceLabel} data-photo-width={image.width} data-photo-height={image.height} data-fallback-src={image.preview} aria-label={`放大${label}：${work.title}`}>
+      <div class="lab-art-stage" id={`${work.id}-stage`} style={`aspect-ratio:${work.examples[0].artwork.width}/${work.examples[0].artwork.height}`}>
+        {work.examples.map((example,index)=>(['artwork','original'] as const).map(kind=>{
+          const image=example[kind],art=kind==='artwork',active=index===0&&art;
+          const label=art?'成品':'原片';
+          const code=art ? photoDownloadCode('lab/artwork/' + work.id + (index ? '/'+(index+1) : ''))
+            : example.original.albumHref.startsWith('/albums/') ? photoDownloadCode(example.original.photoId) : undefined;
+          return <a class="lab-art-link" id={imageId(work.id,index,kind)} data-download-code={code}
+            data-creation-image={kind} data-example-index={index} data-active={String(active)}
+            aria-hidden={active?undefined:'true'} inert={!active} tabindex={active?0:-1}
+            href={image.src} data-lightbox data-group={`study-${work.id}`}
+            data-title={`${work.title} · 第 ${index+1} 组${label}`} data-alt={image.alt}
+            data-caption={example.sourceLabel} data-photo-width={image.width} data-photo-height={image.height}
+            data-fallback-src={image.preview} aria-label={`放大${work.title}第 ${index+1} 组${label}`}>
             <img src={image.preview} srcset={image.srcset} sizes="(max-width: 800px) calc(100vw - 40px), (max-width: 1199px) calc((100vw - 112px) / 2), (max-width: 1280px) calc((100vw - 128px) / 3), 384px" alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async"/>
           </a>;
-        })}
-        <div class="lab-art-switch" role="group" aria-label={`${work.title}显示版本`}>
-          <button type="button" data-creation-view="artwork" aria-pressed="true" aria-controls={`${work.id}-artwork`}>成品</button>
-          <span aria-hidden="true">/</span>
-          <button type="button" data-creation-view="original" aria-pressed="false" aria-controls={`${work.id}-original`}>原片</button>
-        </div>
+        }))}
         <span class="lab-art-status" role="status" hidden></span>
+      </div>
+      <div class="lab-art-controls">
+        <div class="lab-examples" role="group" aria-label={`${work.title}示例`}>
+          {work.examples.map((example,index)=><button type="button" data-creation-example={index}
+            aria-label={`第 ${index+1} 组，${example.sourceLabel}`} aria-pressed={index===0?'true':'false'} aria-controls={`${work.id}-stage`}>
+            <img src={example.thumbnail} width="160" height="120" alt={example.sourceLabel+'成品预览'} loading="lazy" decoding="async"/>
+          </button>)}
+        </div>
+        <div class="lab-art-switch" role="group" aria-label={`${work.title}显示版本`}>
+          <button type="button" data-creation-view="artwork" aria-pressed="true" aria-controls={`${work.id}-stage`}>成品</button>
+          <button type="button" data-creation-view="original" aria-pressed="false" aria-controls={`${work.id}-stage`}>原片</button>
+        </div>
       </div>
       <div class="lab-creation-notes">
         <h3 id={`${work.id}-title`}><span>{work.index}</span>{work.title}{recent.has(work.id)&&<span class="lab-prompt-new" data-new-until={promptTimestamp(work)+RECENT_PROMPT_DAYS*86400000} aria-label="最近更新"><i aria-hidden="true"></i>NEW</span>}</h3>
         <p>{work.description}</p>
         <div class="lab-creation-actions">
-          <a class="lab-creation-origin" href={work.sourceHref}>原片：{work.sourceLabel}<span aria-hidden="true"> ↗</span></a>
+          {work.examples.map((example,index)=><a class="lab-creation-origin" data-example-origin={index} hidden={index!==0} href={example.sourceHref}>原片：{example.sourceLabel}<span aria-hidden="true"> ↗</span></a>)}
           <button type="button" class="lab-prompt-open" data-open-prompt={work.id} aria-haspopup="dialog" aria-controls="lab-prompt-drawer" aria-label={`查看${work.title}提示词`}>提示词</button>
         </div>
       </div>

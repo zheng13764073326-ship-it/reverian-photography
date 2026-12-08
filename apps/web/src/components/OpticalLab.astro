@@ -16,7 +16,7 @@ import '../styles/ai-creations.css';
 <Base title={isAI?'AI 提示词库':'摄影指南'} description={introductions[initialTab]} lab>
   <div class="lab-page container" data-optical-lab data-active-tab={initialTab}>
     <header class="lab-heading" hidden={!isAI}>
-      <p class="lab-eyebrow">OPTICAL LAB <span data-lab-guide-number>// 01</span><span data-lab-count hidden={!isAI}>· 已收录 {creations.length} 组</span></p>
+      <p class="lab-eyebrow">OPTICAL LAB <span data-lab-guide-number>// 01</span><span data-lab-count hidden={!isAI}>· {creations.length} 条提示词 · {creations.reduce((total,work)=>total+work.examples.length,0)} 组成片</span></p>
       <h1 id="lab-page-title" data-lab-title>{isAI?'AI 提示词库':'摄影指南'}</h1>
       <p class="lab-subtitle" data-lab-subtitle>{introductions[initialTab]}</p>
     </header>

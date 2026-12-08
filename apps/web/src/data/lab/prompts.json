@@ -11,31 +11,6 @@
     "index": "01",
     "createdAt": "2026-11-27",
     "generator": "OpenAI image_gen",
-    "original": {
-      "src": "/images/ai-creations/travel-magnet-original.webp",
-      "preview": "/images/ai-creations/travel-magnet-original_thumb.webp",
-      "srcset": "/images/ai-creations/travel-magnet-original_thumb.webp 800w, /images/ai-creations/travel-magnet-original.webp 2048w",
-      "width": 2048,
-      "height": 1365,
-      "photoId": "xiamen-2026-09647",
-      "title": "岛屿的守望",
-      "alt": "岩石上的高大雕像面向海面，黄色快艇从近处驶过。",
-      "city": "厦门",
-      "dateLabel": "2026.08",
-      "dateBasis": "album",
-      "albumTitle": "厦门 · 季风与落日的来信",
-      "albumHref": "/albums/xiamen-2026/"
-    },
-    "artwork": {
-      "src": "/images/ai-creations/travel-magnet-artwork.webp",
-      "preview": "/images/ai-creations/travel-magnet-artwork_thumb.webp",
-      "srcset": "/images/ai-creations/travel-magnet-artwork_thumb.webp 800w, /images/ai-creations/travel-magnet-artwork.webp 1086w",
-      "width": 1086,
-      "height": 1448,
-      "alt": "AI 创作《立体冰箱贴》：提取石像、礁石与引航艇，做成带金属包边的微浮雕冰箱贴，背景取自原片海水色。"
-    },
-    "sourceLabel": "厦门 · 岛屿的守望",
-    "sourceHref": "/albums/xiamen-2026/#photo-xiamen-2026-09647",
     "keywords": [
       "冰箱贴",
       "磁贴",
@@ -49,7 +24,65 @@
       "ratio": "3:4",
       "models": "多模态图生图（支持参考图输入）",
       "note": "可选填写 [地点 · 日期]；不填则不加文字。"
-    }
+    },
+    "examples": [
+      {
+        "original": {
+          "src": "/images/ai-creations/travel-magnet-original.webp",
+          "preview": "/images/ai-creations/travel-magnet-original_thumb.webp",
+          "srcset": "/images/ai-creations/travel-magnet-original_thumb.webp 800w, /images/ai-creations/travel-magnet-original.webp 2048w",
+          "width": 2048,
+          "height": 1365,
+          "photoId": "xiamen-2026-09647",
+          "title": "岛屿的守望",
+          "alt": "岩石上的高大雕像面向海面，黄色快艇从近处驶过。",
+          "city": "厦门",
+          "dateLabel": "2026.08",
+          "dateBasis": "album",
+          "albumTitle": "厦门 · 季风与落日的来信",
+          "albumHref": "/albums/xiamen-2026/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/travel-magnet-artwork.webp",
+          "preview": "/images/ai-creations/travel-magnet-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/travel-magnet-artwork_thumb.webp 800w, /images/ai-creations/travel-magnet-artwork.webp 1086w",
+          "width": 1086,
+          "height": 1448,
+          "alt": "AI 创作《立体冰箱贴》：提取石像、礁石与引航艇，做成带金属包边的微浮雕冰箱贴，背景取自原片海水色。"
+        },
+        "sourceLabel": "厦门 · 岛屿的守望",
+        "sourceHref": "/albums/xiamen-2026/#photo-xiamen-2026-09647",
+        "thumbnail": "/images/ai-creations/travel-magnet-1_mini.webp"
+      },
+      {
+        "original": {
+          "src": "/images/ai-creations/travel-magnet-2-original.webp",
+          "preview": "/images/ai-creations/travel-magnet-2-original_thumb.webp",
+          "srcset": "/images/ai-creations/travel-magnet-2-original_thumb.webp 800w, /images/ai-creations/travel-magnet-2-original.webp 2048w",
+          "width": 2048,
+          "height": 1365,
+          "photoId": "singapore-2026-10",
+          "title": "鱼尾狮与海湾",
+          "alt": "鱼尾狮向海湾喷水，远处是滨海艺术中心",
+          "city": "新加坡",
+          "dateLabel": "2026.09",
+          "dateBasis": "album",
+          "albumTitle": "新加坡 · 南洋纪实",
+          "albumHref": "/albums/singapore-2026/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/travel-magnet-2-artwork.webp",
+          "preview": "/images/ai-creations/travel-magnet-2-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/travel-magnet-2-artwork_thumb.webp 800w, /images/ai-creations/travel-magnet-2-artwork.webp 1086w",
+          "width": 1086,
+          "height": 1448,
+          "alt": "鱼尾狮、水柱和海湾建筑被做成一枚带金色包边的立体冰箱贴。"
+        },
+        "sourceLabel": "新加坡 · 鱼尾狮与海湾",
+        "sourceHref": "/albums/singapore-2026/#photo-singapore-2026-10",
+        "thumbnail": "/images/ai-creations/travel-magnet-2_mini.webp"
+      }
+    ]
   },
   {
     "id": "coastal-atlas",
@@ -63,31 +96,6 @@
     "index": "02",
     "createdAt": "2026-11-27",
     "generator": "OpenAI image_gen",
-    "original": {
-      "src": "/images/ai-creations/coastal-atlas-original.webp",
-      "preview": "/images/ai-creations/coastal-atlas-original_thumb.webp",
-      "srcset": "/images/ai-creations/coastal-atlas-original_thumb.webp 800w, /images/ai-creations/coastal-atlas-original.webp 2048w",
-      "width": 2048,
-      "height": 1365,
-      "photoId": "xiamen-2026-09928",
-      "title": "海岸弧线",
-      "alt": "俯瞰沙滩、礁石和沿岸绿树，细小浪花在岸边铺开。",
-      "city": "厦门",
-      "dateLabel": "2026.08",
-      "dateBasis": "photo",
-      "albumTitle": "厦门 · 季风与落日的来信",
-      "albumHref": "/albums/xiamen-2026/"
-    },
-    "artwork": {
-      "src": "/images/ai-creations/coastal-atlas-artwork.webp",
-      "preview": "/images/ai-creations/coastal-atlas-artwork_thumb.webp",
-      "srcset": "/images/ai-creations/coastal-atlas-artwork_thumb.webp 800w, /images/ai-creations/coastal-atlas-artwork.webp 1536w",
-      "width": 1536,
-      "height": 1024,
-      "alt": "AI 创作《地图设计》：保留原片海岸，只在左上角海面留白处叠加低对比度的地形线稿与极简注记。"
-    },
-    "sourceLabel": "厦门 · 海岸弧线",
-    "sourceHref": "/albums/xiamen-2026/#photo-xiamen-2026-09928",
     "keywords": [
       "地图",
       "线稿",
@@ -102,7 +110,65 @@
       "ratio": "3:2",
       "models": "多模态图生图（支持参考图输入）",
       "note": "适合风景或城市照片；[地点 · 日期] 可选。"
-    }
+    },
+    "examples": [
+      {
+        "original": {
+          "src": "/images/ai-creations/coastal-atlas-original.webp",
+          "preview": "/images/ai-creations/coastal-atlas-original_thumb.webp",
+          "srcset": "/images/ai-creations/coastal-atlas-original_thumb.webp 800w, /images/ai-creations/coastal-atlas-original.webp 2048w",
+          "width": 2048,
+          "height": 1365,
+          "photoId": "xiamen-2026-09928",
+          "title": "海岸弧线",
+          "alt": "俯瞰沙滩、礁石和沿岸绿树，细小浪花在岸边铺开。",
+          "city": "厦门",
+          "dateLabel": "2026.08",
+          "dateBasis": "photo",
+          "albumTitle": "厦门 · 季风与落日的来信",
+          "albumHref": "/albums/xiamen-2026/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/coastal-atlas-artwork.webp",
+          "preview": "/images/ai-creations/coastal-atlas-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/coastal-atlas-artwork_thumb.webp 800w, /images/ai-creations/coastal-atlas-artwork.webp 1536w",
+          "width": 1536,
+          "height": 1024,
+          "alt": "AI 创作《地图设计》：保留原片海岸，只在左上角海面留白处叠加低对比度的地形线稿与极简注记。"
+        },
+        "sourceLabel": "厦门 · 海岸弧线",
+        "sourceHref": "/albums/xiamen-2026/#photo-xiamen-2026-09928",
+        "thumbnail": "/images/ai-creations/coastal-atlas-1_mini.webp"
+      },
+      {
+        "original": {
+          "src": "/images/ai-creations/coastal-atlas-2-original.webp",
+          "preview": "/images/ai-creations/coastal-atlas-2-original_thumb.webp",
+          "srcset": "/images/ai-creations/coastal-atlas-2-original_thumb.webp 800w, /images/ai-creations/coastal-atlas-2-original.webp 2048w",
+          "width": 2048,
+          "height": 1365,
+          "photoId": "suzhou-yangchenghu-1",
+          "title": "阳澄湖码头",
+          "alt": "俯瞰阳澄湖码头，成排渔船沿栈桥停泊，一艘小艇划出弧形的白色尾迹。",
+          "city": "苏州",
+          "dateLabel": "2026.10",
+          "dateBasis": "album",
+          "albumTitle": "苏州 · 晴光与舟影",
+          "albumHref": "/albums/suzhou-yangchenghu/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/coastal-atlas-2-artwork.webp",
+          "preview": "/images/ai-creations/coastal-atlas-2-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/coastal-atlas-2-artwork_thumb.webp 800w, /images/ai-creations/coastal-atlas-2-artwork.webp 1536w",
+          "width": 1536,
+          "height": 1024,
+          "alt": "在阳澄湖码头的航拍照片上，用细白线描出岸线、栈桥和小艇航迹。"
+        },
+        "sourceLabel": "苏州 · 阳澄湖码头",
+        "sourceHref": "/albums/suzhou-yangchenghu/#photo-suzhou-yangchenghu-1",
+        "thumbnail": "/images/ai-creations/coastal-atlas-2_mini.webp"
+      }
+    ]
   },
   {
     "id": "architecture-archive",
@@ -116,31 +182,6 @@
     "index": "03",
     "createdAt": "2026-11-27",
     "generator": "OpenAI image_gen",
-    "original": {
-      "src": "/images/ai-creations/architecture-archive-original.webp",
-      "preview": "/images/ai-creations/architecture-archive-original_thumb.webp",
-      "srcset": "/images/ai-creations/architecture-archive-original_thumb.webp 800w, /images/ai-creations/architecture-archive-original.webp 1365w",
-      "width": 1365,
-      "height": 2048,
-      "photoId": "guangzhou-2026-05790",
-      "title": "仰望双塔",
-      "alt": "从近处仰望教堂的双尖塔、玫瑰窗与石砌立面，门前有人驻足。",
-      "city": "广州",
-      "dateLabel": "2026.11",
-      "dateBasis": "album",
-      "albumTitle": "广州 · 深巷拾温",
-      "albumHref": "/albums/guangzhou-deep-alleys-2026/"
-    },
-    "artwork": {
-      "src": "/images/ai-creations/architecture-archive-artwork.webp",
-      "preview": "/images/ai-creations/architecture-archive-artwork_thumb.webp",
-      "srcset": "/images/ai-creations/architecture-archive-artwork_thumb.webp 800w, /images/ai-creations/architecture-archive-artwork.webp 1448w",
-      "width": 1448,
-      "height": 1086,
-      "alt": "AI 创作《建筑档案》：去掉游客，把双塔转为旧纸钢笔线描，右侧补上局部细节拆解与编号排版。"
-    },
-    "sourceLabel": "广州 · 仰望双塔",
-    "sourceHref": "/albums/guangzhou-deep-alleys-2026/#photo-guangzhou-2026-05790",
     "keywords": [
       "建筑",
       "档案",
@@ -155,7 +196,65 @@
       "ratio": "4:3",
       "models": "多模态图生图（支持参考图输入）",
       "note": "适合建筑照片；[档案标题 · 地点 · 日期] 可选。"
-    }
+    },
+    "examples": [
+      {
+        "original": {
+          "src": "/images/ai-creations/architecture-archive-original.webp",
+          "preview": "/images/ai-creations/architecture-archive-original_thumb.webp",
+          "srcset": "/images/ai-creations/architecture-archive-original_thumb.webp 800w, /images/ai-creations/architecture-archive-original.webp 1365w",
+          "width": 1365,
+          "height": 2048,
+          "photoId": "guangzhou-2026-05790",
+          "title": "仰望双塔",
+          "alt": "从近处仰望教堂的双尖塔、玫瑰窗与石砌立面，门前有人驻足。",
+          "city": "广州",
+          "dateLabel": "2026.11",
+          "dateBasis": "album",
+          "albumTitle": "广州 · 深巷拾温",
+          "albumHref": "/albums/guangzhou-deep-alleys-2026/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/architecture-archive-artwork.webp",
+          "preview": "/images/ai-creations/architecture-archive-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/architecture-archive-artwork_thumb.webp 800w, /images/ai-creations/architecture-archive-artwork.webp 1448w",
+          "width": 1448,
+          "height": 1086,
+          "alt": "AI 创作《建筑档案》：去掉游客，把双塔转为旧纸钢笔线描，右侧补上局部细节拆解与编号排版。"
+        },
+        "sourceLabel": "广州 · 仰望双塔",
+        "sourceHref": "/albums/guangzhou-deep-alleys-2026/#photo-guangzhou-2026-05790",
+        "thumbnail": "/images/ai-creations/architecture-archive-1_mini.webp"
+      },
+      {
+        "original": {
+          "src": "/images/ai-creations/architecture-archive-2-original.webp",
+          "preview": "/images/ai-creations/architecture-archive-2-original_thumb.webp",
+          "srcset": "/images/ai-creations/architecture-archive-2-original_thumb.webp 800w, /images/ai-creations/architecture-archive-2-original.webp 2048w",
+          "width": 2048,
+          "height": 1365,
+          "photoId": "guangzhou-2026-05581",
+          "title": "街角的圆顶",
+          "alt": "圆顶老建筑立在街道转角，行人从宽阔的路口走过。",
+          "city": "广州",
+          "dateLabel": "2026.11",
+          "dateBasis": "album",
+          "albumTitle": "广州 · 深巷拾温",
+          "albumHref": "/albums/guangzhou-deep-alleys-2026/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/architecture-archive-2-artwork.webp",
+          "preview": "/images/ai-creations/architecture-archive-2-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/architecture-archive-2-artwork_thumb.webp 800w, /images/ai-creations/architecture-archive-2-artwork.webp 1448w",
+          "width": 1448,
+          "height": 1086,
+          "alt": "米白纸上的广州转角老楼钢笔画，右侧依次呈现圆顶、檐口和窗格。"
+        },
+        "sourceLabel": "广州 · 街角的圆顶",
+        "sourceHref": "/albums/guangzhou-deep-alleys-2026/#photo-guangzhou-2026-05581",
+        "thumbnail": "/images/ai-creations/architecture-archive-2_mini.webp"
+      }
+    ]
   },
   {
     "id": "photographer-poster",
@@ -169,31 +268,6 @@
     "index": "04",
     "createdAt": "2026-11-27",
     "generator": "OpenAI image_gen",
-    "original": {
-      "src": "/images/ai-creations/photographer-poster-original.webp",
-      "preview": "/images/ai-creations/photographer-poster-original_thumb.webp",
-      "srcset": "/images/ai-creations/photographer-poster-original_thumb.webp 800w, /images/ai-creations/photographer-poster-original.webp 1776w",
-      "width": 1776,
-      "height": 1184,
-      "photoId": "about-reverian-seaside",
-      "title": "个人介绍 · 海边拍摄",
-      "alt": "挽风Reverian在海边蹲下用相机拍摄一只小狗，湿润的沙滩映出人与小狗的倒影",
-      "city": "",
-      "dateLabel": "",
-      "dateBasis": "unspecified",
-      "albumTitle": "关于我 · 摄影与相遇",
-      "albumHref": "/about/"
-    },
-    "artwork": {
-      "src": "/images/ai-creations/photographer-poster-artwork.webp",
-      "preview": "/images/ai-creations/photographer-poster-artwork_thumb.webp",
-      "srcset": "/images/ai-creations/photographer-poster-artwork_thumb.webp 800w, /images/ai-creations/photographer-poster-artwork.webp 1086w",
-      "width": 1086,
-      "height": 1448,
-      "alt": "AI 创作《水彩双曝》：保留蹲姿与小狗，用双重曝光把海景融进人物轮廓，整体转水彩纸质感。"
-    },
-    "sourceLabel": "海边拍摄",
-    "sourceHref": "/images/ai-creations/photographer-poster-original.webp",
     "keywords": [
       "水彩",
       "双曝",
@@ -208,7 +282,65 @@
       "ratio": "3:4",
       "models": "多模态图生图（支持参考图输入）",
       "note": "适合人物照片；[主题] 可选，不填按原图判断。"
-    }
+    },
+    "examples": [
+      {
+        "original": {
+          "src": "/images/ai-creations/photographer-poster-original.webp",
+          "preview": "/images/ai-creations/photographer-poster-original_thumb.webp",
+          "srcset": "/images/ai-creations/photographer-poster-original_thumb.webp 800w, /images/ai-creations/photographer-poster-original.webp 1776w",
+          "width": 1776,
+          "height": 1184,
+          "photoId": "about-reverian-seaside",
+          "title": "个人介绍 · 海边拍摄",
+          "alt": "挽风Reverian在海边蹲下用相机拍摄一只小狗，湿润的沙滩映出人与小狗的倒影",
+          "city": "",
+          "dateLabel": "",
+          "dateBasis": "unspecified",
+          "albumTitle": "关于我 · 摄影与相遇",
+          "albumHref": "/about/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/photographer-poster-artwork.webp",
+          "preview": "/images/ai-creations/photographer-poster-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/photographer-poster-artwork_thumb.webp 800w, /images/ai-creations/photographer-poster-artwork.webp 1086w",
+          "width": 1086,
+          "height": 1448,
+          "alt": "AI 创作《水彩双曝》：保留蹲姿与小狗，用双重曝光把海景融进人物轮廓，整体转水彩纸质感。"
+        },
+        "sourceLabel": "海边拍摄",
+        "sourceHref": "/images/ai-creations/photographer-poster-original.webp",
+        "thumbnail": "/images/ai-creations/photographer-poster-1_mini.webp"
+      },
+      {
+        "original": {
+          "src": "/images/ai-creations/photographer-poster-2-original.webp",
+          "preview": "/images/ai-creations/photographer-poster-2-original_thumb.webp",
+          "srcset": "/images/ai-creations/photographer-poster-2-original_thumb.webp 800w, /images/ai-creations/photographer-poster-2-original.webp 1276w",
+          "width": 1276,
+          "height": 718,
+          "photoId": "zhoushan-2026-43-220",
+          "title": "暮色取景",
+          "alt": "粉紫晚霞里的摄影师背影",
+          "city": "舟山",
+          "dateLabel": "2026.05",
+          "dateBasis": "album",
+          "albumTitle": "舟山 · 逐花归海",
+          "albumHref": "/albums/zhoushan-2026/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/photographer-poster-2-artwork.webp",
+          "preview": "/images/ai-creations/photographer-poster-2-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/photographer-poster-2-artwork_thumb.webp 800w, /images/ai-creations/photographer-poster-2-artwork.webp 1086w",
+          "width": 1086,
+          "height": 1448,
+          "alt": "海边摄影师举起相机，粉紫色海面与远山融入水彩剪影。"
+        },
+        "sourceLabel": "舟山 · 暮色取景",
+        "sourceHref": "/albums/zhoushan-2026/#photo-zhoushan-2026-43-220",
+        "thumbnail": "/images/ai-creations/photographer-poster-2_mini.webp"
+      }
+    ]
   },
   {
     "id": "hyrule-journey",
@@ -222,31 +354,6 @@
     "index": "05",
     "createdAt": "2026-11-27",
     "generator": "OpenAI image_gen",
-    "original": {
-      "src": "/images/ai-creations/hyrule-journey-original.webp",
-      "preview": "/images/ai-creations/hyrule-journey-original_thumb.webp",
-      "srcset": "/images/ai-creations/hyrule-journey-original_thumb.webp 800w, /images/ai-creations/hyrule-journey-original.webp 2048w",
-      "width": 2048,
-      "height": 1366,
-      "photoId": "dali-2025-6278",
-      "title": "树下的相遇",
-      "alt": "一位行人在湖岸大树旁展开双臂，身后是草地、远山与蓝天。",
-      "city": "大理",
-      "dateLabel": "2025.11",
-      "dateBasis": "album",
-      "albumTitle": "大理 · 风与光之间",
-      "albumHref": "/albums/dali-2025/"
-    },
-    "artwork": {
-      "src": "/images/ai-creations/hyrule-journey-artwork.webp",
-      "preview": "/images/ai-creations/hyrule-journey-artwork_thumb.webp",
-      "srcset": "/images/ai-creations/hyrule-journey-artwork_thumb.webp 800w, /images/ai-creations/hyrule-journey-artwork.webp 1536w",
-      "width": 1536,
-      "height": 1024,
-      "alt": "AI 创作《塞尔达》：保持原构图与动作，转为《旷野之息》赛璐璐画风，加上血条与小地图 UI。"
-    },
-    "sourceLabel": "大理 · 树下的相遇",
-    "sourceHref": "/albums/dali-2025/#photo-dali-2025-6278",
     "keywords": [
       "塞尔达",
       "赛璐璐",
@@ -260,7 +367,65 @@
       "ratio": "3:2",
       "models": "多模态图生图（支持参考图输入）",
       "note": "上传人物、风景或旅行照片即可，无须填写变量。"
-    }
+    },
+    "examples": [
+      {
+        "original": {
+          "src": "/images/ai-creations/hyrule-journey-original.webp",
+          "preview": "/images/ai-creations/hyrule-journey-original_thumb.webp",
+          "srcset": "/images/ai-creations/hyrule-journey-original_thumb.webp 800w, /images/ai-creations/hyrule-journey-original.webp 2048w",
+          "width": 2048,
+          "height": 1366,
+          "photoId": "dali-2025-6278",
+          "title": "树下的相遇",
+          "alt": "一位行人在湖岸大树旁展开双臂，身后是草地、远山与蓝天。",
+          "city": "大理",
+          "dateLabel": "2025.11",
+          "dateBasis": "album",
+          "albumTitle": "大理 · 风与光之间",
+          "albumHref": "/albums/dali-2025/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/hyrule-journey-artwork.webp",
+          "preview": "/images/ai-creations/hyrule-journey-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/hyrule-journey-artwork_thumb.webp 800w, /images/ai-creations/hyrule-journey-artwork.webp 1536w",
+          "width": 1536,
+          "height": 1024,
+          "alt": "AI 创作《塞尔达》：保持原构图与动作，转为《旷野之息》赛璐璐画风，加上血条与小地图 UI。"
+        },
+        "sourceLabel": "大理 · 树下的相遇",
+        "sourceHref": "/albums/dali-2025/#photo-dali-2025-6278",
+        "thumbnail": "/images/ai-creations/hyrule-journey-1_mini.webp"
+      },
+      {
+        "original": {
+          "src": "/images/ai-creations/hyrule-journey-2-original.webp",
+          "preview": "/images/ai-creations/hyrule-journey-2-original_thumb.webp",
+          "srcset": "/images/ai-creations/hyrule-journey-2-original_thumb.webp 800w, /images/ai-creations/hyrule-journey-2-original.webp 2048w",
+          "width": 2048,
+          "height": 1339,
+          "photoId": "kinmen-2026-14",
+          "title": "通往海边的弯道",
+          "alt": "树荫环绕的下坡弯道通向海边，路旁的石块与转弯标志映在阳光里。",
+          "city": "金门",
+          "dateLabel": "2026.08",
+          "dateBasis": "album",
+          "albumTitle": "金门 · 海峡那边的旧日",
+          "albumHref": "/albums/kinmen-2026/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/hyrule-journey-2-artwork.webp",
+          "preview": "/images/ai-creations/hyrule-journey-2-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/hyrule-journey-2-artwork_thumb.webp 800w, /images/ai-creations/hyrule-journey-2-artwork.webp 1536w",
+          "width": 1536,
+          "height": 1024,
+          "alt": "金门通往海边的林荫弯道被重绘成有手绘质感的游戏场景。"
+        },
+        "sourceLabel": "金门 · 通往海边的弯道",
+        "sourceHref": "/albums/kinmen-2026/#photo-kinmen-2026-14",
+        "thumbnail": "/images/ai-creations/hyrule-journey-2_mini.webp"
+      }
+    ]
   },
   {
     "id": "rainy-harbor",
@@ -274,31 +439,6 @@
     "index": "06",
     "createdAt": "2026-11-27",
     "generator": "OpenAI image_gen",
-    "original": {
-      "src": "/images/ai-creations/rainy-harbor-original.webp",
-      "preview": "/images/ai-creations/rainy-harbor-original_thumb.webp",
-      "srcset": "/images/ai-creations/rainy-harbor-original_thumb.webp 800w, /images/ai-creations/rainy-harbor-original.webp 2048w",
-      "width": 2048,
-      "height": 1365,
-      "photoId": "xiamen-2026-harbor-sunset",
-      "title": "落日来信",
-      "alt": "橘红晚霞映在港口上空，吊机灯光与海面上的舰船相伴。",
-      "city": "厦门",
-      "dateLabel": "2026.08",
-      "dateBasis": "album",
-      "albumTitle": "厦门 · 季风与落日的来信",
-      "albumHref": "/albums/xiamen-2026/"
-    },
-    "artwork": {
-      "src": "/images/ai-creations/rainy-harbor-artwork.webp",
-      "preview": "/images/ai-creations/rainy-harbor-artwork_thumb.webp",
-      "srcset": "/images/ai-creations/rainy-harbor-artwork_thumb.webp 800w, /images/ai-creations/rainy-harbor-artwork.webp 1536w",
-      "width": 1536,
-      "height": 1024,
-      "alt": "AI 创作《阴雨电影感》：不改船只与吊机位置，把晴天晚霞重绘成冷雨清晨，只留码头暖光做焦点。"
-    },
-    "sourceLabel": "厦门 · 落日来信",
-    "sourceHref": "/albums/xiamen-2026/#photo-xiamen-2026-harbor-sunset",
     "keywords": [
       "电影",
       "阴雨",
@@ -313,7 +453,65 @@
       "ratio": "3:2",
       "models": "多模态图生图（支持参考图输入）",
       "note": "适合室外场景；保留原图主体，只改变天气与光线。"
-    }
+    },
+    "examples": [
+      {
+        "original": {
+          "src": "/images/ai-creations/rainy-harbor-original.webp",
+          "preview": "/images/ai-creations/rainy-harbor-original_thumb.webp",
+          "srcset": "/images/ai-creations/rainy-harbor-original_thumb.webp 800w, /images/ai-creations/rainy-harbor-original.webp 2048w",
+          "width": 2048,
+          "height": 1365,
+          "photoId": "xiamen-2026-harbor-sunset",
+          "title": "落日来信",
+          "alt": "橘红晚霞映在港口上空，吊机灯光与海面上的舰船相伴。",
+          "city": "厦门",
+          "dateLabel": "2026.08",
+          "dateBasis": "album",
+          "albumTitle": "厦门 · 季风与落日的来信",
+          "albumHref": "/albums/xiamen-2026/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/rainy-harbor-artwork.webp",
+          "preview": "/images/ai-creations/rainy-harbor-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/rainy-harbor-artwork_thumb.webp 800w, /images/ai-creations/rainy-harbor-artwork.webp 1536w",
+          "width": 1536,
+          "height": 1024,
+          "alt": "AI 创作《阴雨电影感》：不改船只与吊机位置，把晴天晚霞重绘成冷雨清晨，只留码头暖光做焦点。"
+        },
+        "sourceLabel": "厦门 · 落日来信",
+        "sourceHref": "/albums/xiamen-2026/#photo-xiamen-2026-harbor-sunset",
+        "thumbnail": "/images/ai-creations/rainy-harbor-1_mini.webp"
+      },
+      {
+        "original": {
+          "src": "/images/ai-creations/rainy-harbor-2-original.webp",
+          "preview": "/images/ai-creations/rainy-harbor-2-original_thumb.webp",
+          "srcset": "/images/ai-creations/rainy-harbor-2-original_thumb.webp 800w, /images/ai-creations/rainy-harbor-2-original.webp 2048w",
+          "width": 2048,
+          "height": 1365,
+          "photoId": "singapore-2026-04",
+          "title": "老街与黄车",
+          "alt": "两排老店屋之间，黄色汽车驶向远处的高楼",
+          "city": "新加坡",
+          "dateLabel": "2026.09",
+          "dateBasis": "album",
+          "albumTitle": "新加坡 · 南洋纪实",
+          "albumHref": "/albums/singapore-2026/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/rainy-harbor-2-artwork.webp",
+          "preview": "/images/ai-creations/rainy-harbor-2-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/rainy-harbor-2-artwork_thumb.webp 800w, /images/ai-creations/rainy-harbor-2-artwork.webp 1536w",
+          "width": 1536,
+          "height": 1024,
+          "alt": "新加坡街道笼在细雨和薄雾中，黄色汽车从两排店屋之间驶过。"
+        },
+        "sourceLabel": "新加坡 · 老街与黄车",
+        "sourceHref": "/albums/singapore-2026/#photo-singapore-2026-04",
+        "thumbnail": "/images/ai-creations/rainy-harbor-2_mini.webp"
+      }
+    ]
   },
   {
     "id": "water-whale",
@@ -327,31 +525,6 @@
     "index": "07",
     "createdAt": "2026-11-27",
     "generator": "OpenAI image_gen",
-    "original": {
-      "src": "/images/ai-creations/water-whale-original.webp",
-      "preview": "/images/ai-creations/water-whale-original_thumb.webp",
-      "srcset": "/images/ai-creations/water-whale-original_thumb.webp 800w, /images/ai-creations/water-whale-original.webp 2048w",
-      "width": 2048,
-      "height": 1366,
-      "photoId": "dali-2025-6145",
-      "title": "湖面的光",
-      "alt": "阳光从远山上方的云层中散开，在蓝色湖面留下光带。",
-      "city": "大理",
-      "dateLabel": "2025.11",
-      "dateBasis": "album",
-      "albumTitle": "大理 · 风与光之间",
-      "albumHref": "/albums/dali-2025/"
-    },
-    "artwork": {
-      "src": "/images/ai-creations/water-whale-artwork.webp",
-      "preview": "/images/ai-creations/water-whale-artwork_thumb.webp",
-      "srcset": "/images/ai-creations/water-whale-artwork_thumb.webp 800w, /images/ai-creations/water-whale-artwork.webp 1086w",
-      "width": 1086,
-      "height": 1448,
-      "alt": "AI 创作《元素重构》示例：湖面纹理与反光组成新的生物轮廓，以蓝色叠片呈现内部层次。"
-    },
-    "sourceLabel": "大理 · 湖面的光",
-    "sourceHref": "/albums/dali-2025/#photo-dali-2025-6145",
     "keywords": [
       "元素",
       "轮廓",
@@ -366,7 +539,65 @@
       "ratio": "3:4",
       "models": "多模态图生图（支持参考图输入）",
       "note": "上传照片后由模型自主选取特征与轮廓，无须指定物种。"
-    }
+    },
+    "examples": [
+      {
+        "original": {
+          "src": "/images/ai-creations/water-whale-original.webp",
+          "preview": "/images/ai-creations/water-whale-original_thumb.webp",
+          "srcset": "/images/ai-creations/water-whale-original_thumb.webp 800w, /images/ai-creations/water-whale-original.webp 2048w",
+          "width": 2048,
+          "height": 1366,
+          "photoId": "dali-2025-6145",
+          "title": "湖面的光",
+          "alt": "阳光从远山上方的云层中散开，在蓝色湖面留下光带。",
+          "city": "大理",
+          "dateLabel": "2025.11",
+          "dateBasis": "album",
+          "albumTitle": "大理 · 风与光之间",
+          "albumHref": "/albums/dali-2025/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/water-whale-artwork.webp",
+          "preview": "/images/ai-creations/water-whale-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/water-whale-artwork_thumb.webp 800w, /images/ai-creations/water-whale-artwork.webp 1086w",
+          "width": 1086,
+          "height": 1448,
+          "alt": "AI 创作《元素重构》示例：湖面纹理与反光组成新的生物轮廓，以蓝色叠片呈现内部层次。"
+        },
+        "sourceLabel": "大理 · 湖面的光",
+        "sourceHref": "/albums/dali-2025/#photo-dali-2025-6145",
+        "thumbnail": "/images/ai-creations/water-whale-1_mini.webp"
+      },
+      {
+        "original": {
+          "src": "/images/ai-creations/water-whale-2-original.webp",
+          "preview": "/images/ai-creations/water-whale-2-original_thumb.webp",
+          "srcset": "/images/ai-creations/water-whale-2-original_thumb.webp 800w, /images/ai-creations/water-whale-2-original.webp 2048w",
+          "width": 2048,
+          "height": 1365,
+          "photoId": "nanjing-autumn-2026-06977",
+          "title": "秋水里的黑天鹅",
+          "alt": "两株树干框住水面，黑天鹅从下垂的秋叶旁游过。",
+          "city": "南京",
+          "dateLabel": "2026.11",
+          "dateBasis": "album",
+          "albumTitle": "南京 · 故都的秋",
+          "albumHref": "/albums/nanjing-autumn-2026/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/water-whale-2-artwork.webp",
+          "preview": "/images/ai-creations/water-whale-2-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/water-whale-2-artwork_thumb.webp 800w, /images/ai-creations/water-whale-2-artwork.webp 1086w",
+          "width": 1086,
+          "height": 1448,
+          "alt": "金橙色秋叶、黑天鹅和水面倒影化为蝴蝶双翅上的纹理。"
+        },
+        "sourceLabel": "南京 · 秋水里的黑天鹅",
+        "sourceHref": "/albums/nanjing-autumn-2026/#photo-nanjing-autumn-2026-06977",
+        "thumbnail": "/images/ai-creations/water-whale-2_mini.webp"
+      }
+    ]
   },
   {
     "id": "autumn-journal",
@@ -380,31 +611,6 @@
     "index": "08",
     "createdAt": "2026-11-27",
     "generator": "OpenAI image_gen",
-    "original": {
-      "src": "/images/ai-creations/autumn-journal-original.webp",
-      "preview": "/images/ai-creations/autumn-journal-original_thumb.webp",
-      "srcset": "/images/ai-creations/autumn-journal-original_thumb.webp 800w, /images/ai-creations/autumn-journal-original.webp 2048w",
-      "width": 2048,
-      "height": 1366,
-      "photoId": "dali-2025-6298",
-      "title": "水中的秋色",
-      "alt": "橙红色树木立在浅水里，远处的山峦沿湖面延伸。",
-      "city": "大理",
-      "dateLabel": "2025.11",
-      "dateBasis": "album",
-      "albumTitle": "大理 · 风与光之间",
-      "albumHref": "/albums/dali-2025/"
-    },
-    "artwork": {
-      "src": "/images/ai-creations/autumn-journal-artwork.webp",
-      "preview": "/images/ai-creations/autumn-journal-artwork_thumb.webp",
-      "srcset": "/images/ai-creations/autumn-journal-artwork_thumb.webp 800w, /images/ai-creations/autumn-journal-artwork.webp 1086w",
-      "width": 1086,
-      "height": 1448,
-      "alt": "AI 创作《撕纸手账》：把秋景拆成带毛边的彩色撕纸拼贴，四周留出纸边，底部配两行手写字。"
-    },
-    "sourceLabel": "大理 · 水中的秋色",
-    "sourceHref": "/albums/dali-2025/#photo-dali-2025-6298",
     "keywords": [
       "手账",
       "撕纸",
@@ -419,7 +625,65 @@
       "ratio": "3:4",
       "models": "多模态图生图（支持参考图输入）",
       "note": "可选填写 [两行短句]；不填则保留无字版。"
-    }
+    },
+    "examples": [
+      {
+        "original": {
+          "src": "/images/ai-creations/autumn-journal-original.webp",
+          "preview": "/images/ai-creations/autumn-journal-original_thumb.webp",
+          "srcset": "/images/ai-creations/autumn-journal-original_thumb.webp 800w, /images/ai-creations/autumn-journal-original.webp 2048w",
+          "width": 2048,
+          "height": 1366,
+          "photoId": "dali-2025-6298",
+          "title": "水中的秋色",
+          "alt": "橙红色树木立在浅水里，远处的山峦沿湖面延伸。",
+          "city": "大理",
+          "dateLabel": "2025.11",
+          "dateBasis": "album",
+          "albumTitle": "大理 · 风与光之间",
+          "albumHref": "/albums/dali-2025/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/autumn-journal-artwork.webp",
+          "preview": "/images/ai-creations/autumn-journal-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/autumn-journal-artwork_thumb.webp 800w, /images/ai-creations/autumn-journal-artwork.webp 1086w",
+          "width": 1086,
+          "height": 1448,
+          "alt": "AI 创作《撕纸手账》：把秋景拆成带毛边的彩色撕纸拼贴，四周留出纸边，底部配两行手写字。"
+        },
+        "sourceLabel": "大理 · 水中的秋色",
+        "sourceHref": "/albums/dali-2025/#photo-dali-2025-6298",
+        "thumbnail": "/images/ai-creations/autumn-journal-1_mini.webp"
+      },
+      {
+        "original": {
+          "src": "/images/ai-creations/autumn-journal-2-original.webp",
+          "preview": "/images/ai-creations/autumn-journal-2-original_thumb.webp",
+          "srcset": "/images/ai-creations/autumn-journal-2-original_thumb.webp 800w, /images/ai-creations/autumn-journal-2-original.webp 2048w",
+          "width": 2048,
+          "height": 1366,
+          "photoId": "zhoushan-2026-dsc08075",
+          "title": "沙滩双帐篷",
+          "alt": "橙白双帐篷近景",
+          "city": "舟山",
+          "dateLabel": "2026.05",
+          "dateBasis": "album",
+          "albumTitle": "舟山 · 逐花归海",
+          "albumHref": "/albums/zhoushan-2026/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/autumn-journal-2-artwork.webp",
+          "preview": "/images/ai-creations/autumn-journal-2-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/autumn-journal-2-artwork_thumb.webp 800w, /images/ai-creations/autumn-journal-2-artwork.webp 1086w",
+          "width": 1086,
+          "height": 1448,
+          "alt": "橙白两顶帐篷、蓝天和沙滩由彩色纸片层叠拼成。"
+        },
+        "sourceLabel": "舟山 · 沙滩双帐篷",
+        "sourceHref": "/albums/zhoushan-2026/#photo-zhoushan-2026-dsc08075",
+        "thumbnail": "/images/ai-creations/autumn-journal-2_mini.webp"
+      }
+    ]
   },
   {
     "id": "lighthouse-stamp",
@@ -433,31 +697,6 @@
     "index": "09",
     "createdAt": "2026-11-27",
     "generator": "OpenAI image_gen",
-    "original": {
-      "src": "/images/ai-creations/lighthouse-stamp-original.webp",
-      "preview": "/images/ai-creations/lighthouse-stamp-original_thumb.webp",
-      "srcset": "/images/ai-creations/lighthouse-stamp-original_thumb.webp 800w, /images/ai-creations/lighthouse-stamp-original.webp 2048w",
-      "width": 2048,
-      "height": 1366,
-      "photoId": "dalian-2025-0857",
-      "title": "驶过白灯塔",
-      "alt": "黄色与白色的游船驶过海面，后方是白色灯塔和飞鸟。",
-      "city": "大连",
-      "dateLabel": "2025.06",
-      "dateBasis": "photo",
-      "albumTitle": "大连 · 雾与海的交界",
-      "albumHref": "/albums/dalian-2025/"
-    },
-    "artwork": {
-      "src": "/images/ai-creations/lighthouse-stamp-artwork.webp",
-      "preview": "/images/ai-creations/lighthouse-stamp-artwork_thumb.webp",
-      "srcset": "/images/ai-creations/lighthouse-stamp-artwork_thumb.webp 800w, /images/ai-creations/lighthouse-stamp-artwork.webp 1086w",
-      "width": 1086,
-      "height": 1448,
-      "alt": "AI 创作《破框邮票》：先做成复古雕版邮票，再让游船和海水冲破下方齿孔，延伸成 3D 微缩场景。"
-    },
-    "sourceLabel": "大连 · 驶过白灯塔",
-    "sourceHref": "/albums/dalian-2025/#photo-dalian-2025-0857",
     "keywords": [
       "邮票",
       "破框",
@@ -472,7 +711,65 @@
       "ratio": "3:4",
       "models": "多模态图生图（支持参考图输入）",
       "note": "可选填写 [地点 · 日期]；不填则不生成地名邮戳。"
-    }
+    },
+    "examples": [
+      {
+        "original": {
+          "src": "/images/ai-creations/lighthouse-stamp-original.webp",
+          "preview": "/images/ai-creations/lighthouse-stamp-original_thumb.webp",
+          "srcset": "/images/ai-creations/lighthouse-stamp-original_thumb.webp 800w, /images/ai-creations/lighthouse-stamp-original.webp 2048w",
+          "width": 2048,
+          "height": 1366,
+          "photoId": "dalian-2025-0857",
+          "title": "驶过白灯塔",
+          "alt": "黄色与白色的游船驶过海面，后方是白色灯塔和飞鸟。",
+          "city": "大连",
+          "dateLabel": "2025.06",
+          "dateBasis": "photo",
+          "albumTitle": "大连 · 雾与海的交界",
+          "albumHref": "/albums/dalian-2025/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/lighthouse-stamp-artwork.webp",
+          "preview": "/images/ai-creations/lighthouse-stamp-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/lighthouse-stamp-artwork_thumb.webp 800w, /images/ai-creations/lighthouse-stamp-artwork.webp 1086w",
+          "width": 1086,
+          "height": 1448,
+          "alt": "AI 创作《破框邮票》：先做成复古雕版邮票，再让游船和海水冲破下方齿孔，延伸成 3D 微缩场景。"
+        },
+        "sourceLabel": "大连 · 驶过白灯塔",
+        "sourceHref": "/albums/dalian-2025/#photo-dalian-2025-0857",
+        "thumbnail": "/images/ai-creations/lighthouse-stamp-1_mini.webp"
+      },
+      {
+        "original": {
+          "src": "/images/ai-creations/lighthouse-stamp-2-original.webp",
+          "preview": "/images/ai-creations/lighthouse-stamp-2-original_thumb.webp",
+          "srcset": "/images/ai-creations/lighthouse-stamp-2-original_thumb.webp 800w, /images/ai-creations/lighthouse-stamp-2-original.webp 2048w",
+          "width": 2048,
+          "height": 1366,
+          "photoId": "dalian-2025-0828",
+          "title": "掌心白鸽",
+          "alt": "一只白鸽站在伸出的手臂上，低头啄食掌心的食物。",
+          "city": "大连",
+          "dateLabel": "2025.06",
+          "dateBasis": "album",
+          "albumTitle": "大连 · 雾与海的交界",
+          "albumHref": "/albums/dalian-2025/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/lighthouse-stamp-2-artwork.webp",
+          "preview": "/images/ai-creations/lighthouse-stamp-2-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/lighthouse-stamp-2-artwork_thumb.webp 800w, /images/ai-creations/lighthouse-stamp-2-artwork.webp 1086w",
+          "width": 1086,
+          "height": 1448,
+          "alt": "白鸽俯身啄食，托住它的手掌从复古邮票的齿孔边缘伸出。"
+        },
+        "sourceLabel": "大连 · 掌心白鸽",
+        "sourceHref": "/albums/dalian-2025/#photo-dalian-2025-0828",
+        "thumbnail": "/images/ai-creations/lighthouse-stamp-2_mini.webp"
+      }
+    ]
   },
   {
     "id": "sunset-avatar",
@@ -486,31 +783,6 @@
     "index": "10",
     "createdAt": "2026-11-27",
     "generator": "OpenAI image_gen",
-    "original": {
-      "src": "/images/ai-creations/sunset-avatar-original.webp",
-      "preview": "/images/ai-creations/sunset-avatar-original_thumb.webp",
-      "srcset": "/images/ai-creations/sunset-avatar-original_thumb.webp 800w, /images/ai-creations/sunset-avatar-original.webp 2048w",
-      "width": 2048,
-      "height": 1366,
-      "photoId": "kunming-2025-feeding-gulls",
-      "title": "翠湖喂鸥",
-      "alt": "一位戴眼镜的人在翠湖公园伸手喂海鸥，飞鸟在面前振翅。",
-      "city": "昆明",
-      "dateLabel": "2025.11",
-      "dateBasis": "album",
-      "albumTitle": "昆明 · 花香与鸥影",
-      "albumHref": "/albums/kunming-2025/"
-    },
-    "artwork": {
-      "src": "/images/ai-creations/sunset-avatar-artwork.webp",
-      "preview": "/images/ai-creations/sunset-avatar-artwork_thumb.webp",
-      "srcset": "/images/ai-creations/sunset-avatar-artwork_thumb.webp 800w, /images/ai-creations/sunset-avatar-artwork.webp 1254w",
-      "width": 1254,
-      "height": 1254,
-      "alt": "AI 创作《GTA 封面》：保留喂鸥动作与侧脸特征，换穿夏威夷衬衫，转成 GTA 美漫风迈阿密日落。"
-    },
-    "sourceLabel": "昆明 · 翠湖喂鸥",
-    "sourceHref": "/albums/kunming-2025/#photo-kunming-2025-feeding-gulls",
     "keywords": [
       "GTA",
       "封面",
@@ -525,6 +797,322 @@
       "ratio": "1:1",
       "models": "多模态图生图（支持参考图输入）",
       "note": "适合单人肖像；保留原图人物特征与动作。"
-    }
+    },
+    "examples": [
+      {
+        "original": {
+          "src": "/images/ai-creations/sunset-avatar-original.webp",
+          "preview": "/images/ai-creations/sunset-avatar-original_thumb.webp",
+          "srcset": "/images/ai-creations/sunset-avatar-original_thumb.webp 800w, /images/ai-creations/sunset-avatar-original.webp 2048w",
+          "width": 2048,
+          "height": 1366,
+          "photoId": "kunming-2025-feeding-gulls",
+          "title": "翠湖喂鸥",
+          "alt": "一位戴眼镜的人在翠湖公园伸手喂海鸥，飞鸟在面前振翅。",
+          "city": "昆明",
+          "dateLabel": "2025.11",
+          "dateBasis": "album",
+          "albumTitle": "昆明 · 花香与鸥影",
+          "albumHref": "/albums/kunming-2025/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/sunset-avatar-artwork.webp",
+          "preview": "/images/ai-creations/sunset-avatar-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/sunset-avatar-artwork_thumb.webp 800w, /images/ai-creations/sunset-avatar-artwork.webp 1254w",
+          "width": 1254,
+          "height": 1254,
+          "alt": "AI 创作《GTA 封面》：保留喂鸥动作与侧脸特征，换穿夏威夷衬衫，转成 GTA 美漫风迈阿密日落。"
+        },
+        "sourceLabel": "昆明 · 翠湖喂鸥",
+        "sourceHref": "/albums/kunming-2025/#photo-kunming-2025-feeding-gulls",
+        "thumbnail": "/images/ai-creations/sunset-avatar-1_mini.webp"
+      },
+      {
+        "original": {
+          "src": "/images/ai-creations/photographer-poster-original.webp",
+          "preview": "/images/ai-creations/photographer-poster-original_thumb.webp",
+          "srcset": "/images/ai-creations/photographer-poster-original_thumb.webp 800w, /images/ai-creations/photographer-poster-original.webp 1776w",
+          "width": 1776,
+          "height": 1184,
+          "photoId": "about-reverian-seaside",
+          "title": "个人介绍 · 海边拍摄",
+          "alt": "挽风Reverian在海边蹲下用相机拍摄一只小狗，湿润的沙滩映出人与小狗的倒影",
+          "city": "",
+          "dateLabel": "",
+          "dateBasis": "unspecified",
+          "albumTitle": "关于我 · 摄影与相遇",
+          "albumHref": "/about/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/sunset-avatar-2-artwork.webp",
+          "preview": "/images/ai-creations/sunset-avatar-2-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/sunset-avatar-2-artwork_thumb.webp 800w, /images/ai-creations/sunset-avatar-2-artwork.webp 1254w",
+          "width": 1254,
+          "height": 1254,
+          "alt": "热带海岸的粉橙色夕阳下，背着相机包的摄影师蹲下给小狗拍照。"
+        },
+        "sourceLabel": "海边拍摄",
+        "sourceHref": "/images/ai-creations/photographer-poster-original.webp",
+        "thumbnail": "/images/ai-creations/sunset-avatar-2_mini.webp"
+      }
+    ]
+  },
+  {
+    "id": "time-slices",
+    "title": "光影竖线",
+    "category": "paper",
+    "categoryLabel": "平面设计",
+    "taxonomy": "lighting-weather",
+    "keywords": [
+      "时间切片",
+      "延时摄影",
+      "光影",
+      "竖线",
+      "昼夜",
+      "风景"
+    ],
+    "description": "把同一处风景上下对照。上面留住按下快门的瞬间，下面用一道道竖线排开从黎明到入夜的光。",
+    "prompt": "创作目标：以我上传的照片制作一张 3:4 竖版时间切片海报。上下两幅各占一半，在中线处直接相接。上方保留拍摄时的光线，下方在同一处风景里呈现一整天的变化。若上传多张照片，请分别输出。\n原图依据：两幅使用相同的机位、取景范围和透视，主体的数量、大小、姿态和位置保持一致。上半幅只做轻微调色。若需补足画幅，沿原有环境自然延展，尽量给天空留出空间。若原图是插画，保留原有画风。\n画面语言：只将下半幅等分成 12–16 道竖条，每条都取自完整画面的对应位置。从左到右依次呈现黎明的冷蓝、清晨的粉金、明亮的正午、橙红的黄昏、蓝调时刻和夜色。把原片的光线留在其中一道，随时间改变阴影方向和亮度。若有建筑，让窗灯在入夜后逐渐亮起。\n约束：相邻竖条的明暗和色彩有清晰的硬边，景物轮廓在交界处连续对齐。不重复或错开主体，不用平滑渐变代替时间切片。上半幅不分条，不加分隔线、边框、文字或水印。",
+    "style": "光影竖线",
+    "index": "11",
+    "createdAt": "2026-12-08",
+    "updatedAt": "2026-12-07T16:00:00.000Z",
+    "generator": "OpenAI image_gen",
+    "usage": {
+      "mode": "上传参考图 + 发送提示词",
+      "ratio": "3:4",
+      "models": "多模态图生图（支持参考图输入）",
+      "note": "适合有开阔天空和清晰轮廓的横幅照片。上传多张时，每张单独成图。"
+    },
+    "examples": [
+      {
+        "original": {
+          "src": "/images/ai-creations/time-slices-1-original.webp",
+          "preview": "/images/ai-creations/time-slices-1-original_thumb.webp",
+          "srcset": "/images/ai-creations/time-slices-1-original_thumb.webp 800w, /images/ai-creations/time-slices-1-original.webp 2048w",
+          "width": 2048,
+          "height": 1152,
+          "photoId": "dalian-2025-1226",
+          "title": "海湾之上",
+          "alt": "高处望向大连海湾，跨海大桥在海面转弯，远处是薄雾中的城市。",
+          "city": "大连",
+          "dateLabel": "2025.06",
+          "dateBasis": "album",
+          "albumTitle": "大连 · 雾与海的交界",
+          "albumHref": "/albums/dalian-2025/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/time-slices-1-artwork.webp",
+          "preview": "/images/ai-creations/time-slices-1-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/time-slices-1-artwork_thumb.webp 800w, /images/ai-creations/time-slices-1-artwork.webp 1086w",
+          "width": 1086,
+          "height": 1448,
+          "alt": "同一座大连跨海大桥，上方是海雾中的日景，下方用竖条呈现一天的光。"
+        },
+        "sourceLabel": "大连 · 海湾之上",
+        "sourceHref": "/albums/dalian-2025/#photo-dalian-2025-1226",
+        "thumbnail": "/images/ai-creations/time-slices-1_mini.webp"
+      },
+      {
+        "original": {
+          "src": "/images/ai-creations/time-slices-2-original.webp",
+          "preview": "/images/ai-creations/time-slices-2-original_thumb.webp",
+          "srcset": "/images/ai-creations/time-slices-2-original_thumb.webp 800w, /images/ai-creations/time-slices-2-original.webp 2048w",
+          "width": 2048,
+          "height": 1365,
+          "photoId": "guangzhou-2026-05989",
+          "title": "江畔双塔",
+          "alt": "广州塔与周围高楼立在绿地之后，前景可见古塔和沿江建筑。",
+          "city": "广州",
+          "dateLabel": "2026.11",
+          "dateBasis": "album",
+          "albumTitle": "广州 · 江岸之上",
+          "albumHref": "/albums/guangzhou-riverbank-2026/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/time-slices-2-artwork.webp",
+          "preview": "/images/ai-creations/time-slices-2-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/time-slices-2-artwork_thumb.webp 800w, /images/ai-creations/time-slices-2-artwork.webp 1086w",
+          "width": 1086,
+          "height": 1448,
+          "alt": "广州塔与古塔上下对照，下半幅从清晨的冷蓝过渡到城市灯火。"
+        },
+        "sourceLabel": "广州 · 江畔双塔",
+        "sourceHref": "/albums/guangzhou-riverbank-2026/#photo-guangzhou-2026-05989",
+        "thumbnail": "/images/ai-creations/time-slices-2_mini.webp"
+      }
+    ]
+  },
+  {
+    "id": "instant-print",
+    "title": "拍立得留白",
+    "category": "paper",
+    "categoryLabel": "平面设计",
+    "taxonomy": "stylized-concept",
+    "keywords": [
+      "拍立得",
+      "即时成像",
+      "相纸",
+      "留白",
+      "胶片",
+      "纪实"
+    ],
+    "description": "上半页保留完整的场景，下半页用一张小小的拍立得，单独留下最想记住的细节。",
+    "prompt": "创作目标：把我上传的照片排成一张 3:4 竖版即时成像摄影页。上半页是一张铺满宽度的横幅照片，下半页在大片白色留白中放一张小拍立得。可选文字为 [一句短语] 和 [地点 · 日期]，未填写的部分留白。\n原图依据：保留原片的人物、动作、环境和自然光线。上方用完整场景交代当时的氛围，尽量在主体一侧留出空间。下方从同一瞬间选取一个有辨识度的局部，保留与上图对应的神态、方向和细节。\n画面语言：两幅照片用一致的暖灰色调、柔和反差和轻微颗粒表现即时相纸的质感，亮处略有泛光。小相纸竖放在下半页中央，宽约整页的三分之一，三边窄、底边宽，略微倾斜，纸边有很轻的投影。若填写了文字，用小号打字机字体把短语放在留白区左上角，地点和日期放在右下角。\n约束：下半页保持干净平整，四周留足空白。不要放大相纸填满版面，不添加其他照片、标题、贴纸、道具或水印。不推测地点与时间，不把括号里的占位文字印在画面上。",
+    "style": "拍立得留白",
+    "index": "12",
+    "createdAt": "2026-12-08",
+    "updatedAt": "2026-12-07T16:00:00.000Z",
+    "generator": "OpenAI image_gen",
+    "usage": {
+      "mode": "上传参考图 + 发送提示词",
+      "ratio": "3:4",
+      "models": "多模态图生图（支持参考图输入）",
+      "note": "可填写 [一句短语] 和 [地点 · 日期]。两处都留空时，生成无字版。"
+    },
+    "examples": [
+      {
+        "original": {
+          "src": "/images/ai-creations/instant-print-1-original.webp",
+          "preview": "/images/ai-creations/instant-print-1-original_thumb.webp",
+          "srcset": "/images/ai-creations/instant-print-1-original_thumb.webp 800w, /images/ai-creations/instant-print-1-original.webp 2048w",
+          "width": 2048,
+          "height": 1366,
+          "photoId": "singapore-2026-08",
+          "title": "彩窗下的骑手",
+          "alt": "摩托车和汽车驶过一排彩虹色百叶窗",
+          "city": "新加坡",
+          "dateLabel": "2026.09",
+          "dateBasis": "album",
+          "albumTitle": "新加坡 · 南洋纪实",
+          "albumHref": "/albums/singapore-2026/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/instant-print-1-artwork.webp",
+          "preview": "/images/ai-creations/instant-print-1-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/instant-print-1-artwork_thumb.webp 800w, /images/ai-creations/instant-print-1-artwork.webp 1086w",
+          "width": 1086,
+          "height": 1448,
+          "alt": "骑手驶过彩色百叶窗，下半页用一张小拍立得留住他经过的瞬间。"
+        },
+        "sourceLabel": "新加坡 · 彩窗下的骑手",
+        "sourceHref": "/albums/singapore-2026/#photo-singapore-2026-08",
+        "thumbnail": "/images/ai-creations/instant-print-1_mini.webp"
+      },
+      {
+        "original": {
+          "src": "/images/ai-creations/instant-print-2-original.webp",
+          "preview": "/images/ai-creations/instant-print-2-original_thumb.webp",
+          "srcset": "/images/ai-creations/instant-print-2-original_thumb.webp 800w, /images/ai-creations/instant-print-2-original.webp 2048w",
+          "width": 2048,
+          "height": 1365,
+          "photoId": "zhoushan-2026-dsc08074",
+          "title": "海边散步",
+          "alt": "海岸边两人牵狗漫步",
+          "city": "舟山",
+          "dateLabel": "2026.05",
+          "dateBasis": "album",
+          "albumTitle": "舟山 · 逐花归海",
+          "albumHref": "/albums/zhoushan-2026/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/instant-print-2-artwork.webp",
+          "preview": "/images/ai-creations/instant-print-2-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/instant-print-2-artwork_thumb.webp 800w, /images/ai-creations/instant-print-2-artwork.webp 1086w",
+          "width": 1086,
+          "height": 1448,
+          "alt": "海边两人牵着狗，白色留白中央的相纸放大了浅水边的身影。"
+        },
+        "sourceLabel": "舟山 · 海边散步",
+        "sourceHref": "/albums/zhoushan-2026/#photo-zhoushan-2026-dsc08074",
+        "thumbnail": "/images/ai-creations/instant-print-2_mini.webp"
+      }
+    ]
+  },
+  {
+    "id": "cinema-subtitles",
+    "title": "电影字幕",
+    "category": "worlds",
+    "categoryLabel": "游戏电影",
+    "taxonomy": "lighting-weather",
+    "keywords": [
+      "电影调色",
+      "光晕",
+      "电影感",
+      "镜头",
+      "双语字幕",
+      "电影剧照"
+    ],
+    "description": "压暗四周的杂光，让视线落在主体上。画面下方配一句中英双语的电影对白。",
+    "prompt": "创作目标：将我上传的照片处理成一帧带中英双语字幕的电影画面，沿用原片比例。字幕可替换为 [中文字幕] 和 [英文字幕]。未填写时，中文使用“你好，世界。”，英文使用“Hello, World”。\n原图依据：保留主体的身份、比例、位置、构图和透视，先判断原片的时间、光源方向与材质。找出最能传达情绪的受光面、轮廓光和反射，适当压暗周围分散注意力的亮处。日景保留日光，夜景沿用已有灯光。\n画面语言：让几处关键亮部从连贯的暗部中显出来，保留阴影层次与柔和的高光过渡。顺着现场光线提炼一冷一暖的色彩关系，让焦点清楚，前后景自然虚化。只在强光边缘留少量晕光，运动处可顺势保留轻微拖影。字幕在底部居中排成两行，中文在上，英文略小，用纤细白字和极淡暗影，留足底边距离。\n约束：不强行换成夜景，不给哑光或干燥的表面添加倒影。避免全局染色、死黑、过度锐化和夸张光斑。字幕避开主体，不带引号、括号或占位文字，不加黑边、片名和水印。",
+    "style": "电影字幕",
+    "index": "13",
+    "createdAt": "2026-12-08",
+    "updatedAt": "2026-12-07T16:00:00.000Z",
+    "generator": "OpenAI image_gen",
+    "usage": {
+      "mode": "上传参考图 + 发送提示词",
+      "ratio": "沿用原片",
+      "models": "多模态图生图（支持参考图输入）",
+      "note": "可替换 [中文字幕] 和 [英文字幕]，默认使用「你好，世界。」和「Hello, World」。"
+    },
+    "examples": [
+      {
+        "original": {
+          "src": "/images/ai-creations/lighthouse-stamp-original.webp",
+          "preview": "/images/ai-creations/lighthouse-stamp-original_thumb.webp",
+          "srcset": "/images/ai-creations/lighthouse-stamp-original_thumb.webp 800w, /images/ai-creations/lighthouse-stamp-original.webp 2048w",
+          "width": 2048,
+          "height": 1366,
+          "photoId": "dalian-2025-0857",
+          "title": "驶过白灯塔",
+          "alt": "黄色与白色的游船驶过海面，后方是白色灯塔和飞鸟。",
+          "city": "大连",
+          "dateLabel": "2025.06",
+          "dateBasis": "photo",
+          "albumTitle": "大连 · 雾与海的交界",
+          "albumHref": "/albums/dalian-2025/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/cinema-subtitles-1-artwork.webp",
+          "preview": "/images/ai-creations/cinema-subtitles-1-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/cinema-subtitles-1-artwork_thumb.webp 800w, /images/ai-creations/cinema-subtitles-1-artwork.webp 1536w",
+          "width": 1536,
+          "height": 1024,
+          "alt": "大连海面上，夕光点亮白灯塔和橙白色游船，下方是中英双语字幕。"
+        },
+        "sourceLabel": "大连 · 驶过白灯塔",
+        "sourceHref": "/albums/dalian-2025/#photo-dalian-2025-0857",
+        "thumbnail": "/images/ai-creations/cinema-subtitles-1_mini.webp"
+      },
+      {
+        "original": {
+          "src": "/images/ai-creations/cinema-subtitles-2-original.webp",
+          "preview": "/images/ai-creations/cinema-subtitles-2-original_thumb.webp",
+          "srcset": "/images/ai-creations/cinema-subtitles-2-original_thumb.webp 800w, /images/ai-creations/cinema-subtitles-2-original.webp 2048w",
+          "width": 2048,
+          "height": 1365,
+          "photoId": "suzhou-2025-2232",
+          "title": "流动的夜色",
+          "alt": "夜晚从高处望向苏州，红白车流光轨穿过住宅与城市楼群。",
+          "city": "苏州",
+          "dateLabel": "2025.10",
+          "dateBasis": "album",
+          "albumTitle": "苏州 · 飞檐与天际线",
+          "albumHref": "/albums/suzhou-2025/"
+        },
+        "artwork": {
+          "src": "/images/ai-creations/cinema-subtitles-2-artwork.webp",
+          "preview": "/images/ai-creations/cinema-subtitles-2-artwork_thumb.webp",
+          "srcset": "/images/ai-creations/cinema-subtitles-2-artwork_thumb.webp 800w, /images/ai-creations/cinema-subtitles-2-artwork.webp 1536w",
+          "width": 1536,
+          "height": 1024,
+          "alt": "红白车灯在深蓝的苏州夜景中蜿蜒，画面下方留有两行电影字幕。"
+        },
+        "sourceLabel": "苏州 · 流动的夜色",
+        "sourceHref": "/albums/suzhou-2025/#photo-suzhou-2025-2232",
+        "thumbnail": "/images/ai-creations/cinema-subtitles-2_mini.webp"
+      }
+    ]
   }
 ]

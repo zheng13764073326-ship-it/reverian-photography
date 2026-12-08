@@ -19,7 +19,6 @@ export function setupOpticalLab(root:HTMLElement) {
   let activeTab='guides',category='all',query='';
   let weather:Promise<{ensure:()=>void}>|undefined;
   let critique:Promise<unknown>|undefined;
-  total.textContent=`· 已收录 ${prompts.length} 组`;
   searchToggle.hidden=prompts.length<PROMPT_SEARCH_THRESHOLD;
   function writeLocation(replace=false){
     const url=new URL(location.href);
@@ -66,7 +65,7 @@ export function setupOpticalLab(root:HTMLElement) {
     filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.promptFilter===id)));
     prompts.forEach(card=>{card.hidden=(id!=='all'&&card.dataset.promptCategory!==id)||!matchesPromptSearch(card.dataset.promptSearchText||'',query);});
     const visible=prompts.filter(card=>!card.hidden).length;
-    root.querySelector<HTMLElement>('[data-prompt-count]')!.textContent=`${visible} 组创作`;
+    root.querySelector<HTMLElement>('[data-prompt-count]')!.textContent=`${visible} 条提示词`;
     empty.hidden=visible>0;aiGallery.layout();
     if(write)writeLocation();
   }

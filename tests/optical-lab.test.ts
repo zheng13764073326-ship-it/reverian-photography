@@ -62,18 +62,26 @@ test('guide outlines and AI studies include real source/artwork pairs',async()=>
   const prompts=JSON.parse(await readFile(new URL('prompts.json',dataDir),'utf8'));
   assert.ok(prompts.length>0);
   assert.equal(new Set(prompts.map((p:any)=>p.id)).size,prompts.length);
-  assert.ok(prompts.every((p:any)=>p.original.photoId));
+  const artworks=new Set<string>();
   for(const prompt of prompts){
     assert.ok(prompt.title&&prompt.style&&prompt.category&&prompt.categoryLabel);
     for(const section of ['创作目标：','原图依据：','画面语言：','约束：'])assert.ok(prompt.prompt.includes(section));
-    assert.notEqual(prompt.original.src,prompt.artwork.src);
-    assert.match(prompt.original.albumHref,/^\/(?:albums\/[^/]+|about)\/$/);
     assert.equal(prompt.generator,'OpenAI image_gen');
-    for(const image of [prompt.original,prompt.artwork]){
-      assert.ok(image.alt&&image.width>0&&image.height>0);
-      for(const source of [image.src,image.preview]){
+    assert.equal(prompt.examples.length,2,prompt.id);
+    const [first,second]=prompt.examples;
+    assert.notEqual(first.original.photoId,second.original.photoId);
+    assert.notEqual(first.thumbnail,second.thumbnail);
+    for(const {original,artwork,thumbnail,sourceHref,sourceLabel} of prompt.examples){
+      assert.ok(original.photoId&&sourceLabel);
+      assert.notEqual(original.src,artwork.src);
+      assert.equal(artworks.has(artwork.src),false,artwork.src);
+      artworks.add(artwork.src);
+      assert.match(original.albumHref,/^\/(?:albums\/[^/]+|about)\/$/);
+      assert.equal(sourceHref,original.albumHref==='/about/'?original.src:original.albumHref+'#photo-'+original.photoId);
+      for(const image of [original,artwork])assert.ok(image.alt&&image.width>0&&image.height>0);
+      for(const source of [thumbnail,original.src,original.preview,artwork.src,artwork.preview]){
         assert.match(source,/^\/images\/ai-creations\/[a-z0-9_-]+\.webp$/);
-        assert.ok((await stat(new URL('../apps/web/public'+source,import.meta.url))).size>1000);
+        assert.ok((await stat(new URL('../apps/web/public'+source,import.meta.url))).size>(source===thumbnail?0:1000));
       }
     }
   }
