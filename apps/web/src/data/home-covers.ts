@@ -24,7 +24,7 @@ const sequence: Frame[] = [
   {album: 'kinmen-2026', studio: true, shade: .44},
   {album: 'dalian-2025', focus: '50% 52%', mobile: [35, 50], shade: .38},
   {album: 'nanjing-autumn-2026', focus: '50% 59%', mobile: [30, 50], shade: .31},
-  {album: 'dali-2025', focus: '50% 54%', mobile: [64, 50], shade: .52},
+  {album: 'singapore-2026', focus: '50% 55%', mobile: [71, 50], shade: .60},
   {album: 'zhoushan-2026', focus: '50% 57%', mobile: [35, 50], shade: .34},
   {album: 'hong-kong-victoria', focus: '50% 53%', mobile: [30, 50], shade: .46},
 ];
