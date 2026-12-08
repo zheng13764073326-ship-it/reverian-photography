@@ -4,17 +4,26 @@ import {albumFootprints,clampCamera,initialMapCamera,placeOnMap,projectChina,pro
 import type {Album,Photo} from '../apps/web/src/lib/types.ts';
 const photo:Photo={id:'cover',title:'cover',alt:'cover',tags:[],sections:[],featured:false,isPublic:true,image:{url:'photo.jpg',width:1200,height:800}};
 const album=(city:string,country='中国'):Album=>({id:city,slug:city,title:city,city,country,date:'2026-01-01',excerpt:'',preface:[],cover:{photo,focusX:.5,focusY:.5},spreads:[]});
-const domestic=['舟山','深圳','香港','澳门','珠海','上海','南京','重庆','湖州','杭州'];
+const domestic=['舟山','深圳','香港','澳门','珠海','上海','南京','重庆','杭州'];
 test('only requested pending destinations appear without published content',()=>{
  const china=albumFootprints([]),world=albumFootprints([],'world');
  assert.deepEqual(china.map(p=>p.city),domestic);
  assert.deepEqual(world.map(p=>[p.city,p.country]),[['新加坡','新加坡'],['吉隆坡','马来西亚'],['马六甲','马来西亚']]);
  for(const p of [...china,...world]){assert.equal(p.pending,true);assert.deepEqual(p.albums,[]);}
 });
+test('Huzhou only appears with a published album, independently of Hangzhou',()=>{
+ const places=albumFootprints([]);
+ assert.ok(!places.some(p=>p.id==='huzhou'));
+ assert.equal(places.find(p=>p.id==='hangzhou')?.pending,true);
+ const published=album('湖州');
+ const point=albumFootprints([published]).find(p=>p.id==='huzhou');
+ assert.equal(point?.pending,false);
+ assert.deepEqual(point.albums,[published]);
+});
 test('existing multi-album destinations keep their order and pending places resolve automatically',()=>{
  const albums=[...['大连','苏州','厦门','广州','昆明','大理'].map(city=>album(city)),album('金门','中国台湾'),album('台北','中国台湾'),album('广州'),album('苏州')];
  const points=albumFootprints(albums);
- assert.equal(points.length,18);assert.equal(points.filter(p=>p.pending).length,10);
+ assert.equal(points.length,17);assert.equal(points.filter(p=>p.pending).length,9);
  assert.equal(points.reduce((n,p)=>n+p.albums.length,0),10);
  assert.deepEqual(points.find(p=>p.city==='广州')!.albums,[albums[3],albums[8]]);
  const shanghai=album('上海'),singapore=album('新加坡','新加坡');

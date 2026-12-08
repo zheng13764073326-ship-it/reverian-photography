@@ -190,9 +190,8 @@
 .camera-guide .cg-kind dt{color:var(--cg-muted);font-size:13px}
 .camera-guide .cg-kind dd{margin:0}
 .camera-guide .cg-story{border-top:1px solid var(--cg-line);padding-top:clamp(30px,4vw,56px);font:400 16px/2 var(--sans)}
-.camera-guide .cg-story h3{font-size:clamp(22px,2.15vw,28px);line-height:1.5;text-wrap:balance;margin:0 0 26px}
+.camera-guide .cg-story h3{font-weight:700;font-size:clamp(22px,2.15vw,28px);line-height:1.5;text-wrap:balance;margin:0 0 26px}
 .camera-guide .cg-story p{max-width:43em;text-wrap:pretty}
-.camera-guide .cg-story p:last-child{font:500 18px/1.9 var(--serif-zh);max-width:36em;margin:32px 0 22px}
 @media(max-width:767px){
  .camera-guide .cg-types,.camera-guide .cg-finder{grid-template-columns:1fr}
  .camera-guide .cg-questions{padding:22px 0;gap:16px}

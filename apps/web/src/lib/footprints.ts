@@ -48,7 +48,7 @@ const destinations:Destination[]=[
  {id:'shanghai',city:'上海',country:'中国',longitude:121.4737,latitude:31.2304,placeholder:true},
  {id:'nanjing',city:'南京',country:'中国',longitude:118.7969,latitude:32.0603,placeholder:true},
  {id:'chongqing',city:'重庆',country:'中国',longitude:106.5516,latitude:29.5630,placeholder:true},
- {id:'huzhou',city:'湖州',country:'中国',longitude:120.0868,latitude:30.8943,placeholder:true},
+ {id:'huzhou',city:'湖州',country:'中国',longitude:120.0868,latitude:30.8943},
  {id:'hangzhou',city:'杭州',country:'中国',longitude:120.1551,latitude:30.2741,placeholder:true},
  {id:'singapore',city:'新加坡',country:'新加坡',longitude:103.8198,latitude:1.3521,scope:'world',placeholder:true},
  {id:'kuala-lumpur',city:'吉隆坡',country:'马来西亚',longitude:101.6869,latitude:3.1390,scope:'world',placeholder:true},
