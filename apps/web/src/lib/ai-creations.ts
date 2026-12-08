@@ -26,7 +26,6 @@ export function setupAICreations(root:HTMLElement) {
     const switches=[...card.querySelectorAll<HTMLButtonElement>('[data-creation-view]')];
     const stage=card.querySelector<HTMLElement>('.lab-art-stage')!,status=card.querySelector<HTMLElement>('.lab-art-status')!;
     const examples=[...card.querySelectorAll<HTMLButtonElement>('[data-creation-example]')];
-    const origins=[...card.querySelectorAll<HTMLAnchorElement>('[data-example-origin]')];
     let selected='0',view='artwork';
     let request=0,notice:ReturnType<typeof setTimeout>|undefined;
     async function show(index:string,kind:string){
@@ -43,7 +42,6 @@ export function setupAICreations(root:HTMLElement) {
         links.forEach(link=>{const active=link===target;link.dataset.active=String(active);link.inert=!active;link.tabIndex=active?0:-1;if(active)link.removeAttribute('aria-hidden');else link.setAttribute('aria-hidden','true');});
         switches.forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.creationView===kind)));
         examples.forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.creationExample===index)));
-        origins.forEach(link=>{link.hidden=link.dataset.exampleOrigin!==index;});
         status.hidden=true;
       }catch{
         if(token!==request)return;

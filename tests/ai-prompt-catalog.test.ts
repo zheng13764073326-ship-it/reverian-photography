@@ -2,19 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sortPrompts,recentPrompts,matchesPromptSearch} from '../apps/web/src/lib/ai-prompt-catalog.ts';
 
-test('prompt catalog puts edits before older publications without mutating source order',()=>{
+test('catalog follows prompt numbers while NEW badges follow edit dates without changing source order',()=>{
   const entries=[
     {id:'old',index:'01',createdAt:'2026-10-01'},
     {id:'new',index:'11',createdAt:'2026-11-26'},
     {id:'edited',index:'02',createdAt:'2026-10-01',updatedAt:'2026-11-27'},
   ];
-  assert.deepEqual(sortPrompts(entries).map(p=>p.id),['edited','new','old']);
+  assert.deepEqual(sortPrompts(entries).map(p=>p.id),['old','edited','new']);
+  assert.deepEqual(recentPrompts(entries,Date.parse('2026-11-28')),['edited','new']);
   assert.deepEqual(entries.map(p=>p.id),['old','new','edited']);
 });
 
-test('same-day catalog entries retain numeric sequence, including double-digit numbers',()=>{
-  const entries=['10','02','01'].map(index=>({index,createdAt:'2026-11-26',updatedAt:'2026-11-27'}));
-  assert.deepEqual(sortPrompts(entries).map(p=>p.index),['01','02','10']);
+test('new prompts 11–13 follow 10 regardless of publication date',()=>{
+  const entries=['13','11','12','10','02','01'].map(index=>({index,createdAt:Number(index)>10?'2026-12-08':'2026-11-27'}));
+  assert.deepEqual(sortPrompts(entries).map(p=>p.index),['01','02','10','11','12','13']);
 });
 
 test('NEW badges are limited to two recent entries and exclude future or expired dates',()=>{

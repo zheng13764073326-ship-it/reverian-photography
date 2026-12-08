@@ -36,7 +36,7 @@ const sections=(prompt:string)=>prompt.split('\n').filter(Boolean).map(line=>{co
             aria-hidden={active?undefined:'true'} inert={!active} tabindex={active?0:-1}
             href={image.src} data-lightbox data-group={`study-${work.id}`}
             data-title={`${work.title} · 第 ${index+1} 组${label}`} data-alt={image.alt}
-            data-caption={example.sourceLabel} data-photo-width={image.width} data-photo-height={image.height}
+            data-photo-width={image.width} data-photo-height={image.height}
             data-fallback-src={image.preview} aria-label={`放大${work.title}第 ${index+1} 组${label}`}>
             <img src={image.preview} srcset={image.srcset} sizes="(max-width: 800px) calc(100vw - 40px), (max-width: 1199px) calc((100vw - 112px) / 2), (max-width: 1280px) calc((100vw - 128px) / 3), 384px" alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async"/>
           </a>;
@@ -46,8 +46,8 @@ const sections=(prompt:string)=>prompt.split('\n').filter(Boolean).map(line=>{co
       <div class="lab-art-controls">
         <div class="lab-examples" role="group" aria-label={`${work.title}示例`}>
           {work.examples.map((example,index)=><button type="button" data-creation-example={index}
-            aria-label={`第 ${index+1} 组，${example.sourceLabel}`} aria-pressed={index===0?'true':'false'} aria-controls={`${work.id}-stage`}>
-            <img src={example.thumbnail} width="160" height="120" alt={example.sourceLabel+'成品预览'} loading="lazy" decoding="async"/>
+            aria-label={`第 ${index+1} 组`} aria-pressed={index===0?'true':'false'} aria-controls={`${work.id}-stage`}>
+            <img src={example.thumbnail} width="160" height="120" alt={`${work.title} · 第 ${index+1} 组成品预览`} loading="lazy" decoding="async"/>
           </button>)}
         </div>
         <div class="lab-art-switch" role="group" aria-label={`${work.title}显示版本`}>
@@ -58,10 +58,7 @@ const sections=(prompt:string)=>prompt.split('\n').filter(Boolean).map(line=>{co
       <div class="lab-creation-notes">
         <h3 id={`${work.id}-title`}><span>{work.index}</span>{work.title}{recent.has(work.id)&&<span class="lab-prompt-new" data-new-until={promptTimestamp(work)+RECENT_PROMPT_DAYS*86400000} aria-label="最近更新"><i aria-hidden="true"></i>NEW</span>}</h3>
         <p>{work.description}</p>
-        <div class="lab-creation-actions">
-          {work.examples.map((example,index)=><a class="lab-creation-origin" data-example-origin={index} hidden={index!==0} href={example.sourceHref}>原片：{example.sourceLabel}<span aria-hidden="true"> ↗</span></a>)}
-          <button type="button" class="lab-prompt-open" data-open-prompt={work.id} aria-haspopup="dialog" aria-controls="lab-prompt-drawer" aria-label={`查看${work.title}提示词`}>提示词</button>
-        </div>
+        <button type="button" class="lab-prompt-open" data-open-prompt={work.id} aria-haspopup="dialog" aria-controls="lab-prompt-drawer" aria-label={`查看${work.title}提示词`}>提示词</button>
       </div>
     </div>
     <template data-prompt-template={work.id} data-title={`${work.index} ${work.title}`} data-prompt={work.prompt}>
