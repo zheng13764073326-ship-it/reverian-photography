@@ -1,4 +1,4 @@
-import {kits,priceLabel} from '../data/camera-kits';
+import {kits} from '../data/camera-kits';
 import {recommendCamera, type Answers} from './camera-finder';
 
 export function setupCameraGuide(root:HTMLElement){
@@ -72,15 +72,12 @@ export function setupCameraGuide(root:HTMLElement){
    const kit=kits[id];
    const row=document.createElement('li');
    row.dataset.model=kit.model;
-   row.dataset.price=String(kit.price);
    row.dataset.offer=id;
    const name=document.createElement('strong');
    name.textContent=recommendations[index].querySelector('h4')!.textContent;
-   const price=document.createElement('span');
-   price.textContent='约 '+priceLabel(kit.price);
    const detail=document.createElement('small');
    detail.textContent=(kit.condition==='used'?'二手':'全新')+' · '+kit.bundle;
-   row.append(name,price,detail);
+   row.append(name,detail);
    return row;
   });
   root.querySelector('[data-finder-models]')!.replaceChildren(...rows);

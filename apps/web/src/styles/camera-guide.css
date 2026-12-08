@@ -191,18 +191,15 @@
 .camera-guide .cg-recommendation h3{margin:0 0 12px;font-size:clamp(21px,1.9vw,26px);line-height:1.45}
 .camera-guide .cg-recommendation>div{width:100%;min-width:0}
 .camera-guide [data-finder-models]{list-style:none;padding:0;margin:0 0 15px;font:500 15px/1.5 var(--sans)}
-.camera-guide [data-finder-models] li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:10px 0;border-bottom:1px solid var(--cg-line)}
+.camera-guide [data-finder-models] li{display:grid;gap:3px;padding:10px 0;border-bottom:1px solid var(--cg-line)}
 .camera-guide [data-finder-models] strong{font-weight:500;overflow-wrap:anywhere;text-wrap:balance}
-.camera-guide [data-finder-models] span,.camera-guide .cg-kit-price{align-self:baseline;font:500 14px/1.6 var(--mono);color:#795e2c;white-space:nowrap}
-.camera-guide [data-finder-models] small{grid-column:1/-1;font:400 13px/1.6 var(--sans);color:#53606a;overflow-wrap:anywhere}
-.camera-guide .cg-kit-price{margin:0 0 4px}
+.camera-guide [data-finder-models] small{font:400 13px/1.6 var(--sans);color:#53606a;overflow-wrap:anywhere}
 .camera-guide .cg-text-kit{height:100%;padding:20px;background:var(--cg-soft)}
 .camera-guide [data-more-bodies]{border-top:1px solid var(--cg-line);margin-top:36px;padding-top:20px}
 .camera-guide [data-more-bodies]>h4{margin:0}
 @media(max-width:480px){
  .camera-guide .cg-recommendation{padding:20px 16px}
  .camera-guide [data-finder-models]{font-size:14px}
- .camera-guide [data-finder-models] span{font-size:13px}
 }
 .camera-guide [data-finder-models]:empty{display:none}
 .camera-guide [data-finder-reason]{margin-bottom:12px}

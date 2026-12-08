@@ -10,9 +10,8 @@ export const questions = [
 type Option<I extends 0|1|2|3> = (typeof questions)[I]['options'][number];
 export type Answers = [Option<0>, Option<1>, Option<2>, Option<3>];
 
-// Lists describe suitability and editorial order only. Price comes from the kit.
-const telephoto:KitId[]=[
-  'sx','fz','s4500','em5long','d5300','c800','em1','z50long','g9',
+// Longer lenses suited to both wildlife and sideline sports.
+const sideline:KitId[]=[
   'om5long','r10long','a6400long','r7long','om1long','z50iilong','xh2s','a6700long','r7pro',
 ];
 const pools:Record<Option<0>,KitId[]>={
@@ -41,8 +40,8 @@ const pools:Record<Option<0>,KitId[]>={
     'p4creator','z30','zv','a6400','xm5','zve2','s5','r50','z50ii',
     'xs20','a6700','s5ii','a7c2','z6iii','a7iv',
   ],
-  '动物与远距离拍摄':telephoto,
-  '户外运动':['h9','h8','h7','act5','hero','ace','act6','os360','x5',...telephoto.filter(id=>kits[id].price>5000)],
+  '动物与远距离拍摄':['sx','fz','s4500','em5long','d5300','c800','em1','z50long','g9',...sideline],
+  '户外运动':['h9','h8','h7','act5','hero','ace','act6','os360','x5',...sideline],
   '系统学习摄影':[
     'd3100','c550','d3300','em5','xt10','a6000','m50','xt20',
     'r100','xt30','a6400','xs10','z50ii','r50','s5','xt30iii',

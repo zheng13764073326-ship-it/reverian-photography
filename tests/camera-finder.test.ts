@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {questions, recommendCamera, type Answers} from '../apps/web/src/lib/camera-finder.ts';
-import {kits,kitIds,priceBands,tierFor} from '../apps/web/src/data/camera-kits.ts';
+import {kits,kitIds,priceBands} from '../apps/web/src/data/camera-kits.ts';
 import type {CameraItem} from '../apps/web/src/data/guide01CameraData.ts';
 
 const data=JSON.parse(readFileSync(new URL('../apps/web/src/data/guide-data.json',import.meta.url),'utf8'));
@@ -11,7 +11,6 @@ const [needs,budgets,skills,weights]=questions.map(q=>q.options);
 const select=(a:number,b:number,c:number,d:number)=>recommendCamera([needs[a],budgets[b],skills[c],weights[d]] as Answers);
 
 test('all 432 answers yield three distinct complete cameras strictly within the chosen band',()=>{
-  const limits=[0,1000,3000,5000,8000,12000,Infinity];
   assert.deepEqual(data.budgets.map((b:{id:string})=>b.id),priceBands.map(b=>b.id));
   let count=0;
   for(const need of needs) for(const [index,budget] of budgets.entries()) for(const skill of skills) for(const carry of weights){
@@ -23,7 +22,6 @@ test('all 432 answers yield three distinct complete cameras strictly within the 
     assert.deepEqual(result.models,result.kits.map(id=>kits[id].model));
     for(const id of result.kits){
       const kit=kits[id];
-      assert.ok(kit.price>limits[index] && kit.price<=limits[index+1],need+' · '+budget+' · '+id);
       assert.equal(kit.tier,result.tier);
       assert.ok(kit.bundle && kit.benefit && ['new','used'].includes(kit.condition));
     }
@@ -33,13 +31,16 @@ test('all 432 answers yield three distinct complete cameras strictly within the 
   assert.equal(count,432);
 });
 
-test('complete-kit prices have a single band, including exact boundaries',()=>{
-  for(const [i,band] of priceBands.slice(0,-1).entries()){
-    assert.equal(tierFor(band.limit),band.id);
-    assert.equal(tierFor(band.limit+1),priceBands[i+1].id);
+test('kits use budget bands without publishing individual price estimates',()=>{
+  for(const id of kitIds){
+    const kit=kits[id];
+    assert.ok(priceBands.some(b=>b.id===kit.tier),id);
+    assert.equal('price' in kit,false,id);
+    assert.doesNotMatch(kit.bundle+kit.benefit,/[¥￥]|[\d,]+\s*元/);
   }
-  for(const invalid of [NaN,Infinity,0,-1])assert.throws(()=>tierFor(invalid),RangeError);
-  for(const id of kitIds)assert.equal(tierFor(kits[id].price),kits[id].tier);
+  assert.equal(kits.p4used.tier,'1k-3k');
+  assert.equal(kits.p4.tier,'3k-5k');
+  assert.equal(kits.p4creator.tier,'3k-5k');
 });
 
 test('travel and video distinguish Pocket 4 editions, mirrorless kits and long lenses',()=>{
