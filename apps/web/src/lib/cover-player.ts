@@ -1,5 +1,3 @@
-import {spareBandwidth} from './page-prefetch';
-
 export function setupCoverPlayer(hero: HTMLElement) {
   const frames = Array.from(hero.querySelectorAll<HTMLElement>('[data-cover-frame]'), el => el.dataset);
   const scene = hero.querySelector<HTMLElement>('.cover-scene')!;
@@ -29,6 +27,7 @@ export function setupCoverPlayer(hero: HTMLElement) {
   let atTop = false;
   let interactive = false;
   let paused = reduced.matches;
+  const connection = (navigator as Navigator & {connection?: {saveData?: boolean}}).connection;
   let warmTimer = 0;
   let request = 0;
   let waiting = false;
@@ -92,10 +91,12 @@ export function setupCoverPlayer(hero: HTMLElement) {
     if (!running || waiting) clock.pause();
     else {
       clock.play();
-      const delay = Math.max(0, duration - Number(clock.currentTime) - 2500);
-      warmTimer = window.setTimeout(() => {
-        if (spareBandwidth() && !transition) stage(nextAuto);
-      }, delay);
+      // The next frame is part of playback even on slower connections. Give it
+      // most of the interval, keeping just one decoded photo ahead of the viewer.
+      if (!transition && !connection?.saveData && navigator.onLine) {
+        const delay = Math.max(0, 1000 - Number(clock.currentTime));
+        warmTimer = window.setTimeout(() => stage(nextAuto), delay);
+      }
     }
     if (transition) {
       if (document.hidden) transition.pause();
@@ -140,6 +141,7 @@ export function setupCoverPlayer(hero: HTMLElement) {
     transition.onfinish = () => {
       old.remove();
       transition = undefined;
+      sync();
     };
     sync();
   }
