@@ -1,4 +1,5 @@
 import type {CritiqueExport,ReportQr} from './critique-export';
+import {localizedText} from './localized-text';
 import {compressCritiqueImage,checkCritiqueFile} from './critique-image';
 import {CRITIQUE_DIMENSIONS,CRITIQUE_TONES,validateCritique,formatCritiqueText,type CritiqueReport,type CritiqueTone} from './critique-contract';
 
@@ -47,11 +48,11 @@ export function setupLabCritique(root:HTMLElement){
    timeout=setTimeout(()=>controller.abort(),65000);progress('正在读取构图与光影…');
    // This is a waiting message, not a claimed server-side progress percentage.
    phaseTimer=setTimeout(()=>{if(serial===version&&root.dataset.state==='developing')progress('正在分析，整理调整建议…');},6500);
-   const response=await fetch('/api/critique',{method:'POST',headers:{'Content-Type':'image/jpeg','X-Critique-Tone':usedTone},body:blob,credentials:'same-origin',cache:'no-store',signal:controller.signal});
+   const response=await fetch('/api/critique',{method:'POST',headers:{'Content-Type':'image/jpeg','X-Critique-Tone':usedTone,'X-Reverian-Language':document.documentElement.lang},body:blob,credentials:'same-origin',cache:'no-store',signal:controller.signal});
    let body:unknown;try{body=await response.json();}catch{throw Error('分析服务暂未响应，请稍后重试。');}
    if(serial!==version)return;
    if(!response.ok){const message=(body as {error?:unknown})?.error;throw Error(typeof message==='string'?message:'本次分析未完成，请稍后重试。');}
-   const result=validateCritique(body);clearTimeout(phaseTimer);render(result,(body as {mode?:string}).mode==='mock',usedTone);
+   const result=validateCritique(body,document.documentElement.lang!=='en');clearTimeout(phaseTimer);render(result,(body as {mode?:string}).mode==='mock',usedTone);
   }catch(error){if(serial!==version)return;showError(controller.signal.aborted?'分析等待较久，请稍后重试。':error instanceof Error?error.message:'本次分析未完成，请稍后重试。');}
   finally{if(timeout)clearTimeout(timeout);}
  }
@@ -72,7 +73,7 @@ export function setupLabCritique(root:HTMLElement){
  });
  copy.addEventListener('click',async()=>{
   if(!snapshot||root.dataset.state!=='ready')return;const current=snapshot,serial=version;copy.disabled=true;
-  try{await navigator.clipboard.writeText(formatCritiqueText(current.report,current.tone,current.mock));if(serial!==version)return;copy.textContent='已复制 ✓';copyStatus.textContent='完整评片结果已复制。';}
+  try{await navigator.clipboard.writeText(localizedText(formatCritiqueText(current.report,current.tone,current.mock)));if(serial!==version)return;copy.textContent='已复制 ✓';copyStatus.textContent='完整评片结果已复制。';}
   catch{if(serial!==version)return;const range=document.createRange();range.selectNodeContents(report);getSelection()?.removeAllRanges();getSelection()?.addRange(range);report.focus({preventScroll:true});copyStatus.textContent='无法自动复制，已选中报告，请手动复制。';}
   finally{if(serial===version){copy.disabled=false;copyStatus.hidden=false;copyTimer=setTimeout(clearCopy,2500);}}
  });

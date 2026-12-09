@@ -1,3 +1,4 @@
+import {currentPath,sourcePath,languagePrefix} from './locale-route.ts';
 type Visit = Pick<NavigationHistoryEntry, 'index' | 'key' | 'url'>;
 type AlbumNavigation = {currentEntry: Visit | null; entries(): Visit[]};
 
@@ -8,11 +9,14 @@ export function archiveSource(entries: Visit[], index: number, origin: string) {
     const entry = entries[i];
     if (!entry?.url) break;
     const url = new URL(entry.url);
+    const here = entries[index]?.url;
+    if(here && languagePrefix(url.pathname)!==languagePrefix(new URL(here).pathname)) break;
+    const path=sourcePath(url.pathname);
     if (url.origin !== origin) break;
-    if (url.pathname === '/' || url.pathname === '/albums/') {
-      return {key: entry.key, home: url.pathname === '/'};
+    if (path === '/' || path === '/albums/') {
+      return {key: entry.key, home: path === '/'};
     }
-    if (!url.pathname.startsWith('/albums/')) break;
+    if (!path.startsWith('/albums/')) break;
   }
 }
 
@@ -22,17 +26,17 @@ export function setupAlbumReturn() {
   const nav = (window as Window & {navigation?: AlbumNavigation}).navigation;
   const source = nav?.currentEntry && archiveSource(nav.entries(), nav.currentEntry.index, location.origin);
   const referrer = document.referrer ? new URL(document.referrer) : null;
-  const from = referrer?.origin === location.origin ? referrer.pathname : '';
+  const from = referrer?.origin === location.origin ? sourcePath(referrer.pathname) : '';
   // The shelf already saves its position for browsers without history entries.
   let shelf = false;
   try {
-    shelf = JSON.parse(sessionStorage.getItem('photobook:/') || 'null')?.opening === true;
+    shelf = JSON.parse(sessionStorage.getItem('photobook:'+currentPath('/')) || 'null')?.opening === true;
   } catch { /* Storage can be disabled. Keep the normal destination usable. */ }
   const home = source?.home ?? (from === '/' || (shelf && /^\/albums\/.+/.test(from)));
 
   for (const link of links) {
     if (home) {
-      link.href = shelf ? '/#albums' : '/';
+      link.href = currentPath(shelf ? '/#albums' : '/');
       link.querySelector('[data-return-label]')!.textContent = '首页';
     }
     if (!source || !nav) continue;

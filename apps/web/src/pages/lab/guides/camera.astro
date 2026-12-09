@@ -12,7 +12,7 @@ const firstTierCount=tiers.find(t=>t.id===defaultTier)!.count;
 <Base title="相机选购 · 摄影指南" description={guide.intro} lab>
  <div class="camera-guide container" data-camera-guide>
   <div class="cg-progress" aria-hidden="true"><span data-reading-progress></span></div>
-  <a class="cg-back" href="/lab/">← 摄影指南</a>
+  <a class="cg-back" href="/lab/">← 摄影工具</a>
   <div class="cg-layout">
    <aside class="cg-sidebar">
     <nav class="cg-toc" aria-label="相机选购章节目录">
@@ -22,7 +22,7 @@ const firstTierCount=tiers.find(t=>t.id===defaultTier)!.count;
    </aside>
    <article class="cg-article">
     <header class="cg-hero">
-     <div class="cg-imprint"><span>OPTICAL LAB · CAMERA GUIDE</span><time datetime="2026-12">2026.12</time></div>
+     <div class="cg-imprint"><span>PHOTOGRAPHY TOOLS · CAMERA GUIDE</span><time datetime="2026-12">2026.12</time></div>
      <h1>相机选购</h1>
      <p class="cg-intro">{guide.intro}</p>
      {guide.opening.map(p=><p class="cg-intro">{p}</p>)}
@@ -34,7 +34,7 @@ const firstTierCount=tiers.find(t=>t.id===defaultTier)!.count;
      <div class="cg-finder">
       <div class="cg-questions" role="group" aria-label="选机条件">
        {questions.map((q,i)=><label><span><small>0{i+1}</small>{q.label}</span>
-        <select data-answer>{q.options.map((answer,j)=><option selected={i===1?j===1:j===0}>{answer}</option>)}</select>
+        <select data-answer>{q.options.map((answer,j)=><option value={answer} selected={i===1?j===1:j===0}>{answer}</option>)}</select>
        </label>)}
       </div>
       <div class="cg-recommendation">

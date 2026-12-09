@@ -1,5 +1,5 @@
 import {readdir,readFile,stat} from 'node:fs/promises';
-import {resolve,join,basename,sep} from 'node:path';
+import {resolve,join,basename,sep,relative} from 'node:path';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 const root=resolve(import.meta.dirname,'../apps/web/dist'),production=process.argv.includes('--production');
@@ -15,12 +15,15 @@ for(const file of files){
 }
 for(const file of pages){
  const html=await readFile(file,'utf8');
+ const route='/'+relative(root,file).split(sep).join('/').replace(/index\.html$/,'');
+ const lang=route.startsWith('/en/')?'en':route.startsWith('/zh-hant/')?'zh-Hant':'zh-Hans';
+ const originalRoute=route.replace(/^\/(en|zh-hant)(?=\/)/,'');
  for(const [,css] of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g))checkMediaQueries(css,file);
  for(const match of html.matchAll(/(?:src|href)="(\/[^"#?]*)/g)){const target=decodeURIComponent(match[1]),path=join(root,target.endsWith('/')?target+'index.html':target);assert.ok((await stat(path).catch(()=>null))?.isFile(),`${file}: broken ${target}`);links++;}
  for(const [target] of html.matchAll(/\/(?:_photos|images)\/[^"'<>\s,()\\]+\.webp/g))assert.ok((await stat(join(root,target)).catch(()=>null))?.isFile(),file+': missing '+target);
  for(const [,srcset] of html.matchAll(/\bsrcset="([^"]+)"/g))for(const [,src,width] of srcset.matchAll(/(\/[^\s,]+)\s+(\d+)w/g)){const meta=await imageMeta(src);assert.equal(meta.width,Number(width),file+': inaccurate srcset descriptor '+src);}
  for(const [tag] of html.matchAll(/<a\b[^>]*data-lightbox[^>]*>/g)){const src=tag.match(/\bhref="([^\"]+)"/)?.[1];if(src?.startsWith('/')){assert.ok(src.endsWith('.webp'),file+': Lightbox still points to original');const meta=await imageMeta(src);assert.ok(Math.max(meta.width,meta.height)<=2048,file+': oversized Lightbox image');}}
- if(production && file.startsWith(join(root,'albums') + sep)){
+ if(production && originalRoute.startsWith('/albums/')){
   const content=html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/g,'');
   assert.doesNotMatch(content,/\bdata-story-signature=|id="paper-signature"/,file+': the back of a photo should contain only the note, without a generated credit');
   const frames=content.match(/class="image-frame"/g)?.length ?? 0;
@@ -28,10 +31,10 @@ for(const file of pages){
    assert.match(content,/id="album-image-loader"/);
    assert.equal(content.match(/class="image-frame"[^>]*background-image:url\(data:image\/webp;base64,/g)?.length,frames,file+': missing album previews');
    assert.equal(content.match(/<img\b[^>]*\sdata-album-cover/g)?.length,1,file+': missing priority cover');
-   assert.equal(content.match(/<img\b[^>]*\sdata-album-lazy\s/g)?.length ?? 0,frames-1,file+': missing deferred photos');
+   assert.equal(content.match(/<img\b[^>]*\sdata-album-lazy(?:="")?\s/g)?.length ?? 0,frames-1,file+': missing deferred photos');
   }
  }
- if(file===join(root,'index.html')){
+ if(originalRoute==='/'){
   const embedded=[...html.matchAll(/<style data-home-css="[^"]+">([\s\S]*?)<\/style>/g)];
   assert.ok(embedded.reduce((bytes,[,css])=>bytes+Buffer.byteLength(css),0)<=56*1024,'Homepage inline CSS budget');
   assert.match(html,/id="home-image-loader"/);
@@ -42,7 +45,12 @@ for(const file of pages){
   assert.equal((scripted.match(/data-srcset="\/_photos\/selected-ring\//g)??[]).length,prints.length,'A selected print lacks responsive sources');
   for(const [tag] of scripted.matchAll(/<img\b[^>]*>/g))if(/loading="lazy"/.test(tag)&&!/id="viewer-image"/.test(tag)){assert.match(tag,/data-deferred-image/);assert.match(tag,/data-src="\/(?:images|_photos)\//);assert.match(tag,/\ssrc="data:image\/svg\+xml,/);}
  }
- assert.match(html,/<html lang="zh-CN"/);
+ assert.ok(html.includes('<html lang="'+lang+'"'),file+': incorrect language');
+ for(const tag of ['zh-Hans','zh-Hant','en','x-default']){
+  const prefix=tag==='en'?'/en':tag==='zh-Hant'?'/zh-hant':'';
+  const href=prefix+(originalRoute==='/lab/print-studio/editor/'?'/lab/print-studio/':originalRoute);
+  assert.ok(html.includes('hreflang="'+tag+'" href="https://reverian.cc'+href+'"')||!production,file+': missing alternate '+href);
+ }
  if(production){assert.doesNotMatch(html,/https:\/\/cdn\.sanity\.io\/images\//,file+': external photo dependency');assert.doesNotMatch(html,/演示版 · 照片、地点与文字为占位内容/);assert.doesNotMatch(html,/name="robots" content="noindex, nofollow"/);assert.match(html,/rel="canonical" href="https:\/\/reverian\.cc\//);}
  else assert.match(html,/name="robots" content="noindex, nofollow"/);
  for(const [tag] of html.matchAll(/<img\b[^>]*>/g)){

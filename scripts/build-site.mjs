@@ -31,9 +31,11 @@ const result = spawnSync(process.execPath, [astro, "build"], {
 });
 if (result.error) throw result.error;
 if (result.status !== 0) process.exit(result.status ?? 1);
+const {buildLanguages}=await import('./i18n/build.mjs');
 if (!production) {
   const {optimizeHome}=await import('./optimize-home.mjs');
   await optimizeHome({dist:resolve(root,'apps/web/dist')});
+  await buildLanguages(resolve(root,'apps/web/dist'));
   process.exit(0);
 }
 const localized = spawnSync(process.execPath, [resolve(root, "scripts/localize-images.mjs")], { cwd: root, stdio: "inherit" });
@@ -43,6 +45,7 @@ const {optimizeHome}=await import('./optimize-home.mjs');
 await optimizeHome({dist:resolve(root,'apps/web/dist')});
 const {optimizeAlbums}=await import('./optimize-albums.mjs');
 await optimizeAlbums({dist:resolve(root,'apps/web/dist')});
+await buildLanguages(resolve(root,'apps/web/dist'));
 const checked = spawnSync(
   process.execPath,
   [resolve(root, "scripts/check-built.mjs"), "--production"],

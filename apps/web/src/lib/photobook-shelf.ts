@@ -1,6 +1,7 @@
 import {bookPassage} from './photobook-motion';
 import '../styles/photobook-motion.css';
 
+import {currentPath} from './locale-route';
 type LibraryState={key:string;left:number;top:number;opening:boolean;focus:boolean};
 export function mountLibrary(root:HTMLElement) {
   if(root.dataset.ready)return;
@@ -88,7 +89,7 @@ export function mountLibrary(root:HTMLElement) {
     slider.reset();
     let state=history.state?.photobook as LibraryState|undefined;
     try{
-      if(!state && document.referrer.startsWith(location.origin+'/albums/'))state=JSON.parse(sessionStorage.getItem(key)||'null');
+      if(!state && document.referrer.startsWith(location.origin+currentPath('/albums/')))state=JSON.parse(sessionStorage.getItem(key)||'null');
       sessionStorage.removeItem(key);
     }catch{}
     if(!state)return false;

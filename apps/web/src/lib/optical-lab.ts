@@ -1,3 +1,5 @@
+import {localizedText} from './localized-text';
+import {currentPath,sourcePath} from './locale-route';
 import {guideLandingUrl} from './photography-guides';
 import {setupAICreations} from './ai-creations';
 import {AI_PROMPTS_PATH,PROMPT_SEARCH_THRESHOLD,matchesPromptSearch} from './ai-prompt-catalog';
@@ -23,18 +25,21 @@ export function setupOpticalLab(root:HTMLElement) {
   searchToggle.hidden=prompts.length<PROMPT_SEARCH_THRESHOLD;
   function writeLocation(replace=false){
     const url=new URL(location.href);
-    url.pathname=activeTab==='ai'?AI_PROMPTS_PATH:'/lab/';
+    url.pathname=currentPath(activeTab==='ai'?AI_PROMPTS_PATH:'/lab/');
     url.searchParams.delete('guide');url.hash='';
     if(activeTab==='ai'||activeTab==='guides')url.searchParams.delete('tab');else url.searchParams.set('tab',activeTab);
     if(activeTab==='ai'&&category!=='all')url.searchParams.set('use',category);else url.searchParams.delete('use');
     if(activeTab==='ai'&&query)url.searchParams.set('q',query);else url.searchParams.delete('q');
-    if(url.href!==location.href)history[replace?'replaceState':'pushState'](null,'',url);
+    if(url.href!==location.href){
+      history[replace?'replaceState':'pushState'](null,'',url);
+      window.dispatchEvent(new Event('reverian:route'));
+    }
   }
   function activate(id:string,write=false) {
     activeTab=id;
     const activeLink=links.find(link=>link.dataset.labLink===id)!;
     const title=activeLink.dataset.labLabel||activeLink.textContent!.trim();
-    const description=introductions[id as keyof typeof introductions] || introductions.guides;
+    const description=localizedText(introductions[id as keyof typeof introductions] || introductions.guides);
     root.dataset.activeTab=id;total.hidden=id!=='ai';
     heading.closest<HTMLElement>('.lab-heading')!.hidden=id==='guides';
     if(id!=='ai')aiGallery.close();
@@ -43,7 +48,12 @@ export function setupOpticalLab(root:HTMLElement) {
     document.querySelector<HTMLMetaElement>('meta[property="og:description"]')?.setAttribute('content',description);
     document.title=title+titleSuffix;
     document.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.setAttribute('content',document.title);
-    const canonical=new URL(id==='ai'?AI_PROMPTS_PATH:'/lab/',location.origin).href;
+    const canonicalEl=document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    const canonical=new URL(currentPath(id==='ai'?AI_PROMPTS_PATH:'/lab/'),canonicalEl?.href||location.href).href;
+    for(const alt of document.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]')){
+      const prefix=alt.hreflang==='en'?'/en':alt.hreflang==='zh-Hant'?'/zh-hant':'';
+      alt.href=new URL(prefix+(id==='ai'?AI_PROMPTS_PATH:'/lab/'),canonical).href;
+    }
     document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.setAttribute('href',canonical);
     document.querySelector<HTMLMetaElement>('meta[property="og:url"]')?.setAttribute('content',canonical);
     links.forEach(link=>{if(link.dataset.labLink===id)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
@@ -64,7 +74,7 @@ export function setupOpticalLab(root:HTMLElement) {
   function filter(id:string,write=false) {
     category=id;
     filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.promptFilter===id)));
-    prompts.forEach(card=>{card.hidden=(id!=='all'&&card.dataset.promptCategory!==id)||!matchesPromptSearch(card.dataset.promptSearchText||'',query);});
+    prompts.forEach(card=>{card.hidden=(id!=='all'&&card.dataset.promptCategory!==id)||!matchesPromptSearch([card.dataset.promptSearchText,card.querySelector('h3')?.textContent,card.querySelector('p')?.textContent].join(' '),query);});
     const visible=prompts.filter(card=>!card.hidden).length;
     root.querySelector<HTMLElement>('[data-prompt-count]')!.textContent=`${visible} 条提示词`;
     empty.hidden=visible>0;aiGallery.layout();
@@ -73,7 +83,7 @@ export function setupOpticalLab(root:HTMLElement) {
   function setSearchOpen(open:boolean){searchPanel.hidden=!open;searchToggle.setAttribute('aria-expanded',String(open));}
   function restore() {
     const params=new URL(location.href).searchParams;
-    const tab=location.pathname===AI_PROMPTS_PATH?'ai':params.get('tab'),use=params.get('use');
+    const tab=sourcePath(location.pathname)===AI_PROMPTS_PATH?'ai':params.get('tab'),use=params.get('use');
     activate(links.some(link=>link.dataset.labLink===tab)?tab!:'guides');
     query=params.get('q')?.slice(0,100).trim()||'';search.value=query;
     searchToggle.hidden=prompts.length<PROMPT_SEARCH_THRESHOLD&&!query;
@@ -89,7 +99,7 @@ export function setupOpticalLab(root:HTMLElement) {
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const link=event.target instanceof Element?event.target.closest<HTMLAnchorElement>('a[data-lab-link]'):null;
-    if(!link||link.origin!==location.origin||!['/lab/',AI_PROMPTS_PATH].includes(link.pathname))return;
+    if(!link||link.origin!==location.origin||!['/lab/',AI_PROMPTS_PATH].includes(sourcePath(link.pathname)))return;
     event.preventDefault();activate(link.dataset.labLink!,true);
     const panelHeading=panels.find(panel=>!panel.hidden)?.querySelector<HTMLElement>('h1,h2');
     if(panelHeading){panelHeading.tabIndex=-1;panelHeading.focus({preventScroll:true});}

@@ -22,8 +22,10 @@
     "images:optimize": "node scripts/optimize-images.mjs"
   },
   "devDependencies": {
+    "@types/node": "^24.0.0",
+    "opencc-js": "^1.4.2",
+    "parse5": "^8.1.1",
     "sharp": "^0.34.5",
-    "typescript": "^5.9.3",
-    "@types/node": "^24.0.0"
+    "typescript": "^5.9.3"
   }
 }

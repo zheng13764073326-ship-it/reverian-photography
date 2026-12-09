@@ -1,3 +1,4 @@
+import {localizedText} from './localized-text';
 import {wavePoints,wavePath,dimensionScores,radarPoints,histogramPoints} from './report-math';
 import type {PictureAnalysis} from './report-math';
 export type ReportSnapshot={name?:string;id:string;timestamp:string;score:number;title:string;message:string;correct:boolean[];image:HTMLImageElement;analysis:PictureAnalysis;photoTitle:string;place:string;archive:string};
@@ -7,7 +8,7 @@ export async function renderReport(s:ReportSnapshot,element:HTMLElement):Promise
  const mono=css.getPropertyValue('--quiz-mono').trim(),serif=css.getPropertyValue('--serif-zh').trim();
  const signature='挽风 · 摄影作品集';
  await Promise.all([
-  document.fonts.load(`400 24px ${mono}`,'REVERIAN OPTICAL LAB 0123456789 / .'),
+  document.fonts.load(`400 24px ${mono}`,'REVERIAN PHOTOGRAPHY TOOLS 0123456789 / .'),
   document.fonts.load(`700 130px ${mono}`,'0123456789'),
   document.fonts.load(`400 28px ${serif}`,s.photoTitle+s.place+(s.name||'')+signature+'合焦光影偏爱直觉'),
   document.fonts.load(`600 30px ${serif}`,s.message),
@@ -24,7 +25,7 @@ export async function renderReport(s:ReportSnapshot,element:HTMLElement):Promise
  const wrapLines=(value:string,maxWidth:number,size:number,weight=600)=>{
   c.font=font(size,serif,weight);
   // Closing punctuation travels with the preceding character, including after rebalancing.
-  const units=value.match(/.[，。！？；：、）》」』】”’…]*/gu)||[],lines:string[]=[];let current='';
+  const units=localizedText(value).match(/[A-Za-z]+(?:['’-][A-Za-z]+)*\s*|.[，。！？；：、）》」』】”’…]*/gu)||[],lines:string[]=[];let current='';
   for(const unit of units){if(current&&c.measureText(current+unit).width>maxWidth){lines.push(current);current='';}current+=unit;}
   if(current)lines.push(current);
   if(lines.length>1&&lines.at(-1)!.length<4){
@@ -47,7 +48,7 @@ export async function renderReport(s:ReportSnapshot,element:HTMLElement):Promise
  for(let i=0;i<Math.round(width*height/30);i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const xx=seed%(width*2);seed=(Math.imul(seed,1664525)+1013904223)>>>0;c.fillRect(xx/2,(seed%(height*2))/2,.5,.5);}
  const text=(value:string,xx:number,yy:number,size=22,color=muted,family=mono,weight=400,align:CanvasTextAlign='left')=>{
   if(size<20)throw Error('报告文字不得小于 20px');
-  c.font=font(size,family,weight);c.fillStyle=color;c.textAlign=align;c.fillText(value,xx,yy);c.textAlign='left';
+  c.font=font(size,family,weight);c.fillStyle=color;c.textAlign=align;c.fillText(localizedText(value),xx,yy);c.textAlign='left';
  };
  const line=(x1:number,y1:number,x2:number,y2:number,color='#9ca69c',weight=1)=>{c.beginPath();c.strokeStyle=color;c.lineWidth=weight;c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();};
  const box=(xx:number,yy:number,ww:number,hh:number)=>{c.strokeStyle='#9ca69c';c.lineWidth=1;c.strokeRect(xx,yy,ww,hh);};
@@ -57,7 +58,7 @@ export async function renderReport(s:ReportSnapshot,element:HTMLElement):Promise
   for(const [px,py,sx,sy] of [[xx,yy,1,1],[xx+ww,yy,-1,1],[xx,yy+hh,1,-1],[xx+ww,yy+hh,-1,-1]]){line(px,py,px+sx*len,py,color,1.2);line(px,py,px,py+sy*len,color,1.2);}
  };
 
- box(x,18,w,66);text('REVERIAN OPTICAL LAB // '+s.id,x+pad,59,24,ink);
+ box(x,18,w,66);text('REVERIAN PHOTOGRAPHY TOOLS // '+s.id,x+pad,59,24,ink);
  const pillWidth=254,pillX=x+w-pad-pillWidth;
  c.fillStyle=blue;c.beginPath();c.roundRect(pillX,30,pillWidth,42,21);c.fill();
  text('[',pillX+16,59,24,paper);dot(pillX+47,51,4,orange,true);text('AF-C LOCKED ]',pillX+64,59,24,paper);
