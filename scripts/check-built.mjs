@@ -16,7 +16,7 @@ for(const file of files){
 for(const file of pages){
  const html=await readFile(file,'utf8');
  const route='/'+relative(root,file).split(sep).join('/').replace(/index\.html$/,'');
- const lang=route.startsWith('/en/')?'en':route.startsWith('/zh-hant/')?'zh-Hant':'zh-Hans';
+ const lang=route.startsWith('/en/')?'en':route.startsWith('/zh-hant/')?'zh-Hant-HK':'zh-Hans';
  const originalRoute=route.replace(/^\/(en|zh-hant)(?=\/)/,'');
  for(const [,css] of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g))checkMediaQueries(css,file);
  for(const match of html.matchAll(/(?:src|href)="(\/[^"#?]*)/g)){const target=decodeURIComponent(match[1]),path=join(root,target.endsWith('/')?target+'index.html':target);assert.ok((await stat(path).catch(()=>null))?.isFile(),`${file}: broken ${target}`);links++;}

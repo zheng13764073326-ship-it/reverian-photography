@@ -1,4 +1,5 @@
 import {dateAt,timeAt} from './local-time.ts';
+import {localizedText,localizedFormat} from './localized-text.ts';
 import {rangeLabel,type Reading} from './observatory.ts';
 
 export function spectrumScale(reading:Reading){
@@ -33,7 +34,7 @@ export function paintSpectrum(root:HTMLElement,r:Reading|null,zone:string,now=Da
   const pin=(selector:string,time:string,label:string)=>{
     const node=get(selector);
     node.style.left=position(Date.parse(time))+'%';
-    node.querySelector('span')!.textContent=label+' '+timeAt(time,zone);
+    node.querySelector('span')!.textContent=localizedText(label)+' '+timeAt(time,zone);
   };
   pin('[data-pin-arrival]',r.arrival,'建议到场');
   pin('[data-pin-event]',r.eventTime,r.event==='sunset'?'日落':'日出');
@@ -49,8 +50,8 @@ export function paintSpectrum(root:HTMLElement,r:Reading|null,zone:string,now=Da
   if(r.golden){
     const [a,b]=r.golden.map(Date.parse);
     const diff=now<a?a-now:now<=b?b-now:now-b;
-    const minutes=Math.ceil(diff/60000),duration=minutes>=60?Math.floor(minutes/60)+' 小时 '+minutes%60+' 分':minutes+' 分钟';
-    relative=now<a?'距黄金时刻 '+duration:now<=b?'黄金时刻还剩 '+duration:'黄金时刻已结束 '+duration;
+    const minutes=Math.ceil(diff/60000),duration=minutes>=60?localizedFormat('{0} 小时 {1} 分',Math.floor(minutes/60),minutes%60):localizedFormat('{0} 分钟',minutes);
+    relative=localizedFormat(now<a?'距黄金时刻 {0}':now<=b?'黄金时刻还剩 {0}':'黄金时刻已结束 {0}',duration);
   }
-  label.textContent=['现在 '+timeAt(now,zone),where,relative].filter(Boolean).join(' · ');
+  label.textContent=[localizedText('现在')+' '+timeAt(now,zone),localizedText(where),relative].filter(Boolean).join(' · ');
 }

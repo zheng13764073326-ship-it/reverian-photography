@@ -85,7 +85,11 @@ export async function fetchObservatory(place:Place,signal?:AbortSignal,fetcher:t
  const timer=setTimeout(cancel,timeout);
  try{const response=await fetcher(observatoryUrl(place),{signal:abort.signal,credentials:'omit'});if(!response.ok)throw Error('Weather HTTP '+response.status);const data:unknown=await response.json();return {data,forecast:parseObservatory(data,new Date(),place.timezone)};}finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
 }
-export function geocodingUrl(name:string){const url=new URL('https://geocoding-api.open-meteo.com/v1/search');url.search=new URLSearchParams({name:name.trim()==='纽约'?'New York':name,count:'6',language:'zh',format:'json'}).toString();return url.href;}
+export function geocodingUrl(name:string,language='zh'){
+ const url=new URL('https://geocoding-api.open-meteo.com/v1/search');
+ url.search=new URLSearchParams({name:['纽约','紐約'].includes(name.trim())?'New York':name,count:'6',language,format:'json'}).toString();
+ return url.href;
+}
 export function parsePlaces(payload:unknown):Place[]{
  const items=(payload as {results?:unknown[]})?.results;if(!Array.isArray(items))return [];
  return items.flatMap(item=>{if(!item||typeof item!=='object')return [];const p=item as Record<string,unknown>;if(!validTimezone(p.timezone)||typeof p.name!=='string'||!p.name.trim()||typeof p.latitude!=='number'||typeof p.longitude!=='number'||!Number.isFinite(p.latitude)||!Number.isFinite(p.longitude)||p.latitude < -90||p.latitude>90||p.longitude < -180||p.longitude>180)return [];return [{id:'geo-'+String(p.id),name:[...new Set([p.name,p.admin1,p.country].filter(v=>typeof v==='string'&&v.trim()))].join(' · '),latitude:p.latitude,longitude:p.longitude,timezone:p.timezone}];}).slice(0,6);

@@ -107,7 +107,7 @@ export function createOpticalReport(root:HTMLElement){
   });
   const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('');
   const id=`RF-${date}-${input.id.replaceAll('-','').slice(0,12).toUpperCase()}`;
-  const timestamp=new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+  const timestamp=new Intl.DateTimeFormat(document.documentElement.lang,{year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
   get('[data-report-subject]').textContent=input.name?'SUBJECT / '+input.name:'';get('[data-report-id]').textContent=id;get('[data-report-time]').textContent=timestamp;get('[data-report-time]').setAttribute('datetime',now.toISOString());
   const tier=input.score>=8?2:input.score>=4?1:0,images=[...root.querySelectorAll<HTMLImageElement>('[data-match]')];
   currentImage=images.find(image=>Number(image.dataset.match)===tier)||images[0];images.forEach(image=>image.hidden=image!==currentImage);

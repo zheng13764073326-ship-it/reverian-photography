@@ -1,5 +1,6 @@
 import type {Reading} from './observatory';
 import {timeAt} from './local-time';
+import {localizedFormat} from './localized-text';
 
 const layers=['high','mid','low'] as const;
 const colors={high:'#275556',mid:'#70879b',low:'#a46946'};
@@ -25,7 +26,7 @@ export function setupHourlyChart(root:HTMLElement){
   function select(i:number){
     if(!reading?.hours[i])return;
     selected=i;
-    const h=reading.hours[i],summary=`${timeAt(h.time,zone)} · 高 ${Math.round(h.high)}% / 中 ${Math.round(h.mid)}% / 低 ${Math.round(h.low)}% · 降水 ${Math.round(h.rain)}% · 风 ${h.wind.toFixed(1)} m/s`;
+    const h=reading.hours[i],summary=localizedFormat('{0} · 高 {1}% / 中 {2}% / 低 {3}% · 降水 {4}% · 风 {5} m/s',timeAt(h.time,zone),Math.round(h.high),Math.round(h.mid),Math.round(h.low),Math.round(h.rain),h.wind.toFixed(1));
     detail.textContent=summary;
     slider.setAttribute('aria-valuenow',String(i));slider.setAttribute('aria-valuetext',summary);
     svg.querySelector('[data-cursor]')!.setAttribute('transform',`translate(${positions[i]} 0)`);

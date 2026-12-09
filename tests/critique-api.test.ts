@@ -13,6 +13,21 @@ function setup(run:((model:string,input:Record<string,unknown>)=>Promise<unknown
  const post=(body=photo,host='https://site.test',headers:Record<string,string>={})=>new Request(host+'/api/critique',{method:'POST',headers:{origin:host,'content-type':'image/jpeg','cf-connecting-ip':'192.0.2.1',...headers},body});
  const call=(request:Request)=>handleCritique({request,env,waitUntil:p=>{void p;}});return {db,env,post,call,count:()=>calls};
 }
+test('both Traditional Chinese request tags select the Hong Kong critique editor',async()=>{
+ for(const language of ['zh-Hant-HK','zh-Hant']){
+  const {db,call,post,count}=setup(async(model,input)=>{
+   if(model===REPORT_MODEL){
+    const messages=input.messages as {role:string;content:string}[];
+    assert.match(messages[0].content,/香港攝影用語/);
+   }
+   return {response:MOCK_CRITIQUE};
+  });
+  try{
+   const result=await call(post(photo,'https://site.test',{'x-reverian-language':language}));
+   assert.equal(result.status,200);assert.equal(count(),2);
+  }finally{db.close();}
+ }
+});
 test('model JSON tolerates fences and surrounding text, validates dimensions and two actionable lists',()=>{
  assert.equal(parseCritiqueOutput({response:MOCK_CRITIQUE}).score,7.4);
  assert.throws(()=>parseCritiqueOutput({response:{...MOCK_CRITIQUE,verdict:'25字以内的克制总评'}}));

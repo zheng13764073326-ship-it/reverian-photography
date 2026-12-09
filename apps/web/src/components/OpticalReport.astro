@@ -10,7 +10,7 @@ const matrix=QRCode.create(homepage,{errorCorrectionLevel:'M'}).modules;
 const qr={size:matrix.size,bits:Array.from(matrix.data).join('')};
 const qrPath=Array.from(matrix.data).map((v,i)=>v?`M${i%qr.size+4} ${Math.floor(i/qr.size)+4}h1v1h-1z`:'').join('');
 ---
-<article class="optical-report" lang="zh-CN" data-report data-qr={JSON.stringify(qr)} aria-label="光学同频档案卡">
+<article class="optical-report" data-report data-qr={JSON.stringify(qr)} aria-label="光学同频档案卡">
  <header class="optical-top"><span>REVERIAN PHOTOGRAPHY TOOLS <b>//</b> <span data-report-id></span></span><span class="lab-lock" role="status"><span>[ <i aria-hidden="true">●</i> <span data-optical-status>AF-C LOCKED</span> ]</span></span></header>
  <div class="optical-cabins">
   <section class="sync-cabin module"><span class="module-label">00 // SYNC</span>

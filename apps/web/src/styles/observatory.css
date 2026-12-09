@@ -147,6 +147,8 @@ body.is-lab:has(.lab-page[data-active-tab="sunset"]) {background:#f5f3ee}
  .obs-days {grid-row:2;grid-column:1/-1;justify-content:space-between}
  .obs-days small,.obs-days button[aria-pressed=true] small {display:inline}
  .obs-days button {gap:4px;font-size:12px}
+ .obs-days:lang(en) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .obs-days:lang(en) button {flex-wrap:wrap;justify-content:center;padding-inline:4px}
  .obs-location {max-width:58vw}
  .obs-overview {grid-template-columns:minmax(0,1fr);gap:15px;margin-top:12px}
  .obs-summary {padding:18px 20px 20px}

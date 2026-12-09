@@ -20,7 +20,7 @@ export function renderPage(source,{locale,path,manifest,site,missing,packs=[],ha
   const html=byTag(doc,'html');
   const tr=s=>translate(s,locale,missing);
   const tag=languageTags[locale];
-  set(html,'lang',tag);
+  set(html,'lang',locale==='zh-hant'?'zh-Hant-HK':tag);
   if(locale==='zh-hant'&&hantFonts)attach(head,'<link rel="stylesheet" href="'+hantFonts+'">');
   let titleBlock,dualTitle,menu;
   walk(doc,n=>{if(classHas(n,'album-title-block'))titleBlock=n;if(get(n,'data-language-menu')!==undefined)menu=n});
@@ -79,7 +79,7 @@ export function renderPage(source,{locale,path,manifest,site,missing,packs=[],ha
     set(link,'href',new URL(prefixPath(canonicalPath,l==='x-default'?'zh':l),site).href);
     link.parentNode=head;head.childNodes.push(link);
   }
-  attach(head,'<meta property="og:locale" content="'+({zh:'zh_CN','zh-hant':'zh_TW',en:'en_US'})[locale]+'">');
+  attach(head,'<meta property="og:locale" content="'+({zh:'zh_CN','zh-hant':'zh_HK',en:'en_US'})[locale]+'">');
   if(menu){
     const names={zh:['简中','选择语言'],'zh-hant':['繁中','選擇語言'],en:['EN','Choose language']};
     const summary=byTag(menu,'summary');set(summary,'aria-label',names[locale][1]);set(summary,'title',names[locale][1]);

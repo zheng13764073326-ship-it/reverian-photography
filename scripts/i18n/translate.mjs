@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-import {Converter} from 'opencc-js';
+import {Converter,CustomConverter} from 'opencc-js';
 import {han} from './messages.mjs';
 const data=name=>JSON.parse(readFileSync(new URL('../../apps/web/src/i18n/'+name,import.meta.url),'utf8'));
 const draft=data('english.json');
@@ -9,9 +9,9 @@ for(const photo of wildlife){
   if(photo.metaLeft && /[A-Za-z]{3}/.test(photo.metaLeft))edited[photo.title]=photo.metaLeft;
   if(photo.otherBird)edited[photo.otherBird.name]=photo.otherBird.english;
 }
-const convert=Converter({from:'cn',to:'twp'});
-const region=new Map(Object.entries({'澳门':'澳門','路氹':'路氹','大三巴':'大三巴','新葡京':'新葡京','金门':'金門','苏州':'蘇州','快门':'快門','对焦':'對焦','照片':'照片','影集':'影集','胶片':'底片','数码':'數位','光圈':'光圈','曝光补偿':'曝光補償','后期':'後製','镜头':'鏡頭','传感器':'感光元件','缓存':'快取','加载':'載入','点击':'點選','视频':'影片','像素':'像素','内存卡':'記憶卡','内存':'記憶體','直出':'直出','挽风':'挽風'}));
-const regionRE=new RegExp([...region.keys()].sort((a,b)=>b.length-a.length).join('|'),'g');
+const hkForms=Converter({from:'cn',to:'hk'});
+const hk=data('hong-kong.json');
+const hkTerms=CustomConverter(Object.entries(hk.terms).map(([source,target])=>[hkForms(source),target]));
 const brand=/^(?:REVERIAN|Beyond the ordinary\.|《喜欢你》|@.+)$/;
 function english(s){
   if(edited[s])return edited[s];
@@ -59,7 +59,7 @@ export function translate(raw,locale,missing) {
   const value=raw.trim();
   if(!value||brand.test(value))return raw;
   let result;
-  if(locale==='zh-hant'){result=convert(value.replace(regionRE,v=>region.get(v)))}
+  if(locale==='zh-hant'){result=hk.copy[value]??hkTerms(hkForms(value))}
   else result=english(value);
   if(!result){missing?.add(value);return raw}
   return raw.replace(value,()=>result);

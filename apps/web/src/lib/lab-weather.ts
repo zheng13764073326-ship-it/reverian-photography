@@ -5,9 +5,10 @@ import {LAST_PLACE_KEY,readSavedPlace,coordinates,dayDate,directionLabel,fetchOb
 import {setupHourlyChart} from './observatory-chart';
 import {setupLocation,type LocatedForecast} from './observatory-location';
 import {paintSpectrum} from './observatory-spectrum';
-import {localizedText} from './localized-text';
+import {localizedText,localizedFormat} from './localized-text';
 
 const days=['今日','明日','后日'];
+const periods={sunrise:['今日朝霞','明日朝霞','后日朝霞'],sunset:['今日晚霞','明日晚霞','后日晚霞']};
 const tone=(score:number)=>score<40?'muted':score<70?'amber':'ember';
 const sky= (event:EventKind)=>event==='sunset'?'日落':'日出';
 function sectorPath(a:number,b:number){
@@ -18,7 +19,7 @@ function sectorPath(a:number,b:number){
 
 export function setupLabWeather(root:HTMLElement){
   const q=<T extends Element=HTMLElement>(sel:string)=>root.querySelector<T>(sel)!;
-  const put=(key:string,value:string)=>{q('[data-obs-'+key+']').textContent=value;};
+  const put=(key:string,value:string)=>{q('[data-obs-'+key+']').textContent=localizedText(value);};
   const shell=q('[data-obs-reading]'),refresh=q<HTMLButtonElement>('[data-weather-refresh]'),status=q('[data-weather-status]');
   const chart=setupHourlyChart(root);
   const dayButtons=root.querySelectorAll<HTMLButtonElement>('[data-obs-day]'),events=root.querySelectorAll<HTMLButtonElement>('[data-obs-event]');
@@ -59,17 +60,17 @@ export function setupLabWeather(root:HTMLElement){
     const arrow=q<SVGGElement>('[data-obs-bearing-arrow]'),sector=q<SVGPathElement>('[data-obs-sector]');
     put('event-label',sky(event));put('zone',zoneLabel(r?.eventTime??civilNoon(date(),place.timezone),place.timezone));
     put('event-time',r?localTime(r.eventTime):'—');
-    const facing=r?r.bearing+'° '+directionLabel(r.bearing):'—';
+    const facing=r?r.bearing+'° '+localizedText(directionLabel(r.bearing)):'—';
     put('direction',facing);put('facing',facing);put('arrival',r?localTime(r.arrival):'—');
     arrow.setAttribute('visibility',r?'visible':'hidden');
-    let description=sky(event)+'方位 '+facing;
+    let description=localizedFormat('{0}方位 {1}',sky(event),facing);
     if(r){
       rotation=rotation===null?r.bearing:rotation+((r.bearing-rotation)%360+540)%360-180;
       arrow.style.transform=`rotate(${rotation}deg)`;
     }
     if(r&&r.goldenBearing!==null){
       const [a,b]=event==='sunset'?[r.goldenBearing,r.bearing]:[r.bearing,r.goldenBearing];
-      sector.setAttribute('d',sectorPath(a,b));description+=`，黄金时刻方位扇区 ${a}° 至 ${b}°`;
+      sector.setAttribute('d',sectorPath(a,b));description+=localizedFormat('，黄金时刻方位扇区 {0}° 至 {1}°',a,b);
     }else sector.removeAttribute('d');
     q('[data-obs-compass]').setAttribute('aria-label',description);
   }
@@ -87,7 +88,7 @@ export function setupLabWeather(root:HTMLElement){
   function render(){
     const readings=days.map((_,i)=>getReading(i));
     reading=readings[day];const r=reading,real=r&&r.source!=='sample'?r:null;
-    const name=place.name.split(' · ')[0],period=days[day]+(event==='sunset'?'晚霞':'朝霞');
+    const name=place.name.split(' · ')[0],period=localizedText(periods[event][day]);
     put('place',name);put('city-label',name);put('coordinates',coordinates(place));put('period',period);
     q('[data-location-toggle]').title=place.name;
     for(const button of root.querySelectorAll<HTMLElement>('[data-obs-city]'))button.setAttribute('aria-pressed',String(button.dataset.obsCity===place.id));
@@ -104,12 +105,12 @@ export function setupLabWeather(root:HTMLElement){
     shell.dataset.sky=weatherTone+'-'+event;
     shell.dataset.source=!r?'unavailable':real?.source??(loading?'loading':'astronomy');
     const past=r&&Date.now()>Date.parse(r.eventTime);
-    put('verdict',real?.copy?.title??(!r?'当日无'+sky(event):loading?'正在获取预报':'仅有天文时刻'));
-    if(past)put('period',period+' · 已过');
+    put('verdict',real?.copy?.title??(!r?localizedFormat('当日无{0}',sky(event)):loading?'正在获取预报':'仅有天文时刻'));
+    if(past)put('period',localizedFormat('{0} · 已过',period));
     put('advice',real?.copy?.desc??(!r?'当地没有对应的太阳事件，可切换日期或地点。':loading?'正在读取云层与能见度，可先按下方时刻选机位。':'云量预报暂缺，当前无法判断霞光条件。到场时刻和朝向仍可参考。'));
     paintScore(real?.score??null);compass(r);atmosphere(real);paintSpectrum(root,r,place.timezone);
     chart(real,place.timezone,!r?'当日无对应太阳事件。':loading?'正在获取逐小时预报。':'暂无该时段的逐小时预报。');
-    status.textContent=!r?'当日无对应太阳事件':loading?'正在更新天气预报…':real?`${real.source==='cache'?'缓存预报':'Open-Meteo 预报'} · 当地 ${localTime(real.fetchedAt)} 获取`:'天气数据暂不可用 · 天文时刻已就绪';
+    status.textContent=real&&!loading?localizedFormat('{0} · 当地 {1} 获取',real.source==='cache'?'缓存预报':'Open-Meteo 预报',localTime(real.fetchedAt)):localizedText(!r?'当日无对应太阳事件':loading?'正在更新天气预报…':'天气数据暂不可用 · 天文时刻已就绪');
   }
   async function load(force=false,located?:LocatedForecast){
     const serial=++request,target=place;abort?.abort();abort=new AbortController();lastDate=date(0);lastAttempt=Date.now();

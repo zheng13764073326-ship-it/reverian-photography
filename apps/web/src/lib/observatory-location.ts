@@ -37,7 +37,8 @@ export function setupLocation(root:HTMLElement,choose:(place:Place,result?:Locat
     const abort=new AbortController();controller=abort;
     const timer=setTimeout(()=>abort.abort(),8000);message('正在查找城市…');
     try{
-      const response=await fetch(geocodingUrl(name),{signal:abort.signal,credentials:'omit'});
+      const language=document.documentElement.lang==='en'?'en':'zh';
+      const response=await fetch(geocodingUrl(name,language),{signal:abort.signal,credentials:'omit'});
       if(!response.ok)throw Error();
       const places=parsePlaces(await response.json());
       if(serial!==version)return;

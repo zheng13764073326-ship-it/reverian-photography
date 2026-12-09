@@ -45,7 +45,8 @@ function fillPhoto(i) {
   $("cityline").textContent=p.city+"  /  "+p.album;$("voice").textContent=passage(p);
   $("noteLabel").textContent=p.note?"拍摄手记":"作品说明";
   $("note").textContent=p.note||p.alt;$("albumLine").textContent=p.city+" · "+p.album;
-  $("albumLink").href=p.url;$("albumLink").textContent=(document.documentElement.lang==="en"?"Explore the "+p.city+" album ↗":document.documentElement.lang==="zh-Hant"?"看"+p.city+"這一輯 ↗":"看"+p.city+"这一辑 ↗");
+  const albumLabel="看{0}这一辑 ↗";
+  $("albumLink").href=p.url;$("albumLink").textContent=(window.reverianText?.(albumLabel)||albumLabel).replace("{0}",()=>p.city);
   setSide(false);viewer.scrollTop=0;
 }
 function interrupt() {

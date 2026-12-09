@@ -340,7 +340,7 @@ export async function startEditor(root:HTMLElement){
   try{const records=await listDrafts();host.replaceChildren();
    if(!records.length){host.textContent='还没有保存的草稿。';return;}
    for(const d of records){const b=document.createElement('button'),time=document.createElement('small');b.className='fe-draft';b.dataset.draft=d.key;
-    b.textContent=d.sheet.name||'未命名作品';time.textContent=templateFor(d.sheet.template).name+' · '+new Date(d.saved).toLocaleString('zh-CN');b.append(time);host.append(b);}
+    b.textContent=d.sheet.name||'未命名作品';time.textContent=templateFor(d.sheet.template).name+' · '+new Date(d.saved).toLocaleString(document.documentElement.lang);b.append(time);host.append(b);}
   }catch{host.textContent='当前浏览器无法读取草稿。';}
  }
  function selectTool(id:string){
