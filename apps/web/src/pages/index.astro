@@ -5,6 +5,7 @@ import SectionHeading from '../components/SectionHeading.astro';
 import ArchiveIndex from '../components/ArchiveIndex.astro';
 import PhotobookShelf from '../components/PhotobookShelf.astro';
 import HomeAbout from '../components/HomeAbout.astro';
+import PhotographyTools from '../components/PhotographyTools.astro';
 import FilmFrame from '../components/film/FilmFrame.astro';
 import DriftCard from '../components/film/DriftCard.astro';
 import {getContent} from '../lib/content';
@@ -31,6 +32,9 @@ const {albums}=content;
    <DriftCard interactive/>
    {filmPhotos.length>0&&<div class="film-home-grid">{filmPhotos.slice(0,2).map((photo,index)=><FilmFrame photo={photo} index={index} preview/>)}</div>}
   </section>
+  <section class="container home-tools" id="tools" aria-labelledby="home-tools-title">
+   <PhotographyTools home/>
+  </section>
   <HomeAbout settings={content.settings}/>
  </div>
 </Base>
@@ -45,6 +49,7 @@ const {albums}=content;
  .home-editorial :global(.section-heading .eyebrow){font-size:12px;letter-spacing:.22em;margin-bottom:10px}
  .home-editorial :global(.section-heading h2){color:var(--ink);font-family:var(--serif-zh);font-weight:500;font-size:clamp(30px,3vw,40px);letter-spacing:.06em}
  .home-editorial .home-film{padding-top:0;padding-bottom:64px}
+ .home-tools{--accent:#1e4d54;padding-bottom:clamp(40px,5vw,80px)}
  .film-home-intro{max-width:640px;margin:0 0 26px;font:400 16px/1.9 var(--sans);color:var(--muted)}
  .film-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
  .home-film :global(.film-reel){--reel-height:clamp(154px,14vw,192px);margin-bottom:0}
