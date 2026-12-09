@@ -14,6 +14,12 @@
 /lab/*
   ! Permissions-Policy
   Permissions-Policy: camera=(), microphone=(), geolocation=(self)
+/zh-hant/lab/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self)
+/en/lab/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self)
 
 /
   Cache-Control: public, max-age=120, must-revalidate
