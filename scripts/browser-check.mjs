@@ -157,7 +157,7 @@ try {
     );
     const shelfPaths = await evaluate("Array.from(document.querySelectorAll('#albums .shelf-book'),a=>a.pathname)");
     assert.ok(shelfPaths.length > 0, "homepage has a photobook shelf");
-    await check("document.querySelector('#albums .home-pill')?.pathname === '/albums/'", "homepage links to all albums");
+    await check("!!document.querySelector('.shelf-caption > .book-enter[href=\"/albums/\"]') && !document.querySelector('.archive-home .home-pill[href=\"/albums/\"]') && !!document.querySelector('.archive-title-row a[href=\"/memory-tree/\"]') && !document.querySelector('#selected-works')", "album index opens from below the shelf and memory tree stays next to the archive heading");
     await screenshot(`home-${width}.png`);
     if (!(await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"))) {
       await evaluate(`
@@ -246,7 +246,7 @@ try {
     );
     for (const path of [
       "/albums/",
-      "/works/",
+      "/memory-tree/",
       "/wild/",
       "/above/",
       "/lab/",

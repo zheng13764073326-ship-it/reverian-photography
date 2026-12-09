@@ -125,9 +125,7 @@ export function mountLibrary(root:HTMLElement) {
     if(!el||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
     const button=el.closest<HTMLElement>('button');
     if(button?.dataset.step){step(Number(button.dataset.step));return;}
-    const link=el.closest<HTMLAnchorElement>('a');
-    if(!link)return;
-    const book=link.matches('.book-enter')?current:find(link.dataset.key);
+    const book=el.closest<HTMLAnchorElement>('.shelf-book');
     if(!book)return;
     if(event.detail!==0&&performance.now()<suppress){event.preventDefault();return;}
     if(reduced.matches||!book.animate){select(book,false);save(true,event.detail===0);return;}
@@ -208,8 +206,6 @@ export function mountLibrary(root:HTMLElement) {
     reveal=new IntersectionObserver(entries=>{
       if(!entries.some(e=>e.isIntersecting))return;
       reveal?.disconnect();
-      const header=root.previousElementSibling;
-      header?.animate([{opacity:.2,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
       books.forEach((item,i)=>item.animate([{opacity:0,transform:'translateY(15px)'},{opacity:1,transform:'none'}],
        {duration:440,delay:Math.min(i,5)*55,fill:'backwards',easing:'cubic-bezier(.2,.7,.2,1)'}));
     });

@@ -3,7 +3,7 @@ import LanguageMenu from './LanguageMenu.astro';
 interface Props {home?:boolean}
 const {home=false}=Astro.props;
 const path=Astro.url.pathname;
-const portfolios=[['/albums/','光影存档'],['/wild/','万物生灵'],['/above/','云端视角'],['/film/','胶片来信']];
+const portfolios=[['/albums/','光影存档'],['/memory-tree/','记忆之树'],['/wild/','万物生灵'],['/above/','云端视角'],['/film/','胶片来信']];
 ---
 <header class:list={['site-header',{'home-header':home,'over-cover':home}]} id="site-header">
  <a class="brand" href="/" aria-label="挽风 | Reverian Photography 首页">{home?<svg class="brand-signature" viewBox="498 840 984 407" role="img" aria-label="挽风"><image href="/images/branding/wanfeng-white.webp" width="2000" height="2000"/></svg>:<><strong>PHOTOGRAPHY</strong><small>CURATED SEQUENCE</small></>}</a>
@@ -72,13 +72,18 @@ document.addEventListener('keydown',event=>{
 });
 const opening = document.querySelector('.home-opening');
 if (opening) {
- const veil = new IntersectionObserver(([entry]) => {
-  header.classList.toggle('over-gallery', !entry.isIntersecting);
- }, {rootMargin:'-96px 0px 0px'});
- veil.observe(opening.querySelector('.cover-boundary')!);
+ let boundary: IntersectionObserver | undefined;
+ const size = new ResizeObserver(() => {
+  boundary?.disconnect();
+  boundary = new IntersectionObserver(([entry]) => {
+   header.classList.toggle('over-cover', entry.isIntersecting);
+  }, {rootMargin:'-' + header.offsetHeight + 'px 0px 0px'});
+  boundary.observe(opening);
+ });
+ size.observe(header);
 }
 // Preserve the shared prototype links when moving to real page URLs.
-const legacy:Record<string,string>={'#/home':'/','#/selected':'/works/','#/collections':'/albums/','#/street':'/works/','#/wild':'/wild/','#/above':'/above/','#/film':'/film/','#/about':'/about/','#/lab':'/lab/'};
+const legacy:Record<string,string>={'#/home':'/','#selected-works':'/memory-tree/','#/selected':'/memory-tree/','#/collections':'/albums/','#/street':'/memory-tree/','#/wild':'/wild/','#/above':'/above/','#/film':'/film/','#/about':'/about/','#/lab':'/lab/'};
 if(location.hash in legacy)location.replace(currentPath(legacy[location.hash]));
 </script>
 
@@ -90,8 +95,6 @@ if(location.hash in legacy)location.replace(currentPath(legacy[location.hash]));
  .tools-nav-group summary::-webkit-details-marker{display:none}
  @media(max-width:800px){.tools-nav-group{align-items:baseline}.tools-nav-group .portfolio-panel{grid-column:1/-1}.tools-nav-group details[open]{display:contents}.tools-nav-group summary{min-width:44px;min-height:44px}}
  .home-header{transition:background-color .32s,color .32s}
- .home-header.over-gallery:not(.menu-open){transition:none;background-color:var(--paper)}
- .home-header.over-cover.over-gallery:not(.menu-open){background-color:#141a17}
  @media(prefers-reduced-motion:reduce){.home-header{transition:none}}
  @media(min-width:801px) and (max-width:1100px){.site-header nav{gap:clamp(18px,2.5vw,30px);font-size:20px;letter-spacing:1px}}
  @media(min-width:801px){

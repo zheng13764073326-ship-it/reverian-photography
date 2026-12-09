@@ -70,11 +70,9 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
 <script>
  import {setupHeroMotion} from '../lib/hero-motion';
  import {setupCoverPlayer} from '../lib/cover-player';
- const opening = document.querySelector<HTMLElement>('.home-opening');
- const hero = opening?.querySelector<HTMLElement>('.editorial-cover');
- if (opening && hero && hero.querySelector('.cover-layer')) {
-   const player = setupCoverPlayer(hero);
-   setupHeroMotion(opening, hero, player);
+ const hero = document.querySelector<HTMLElement>('.home-opening .editorial-cover');
+ if (hero?.querySelector('.cover-layer')) {
+   setupHeroMotion(hero, setupCoverPlayer(hero));
  }
 </script>
 <style is:global>

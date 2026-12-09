@@ -189,19 +189,38 @@ summary::-webkit-details-marker {
   font-size: 15px;
   padding-left: 6px;
 }
-.portfolio-panel {
+.portfolio-panel,
+.language-options {
   position: absolute;
+  z-index: 5;
   right: 0;
-  top: calc(100% + 12px);
-  width: 190px;
-  padding: 18px 24px;
+  top: calc(100% + 8px);
+  padding: 5px;
   background: var(--paper);
-  border: 1px solid var(--line);
   color: var(--ink);
+  border: 1px solid #aaa59d66;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px #17171312;
+}
+:is(.over-cover:not(.menu-open), .memory-tree-page) :is(.portfolio-panel, .language-options) {
+  background: #212522;
+  color: #f6f3eb;
+}
+:is(.portfolio-panel, .language-options) a {
+  border-radius: 7px;
+}
+:is(.portfolio-panel, .language-options) a:is(:hover, :focus-visible),
+.portfolio-panel a[aria-current="page"] {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.portfolio-panel {
+  width: max-content;
+  min-width: 158px;
+  max-width: min(20rem, calc(100vw - 56px));
 }
 .portfolio-panel a {
   display: block;
-  padding: 8px 0;
+  padding: 8px 12px;
   font-size: 17px;
   letter-spacing: 1px;
 }
@@ -211,9 +230,9 @@ summary::-webkit-details-marker {
   font-weight: 500;
   font-synthesis: none;
 }
-.portfolio-panel a:hover,
-.portfolio-panel a[aria-current] {
-  color: var(--accent);
+.portfolio-panel a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 .site-header.over-cover {
   background: transparent;
@@ -604,11 +623,6 @@ summary::-webkit-details-marker {
 #viewer-next {
   right: 10px;
 }
-@media (min-width: 801px) {
-  .site-header.over-cover .portfolio-panel {
-    color: var(--ink);
-  }
-}
 @media (max-width: 1000px) {
   .container {
     width: calc(100% - 48px);
@@ -700,15 +714,11 @@ summary::-webkit-details-marker {
   }
   .portfolio-panel {
     position: static;
-    border: 0;
-    border-left: 1px solid var(--line);
-    width: auto;
-    padding: 6px 0 0 24px;
-    margin-top: 20px;
+    margin-top: 8px;
   }
   .portfolio-panel a {
-    font-size: 20px;
-    padding-block: 12px;
+    font-size: 17px;
+    min-height: 44px;
   }
   .home-cover {
     min-height: 540px;

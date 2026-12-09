@@ -1,5 +1,4 @@
 import {bindPhotoDownload} from '../lib/photo-download-control';
-import {spareBandwidth} from '../lib/page-prefetch';
 const $ = id => document.getElementById(id);
 const photos = JSON.parse($("photos").textContent);
 const large = document.createElement("img");
@@ -151,7 +150,7 @@ $("large").addEventListener("touchend",e=>{
 const soundtrack = (() => {
   const audio = document.getElementById("soundtrack");
   const buttons = [...document.querySelectorAll(".sound-toggle")];
-  let wanted = spareBandwidth();
+  let wanted = true;
   let scenePaused = false;
 
   function updateButtons() {
@@ -166,7 +165,7 @@ const soundtrack = (() => {
   }
 
   function playIfWanted() {
-    if (!wanted || scenePaused || !audio.paused || audio.error) return;
+    if (!wanted || scenePaused || document.hidden || !audio.paused || audio.error) return;
     audio.play().catch(updateButtons);
   }
 
@@ -191,7 +190,7 @@ const soundtrack = (() => {
   }
   // Browsers can defer audible playback until the visitor touches the exhibit.
   function startOnInteraction(event) {
-    if (!event.isTrusted || event.target.closest?.(".site-header,.skip-link,.sound-toggle,#motion")) return;
+    if (!event.isTrusted || event.target.closest?.("a[href],.site-header,.sound-toggle,#motion")) return;
     playIfWanted();
   }
   for (const event of ["pointerup", "click", "keydown"]) {
@@ -199,6 +198,11 @@ const soundtrack = (() => {
   }
   for (const event of ["play", "playing", "pause", "error"]) audio.addEventListener(event, updateButtons);
   audio.addEventListener("ended", () => { wanted = false; updateButtons(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) audio.pause();
+    else playIfWanted();
+  });
+  window.addEventListener("pagehide", () => audio.pause());
   window.addEventListener("pageshow", playIfWanted);
   updateButtons();
   playIfWanted();

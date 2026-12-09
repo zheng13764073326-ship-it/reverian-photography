@@ -10,7 +10,7 @@ function relevant(file,path){
   if(file.startsWith('i18n/'))return false;
   if(/lab|camera|guide|critique|watermark|observatory|afterglow|sunset|print-studio|ai-creations|ai-prompt/i.test(file))return path.startsWith('/lab');
   if(/tacit|quiz|footprint|report|surface-feedback/i.test(file))return path==='/about/';
-  if(/memory-tree|selected-works/i.test(file))return path==='/'||path==='/works/'||path==='/memory-tree/';
+  if(/memory-tree|selected-works/i.test(file))return path==='/memory-tree/';
   if(/essay/i.test(file))return path.startsWith('/essays/');
   if(/film|drift/i.test(file))return path==='/'||path.startsWith('/film/');
   if(/collections/i.test(file))return ['/above/','/wild/'].includes(path);
@@ -61,7 +61,7 @@ export async function buildLanguages(dist){
   }));
   await writeFile(join(dist,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+entries.join('')+'</urlset>');
   const redirectsFile=join(dist,'_redirects');const redirects=await readFile(redirectsFile,'utf8');
-  const aliases=redirects.split(/\r?\n/).filter(line=>/^\/(?:street|journal|lab)\b/.test(line));
+  const aliases=redirects.split(/\r?\n/).filter(line=>/^\/(?:works|street|journal|lab)\b/.test(line));
   await writeFile(redirectsFile,redirects+'\n'+['zh-hant','en'].flatMap(l=>aliases.map(line=>line.replace(/(^|\s)\//g,'$1/'+l+'/'))).join('\n')+'\n');
   if(missing.size)throw Error('English translations needed for '+missing.size+' source strings: '+[...missing].slice(0,8).join(' / '));
   console.log('International editions:',manifest.size,'pages in each language;',entries.length,'sitemap entries.');

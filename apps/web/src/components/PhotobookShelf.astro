@@ -24,9 +24,9 @@ const entries=catalogue(albums);
             <p><span>{book.album.city}</span><span>{book.period}</span><span>{book.count} 张作品</span></p>
           </div>
           <p class="book-excerpt">{book.excerpt}</p>
-          <a class="book-enter" href={book.href} aria-label={`翻阅${book.title}`}>翻阅影集<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 17 17 4M5 4h12v12"/></svg></a>
         </div>)}
       </div>
+      <a class="book-enter" href="/albums/">全部影集<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 17 17 4M5 4h12v12"/></svg></a>
       <div class="book-controls" hidden>
         <button data-step="-1" aria-label="上一本画册"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M24 9H2m7-7L2 9l7 7"/></svg></button>
         <span class="book-counter"><b>01</b><span>/</span><span>{serial(entries.length)}</span></span>

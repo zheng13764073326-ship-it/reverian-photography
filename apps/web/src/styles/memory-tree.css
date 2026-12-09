@@ -21,6 +21,8 @@ html.memory-tree-page {
 .season{display:flex;align-items:center;gap:10px;margin-bottom:10px}.season i{height:3px;width:3px;border-radius:100%;background:#b39969}
 .index-link{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0}.index-link svg{width:16px;height:16px}.index-link:hover{color:var(--gold)}
 .hero{position:relative;display:grid;align-items:center;grid-template-columns:40% 60%;min-height:480px;height:clamp(490px,calc(100svh - 221px),820px)}
+.hero .tree-home-link{position:absolute;top:clamp(8px,1.8vh,20px);left:clamp(0px,2vw,42px);z-index:4;display:inline-flex;align-items:center;gap:.55em;min-height:44px;margin:0;color:#d6d8c8;font-size:14px}
+.tree-home-link:is(:hover,:focus-visible){color:var(--gold)}
 .tree-intro{position:relative;z-index:1;padding-left:clamp(0px,2vw,42px);pointer-events:none}
 .tree-intro h1{font-family:var(--zh);font-size:clamp(65px,6.45vw,110px);font-weight:400;letter-spacing:.038em;line-height:1.2;margin:0;text-shadow:0 2px 22px #070c0750}
 .en{color:#d8bd89;font:italic 400 clamp(28px,2.85vw,46px)/1.05 var(--serif);margin:15px 0 0;letter-spacing:-.018em}
@@ -115,3 +117,7 @@ dialog{color:var(--paper);max-height:94dvh;overscroll-behavior:contain}dialog::b
   .stage-tools,.hero.cloud .stage-tools{right:14px}
 }
 @media(max-width:370px){.stage-tools #morph{padding-inline:10px;gap:5px}.stage-tools{gap:0}}
+@media(max-width:700px){
+  .hero .tree-home-link{top:4px;left:0}
+  .hero .tree-intro{padding-top:52px}
+}

@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import HomeCover from '../components/HomeCover.astro';
-import SelectedWorks from '../components/SelectedWorks.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ArchiveIndex from '../components/ArchiveIndex.astro';
 import PhotobookShelf from '../components/PhotobookShelf.astro';
@@ -15,10 +14,7 @@ const {albums}=content;
 ---
 <Base home>
  <div class="home-opening">
-  <div class="cover-boundary" aria-hidden="true"></div>
-  <div class="cover-run"><HomeCover settings={content.settings} albums={content.albums}/></div>
-  <SelectedWorks photos={content.photos} />
-  {albums.length > 0 && <div class="archive-wipe" aria-hidden="true"></div>}
+  <HomeCover settings={content.settings} albums={albums}/>
  </div>
  <div class="home-editorial">
   {albums.length>0&&<section id="albums" aria-label="光影存档">
@@ -38,34 +34,12 @@ const {albums}=content;
   <HomeAbout settings={content.settings}/>
  </div>
 </Base>
-<script>
- import {setupArchiveMotion} from '../lib/archive-motion';
- setupArchiveMotion();
-</script>
 <style>
- .cover-boundary{position:absolute;inset:0 auto auto 0;width:1px;height:var(--screen);pointer-events:none}
- .home-opening[data-motion] .cover-boundary{height:calc(var(--travel) * .62 + 96px)}
- .home-opening{position:relative;--night:#141a17;--screen:100svh;--travel:96svh;background:var(--night);color:#eeeae0}
- .home-opening[data-motion] .cover-run{height:calc(var(--screen) + var(--travel));margin-bottom:calc(-1 * var(--screen))}
- .home-opening[data-motion] :global(.editorial-cover){position:sticky;top:0;height:var(--screen)}
- @media(max-width:800px){.home-opening{--travel:68svh}}
- .home-opening[data-wipe]{isolation:isolate}
- .home-opening[data-wipe] :global(.selected-works){position:sticky}
- .archive-wipe{display:none}
- /* Keep the paper behind the prints inside the isolated opening. */
- .home-opening[data-wipe] .archive-wipe{
-  display:block;position:relative;z-index:-1;height:36vh;height:36svh;pointer-events:none;
-  background:var(--paper);transform-origin:50% 100%;
- }
+ .home-opening{--night:#141a17;background:var(--night);color:#eeeae0}
  .home-editorial .section{padding-block:80px}
  .archive-sheet{position:relative;overflow:clip;background:var(--paper)}
  /* Land on the paper with the chapter heading clear of the fixed header. */
  #albums{scroll-margin-top:-64px}
- @media print{
-  .home-opening[data-wipe] .archive-wipe{display:none}
-  .home-opening[data-wipe] :global(.selected-works){position:static}
-  :global(.selected-hang){scale:none!important}
- }
  .home-editorial :global(.section-heading){margin-bottom:32px;padding-bottom:22px}
  .home-editorial .home-archive{width:min(1640px,90%);color:#29382f}
  .home-editorial :global(.section-heading .eyebrow){font-size:12px;letter-spacing:.22em;margin-bottom:10px}
