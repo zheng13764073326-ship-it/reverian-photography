@@ -14,7 +14,7 @@ const filmPhotos=content.photos.filter(photo=>photo.sections.includes('film'));
 const {albums}=content;
 ---
 <Base home>
- <div class="home-opening">
+ <div class="home-opening" data-archive-transition={albums.length ? 'paper' : undefined}>
   <HomeCover settings={content.settings} albums={albums}/>
  </div>
  <div class="home-editorial">
@@ -39,13 +39,26 @@ const {albums}=content;
  </div>
 </Base>
 <style>
- .home-opening{--night:#141a17;background:var(--night);color:#eeeae0}
+ :global(.is-home){--archive-paper:#f2ede4;--archive-radius:clamp(26px,3.5vw,60px)}
+ .home-opening{--night:#141a17;position:relative;isolation:isolate;background:var(--night);color:#eeeae0}
+ .home-opening[data-archive-transition]{view-timeline:--cover-exit block;view-timeline-inset:0}
+ .home-editorial{position:relative}
  .home-editorial .section{padding-block:80px}
- .archive-sheet{position:relative;overflow:clip;background:var(--paper)}
+ .archive-sheet{
+  position:relative;isolation:isolate;overflow:clip;
+  border-radius:var(--archive-radius) var(--archive-radius) 0 0;
+  background:linear-gradient(to bottom,var(--archive-paper) 62%,var(--paper));
+  box-shadow:0 -10px 32px -8px rgb(46 33 17 / 18%),0 -2px 5px -2px rgb(46 33 17 / 12%);
+ }
+ .archive-sheet::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url('/memory-tree/grain.webp') repeat;opacity:.04;
+  mask-image:linear-gradient(to bottom,#000 55%,transparent);
+ }
  /* Land on the paper with the chapter heading clear of the fixed header. */
  #albums{scroll-margin-top:-64px}
  .home-editorial :global(.section-heading){margin-bottom:32px;padding-bottom:22px}
- .home-editorial .home-archive{width:min(1640px,90%);color:#29382f}
+ .home-editorial .home-archive{width:min(1640px,90%);padding-top:clamp(124px,10vw,168px);color:#29382f}
  .home-editorial :global(.section-heading .eyebrow){font-size:12px;letter-spacing:.22em;margin-bottom:10px}
  .home-editorial :global(.section-heading h2){color:var(--ink);font-family:var(--serif-zh);font-weight:500;font-size:clamp(30px,3vw,40px);letter-spacing:.06em}
  .home-editorial .home-film{padding-top:0;padding-bottom:64px}
@@ -56,7 +69,7 @@ const {albums}=content;
  @media(max-width:760px){
   .home-editorial .section{padding-block:48px}
   #albums{scroll-margin-top:-44px}
-  .home-editorial .home-archive{width:calc(100% - 40px);padding-top:56px}
+  .home-editorial .home-archive{width:calc(100% - 40px);padding-top:124px}
   .home-editorial :global(.section-heading){margin-bottom:24px;padding-bottom:20px;gap:12px}
   .home-editorial :global(.section-heading h2){font-size:30px}
   .home-editorial .home-film{padding-top:8px;padding-bottom:40px}

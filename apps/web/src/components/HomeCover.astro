@@ -79,6 +79,25 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
  .editorial-cover{height:100vh;height:100svh;min-height:0;background:var(--night);color:#f5f0df;isolation:isolate;touch-action:pan-y pinch-zoom}
  .editorial-cover :is(.cover-layer,.cover-scene,.cover-focus,.cover-picture,.cover-shade){position:absolute;inset:0;pointer-events:none}
  .cover-scene{overflow:hidden;background:#1e302a}
+ /* Let the photograph show through the two rounded corners as the paper rises. */
+ [data-archive-transition="paper"] .editorial-cover{overflow:visible;clip-path:inset(0 0 calc(0px - var(--archive-radius)))}
+ [data-archive-transition="paper"] .cover-scene::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--archive-paper);opacity:var(--archive-wash,0);
+ }
+ @media(prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:--cover-exit) and (animation-range:exit-crossing 0% exit-crossing 100%){
+   [data-archive-transition="paper"] .cover-scene,
+   [data-archive-transition="paper"] .cover-scene::after{
+    animation:archive-hold 1s linear both;
+    animation-timeline:--cover-exit;
+    animation-range:exit-crossing 0% exit-crossing 100%;
+   }
+   [data-archive-transition="paper"] .cover-scene::after{animation-name:archive-wash}
+   @keyframes archive-hold{from{transform:translateY(0)}to{transform:translateY(100%)}}
+   @keyframes archive-wash{from{opacity:0}to{opacity:.48}}
+  }
+ }
  .cover-layer{overflow:hidden}
  .cover-layer[data-preparing]{visibility:hidden}
  .cover-shade{background:linear-gradient(90deg,rgb(7 18 12 / var(--shade)),transparent 72%),linear-gradient(180deg,#07100c99,transparent 23%,transparent 55%,#07100c44)}

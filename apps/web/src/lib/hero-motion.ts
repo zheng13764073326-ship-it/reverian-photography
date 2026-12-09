@@ -1,9 +1,12 @@
-/** The archive follows normal document flow. Only the cover photograph lingers as it leaves. */
+/** Keep the paper in document flow. Older browsers pin and soften the photograph here. */
 export function setupHeroMotion(hero: HTMLElement, setPlayback: (atTop: boolean, interactive: boolean) => void) {
   const scene = hero.querySelector<HTMLElement>('.cover-scene')!;
   const identity = hero.querySelector<HTMLElement>('.home-identity')!;
   const controls = hero.querySelector<HTMLElement>('.cover-controls');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const needsScrollFallback = !!hero.closest('[data-archive-transition="paper"]') &&
+    !(CSS.supports('animation-timeline: --cover-exit') &&
+      CSS.supports('animation-range: exit-crossing 0% exit-crossing 100%'));
   let top = 0, height = 1, frame = 0, lastOffset = -1;
 
   function paint() {
@@ -15,7 +18,11 @@ export function setupHeroMotion(hero: HTMLElement, setPlayback: (atTop: boolean,
     const interactive = progress < (reduced.matches ? .9 : .45);
     setPlayback(offset < 1, interactive);
     identity.inert = !interactive;
-    scene.style.transform = !reduced.matches && offset ? 'translateY(' + offset * .22 + 'px)' : '';
+    if (needsScrollFallback) {
+      const hold = !reduced.matches && offset > 0;
+      scene.style.transform = hold ? `translateY(${offset}px)` : '';
+      scene.style.setProperty('--archive-wash', hold ? String(progress * .48) : '');
+    }
     const opacity = !reduced.matches && progress > .1 ? String(Math.max(0, 1 - (progress - .1) / .35)) : '';
     identity.style.opacity = opacity;
     if (controls) controls.style.opacity = opacity;
