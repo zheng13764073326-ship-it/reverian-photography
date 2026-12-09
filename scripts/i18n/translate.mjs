@@ -3,6 +3,7 @@ import {Converter,CustomConverter} from 'opencc-js';
 import {han} from './messages.mjs';
 const data=name=>JSON.parse(readFileSync(new URL('../../apps/web/src/i18n/'+name,import.meta.url),'utf8'));
 const draft=data('english.json');
+const albumPhotos=data('album-photos.json');
 const edited={...data('demo.en.json'),...data('editorial.json'),...data('film.en.json'),...data('essay.en.json'),...data('interface.en.json'),...data('tools.en.json')};
 const wildlife=JSON.parse(readFileSync(new URL('../../apps/web/src/data/collections/wild-encounters.json',import.meta.url),'utf8'));
 for(const photo of wildlife){
@@ -14,6 +15,7 @@ const hk=data('hong-kong.json');
 const hkTerms=CustomConverter(Object.entries(hk.terms).map(([source,target])=>[hkForms(source),target]));
 const brand=/^(?:REVERIAN|Beyond the ordinary\.|《喜欢你》|@.+)$/;
 function english(s){
+  if(albumPhotos[s])return albumPhotos[s].en;
   if(edited[s])return edited[s];
   if(/^(CAPTURED BY |— )/.test(s)&&!s.includes(' · '))return s;
   const dated=s.match(/^(.+) · (\d{4}(?:–\d{4})?)$/);
@@ -59,7 +61,14 @@ export function translate(raw,locale,missing) {
   const value=raw.trim();
   if(!value||brand.test(value))return raw;
   let result;
-  if(locale==='zh-hant'){result=hk.copy[value]??hkTerms(hkForms(value))}
+  const photoLabel=value.match(/^放大查看[：:](.+?)(；附拍摄手记，点开阅读)?$/);
+  const labelCopy=photoLabel&&albumPhotos[photoLabel[1]];
+  if(labelCopy){
+    result=locale==='zh-hant'
+      ? '放大查看：'+labelCopy.hk+(photoLabel[2]?'；附拍攝手記，按此閱讀':'')
+      : 'Enlarge: '+labelCopy.en+(photoLabel[2]?' Field note available.':'');
+  }
+  else if(locale==='zh-hant'){result=albumPhotos[value]?.hk??hk.copy[value]??hkTerms(hkForms(value))}
   else result=english(value);
   if(!result){missing?.add(value);return raw}
   return raw.replace(value,()=>result);
