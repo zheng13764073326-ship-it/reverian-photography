@@ -23,7 +23,7 @@ const photoJSON = JSON.stringify(photos.map(photo => ({...photo, downloadCode: s
 <a class="skip-link" href="#main">跳到正文</a>
 <Header />
 <main id="main" class="memory-exhibit" tabindex="-1">
-<audio id="soundtrack" preload="metadata" src="/memory-tree/soundtrack.m4a"></audio>
+<audio id="soundtrack" preload="metadata" src="/memory-tree/soundtrack.m4a?v=8e0221f7"></audio>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true"><defs>
 <symbol id="spark" viewBox="0 0 24 24"><path d="M12 1.8c.6 6.9 3.2 9.6 10.2 10.2-7 .6-9.6 3.2-10.2 10.2-.6-7-3.2-9.6-10.2-10.2C8.8 11.4 11.4 8.7 12 1.8Z"/></symbol>
 <symbol id="grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="4" width="7" height="6.5" rx="1"/><rect x="14" y="4" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="7" height="6.5" rx="1"/><rect x="14" y="14" width="6.5" height="6.5" rx="1"/></g></symbol>
@@ -41,7 +41,7 @@ const photoJSON = JSON.stringify(photos.map(photo => ({...photo, downloadCode: s
 </div>
 <div class="stage" id="stage"><div class="polar-night" aria-hidden="true"></div><canvas id="weather" aria-hidden="true"></canvas><canvas id="field" aria-hidden="true"></canvas><canvas id="tree" tabindex="0" role="group" aria-label="点击树身或按回车看作品，左右拖动或按方向键转动，空格展开所有照片自由选片。"></canvas>
 <div class="greeting" id="greeting" aria-hidden="true" lang="en">Merry Christmas</div>
-<div class="stage-tools"><button id="morph" aria-pressed="false" aria-keyshortcuts="Space"><svg><use href="#orbit"/></svg><strong>自由选片</strong><kbd>空格</kbd></button><button id="replay" title="重播亮灯" aria-label="重播亮灯"><svg><use href="#turn"/></svg></button><button id="motion" aria-label="暂停展览" title="暂停展览">Ⅱ</button><button type="button" class="sound-toggle" aria-label="播放音乐"><span aria-hidden="true">♪</span></button></div><div id="hoverTag" aria-hidden="true"></div></div>
+<div class="stage-tools"><button id="morph" aria-pressed="false" aria-keyshortcuts="Space"><svg><use href="#orbit"/></svg><strong>自由选片</strong></button><button id="replay" title="重播亮灯" aria-label="重播亮灯"><svg><use href="#turn"/></svg></button><button id="motion" aria-label="暂停展览" title="暂停展览">Ⅱ</button><button type="button" class="sound-toggle" aria-label="播放音乐"><span aria-hidden="true">♪</span></button></div><div id="hoverTag" aria-hidden="true"></div></div>
 </section>
 <section class="contact" aria-label="本次展出的十二张照片"><div class="contact-title"><span lang="en">Contact sheet</span><button type="button" id="indexOpen" class="index-link"><svg aria-hidden="true"><use href="#grid"/></svg>照片索引</button></div><div id="film" class="film"></div></section>
 </div>
