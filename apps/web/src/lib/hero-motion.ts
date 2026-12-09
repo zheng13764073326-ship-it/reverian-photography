@@ -3,6 +3,7 @@ export function setupHeroMotion(opening: HTMLElement, hero: HTMLElement, setPlay
   const run = hero.parentElement!;
   const scene = hero.querySelector<HTMLElement>('.cover-scene')!;
   const identity = hero.querySelector<HTMLElement>('.home-identity')!;
+  const controls = hero.querySelector<HTMLElement>('.cover-controls');
   const textLines = identity.querySelectorAll<HTMLElement>('.cover-eyebrow, h1, .cover-note-zh, .cover-note-en, .cover-browse');
   const exhibition = opening.querySelector<HTMLElement>('.selected-hang')!;
   const heading = exhibition.querySelector<HTMLElement>('.section-heading')!;
@@ -38,6 +39,7 @@ export function setupHeroMotion(opening: HTMLElement, hero: HTMLElement, setPlay
       fade(line, 1 - out, -(mobile ? 40 : 76) * out);
     });
     identity.inert = p >= .345;
+    if (controls) fade(controls, 1 - phase(p, .08, .26), 0);
 
     // Keep the photograph undistorted. The inner layer owns its own camera movement.
     const shrink = phase(p, .24, .65);

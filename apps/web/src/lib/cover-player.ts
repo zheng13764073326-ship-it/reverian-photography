@@ -1,9 +1,14 @@
+import {localizedText} from './localized-text';
+
 export function setupCoverPlayer(hero: HTMLElement) {
   const frames = Array.from(hero.querySelectorAll<HTMLElement>('[data-cover-frame]'), el => el.dataset);
   const scene = hero.querySelector<HTMLElement>('.cover-scene')!;
   const first = scene.querySelector<HTMLElement>('.cover-layer')!;
   const road = first.querySelector('img')!;
   const play = hero.querySelector<HTMLButtonElement>('.cover-playback');
+  const controls = hero.querySelector<HTMLElement>('.cover-controls');
+  const marks = hero.querySelectorAll<HTMLElement>('.cover-marks i');
+  const status = hero.querySelector<HTMLElement>('[data-cover-status]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const controller = new AbortController();
   const {signal} = controller;
@@ -34,6 +39,7 @@ export function setupCoverPlayer(hero: HTMLElement) {
   let transition: Animation | undefined;
   let candidate: ReturnType<typeof prepare> | undefined;
   let nextAuto = 1;
+  let queuedIndex: number | undefined;
 
   function prepare(index: number) {
     const data = frames[index];
@@ -106,7 +112,10 @@ export function setupCoverPlayer(hero: HTMLElement) {
   function sync() {
     const running = atTop && !paused && !document.hidden;
     hero.toggleAttribute('data-playing', running);
-    if (play) play.textContent = paused ? '继续轮播' : '暂停轮播';
+    if (play) {
+      play.toggleAttribute('data-paused', paused);
+      play.setAttribute('aria-label', localizedText(paused ? '继续轮播' : '暂停轮播'));
+    }
     clearTimeout(warmTimer);
     if (!running || waiting) clock.pause();
     else {
@@ -142,6 +151,7 @@ export function setupCoverPlayer(hero: HTMLElement) {
         if (nextAuto === active) nextAuto = (active + 1) % frames.length;
       }
       sync();
+      flushSteps();
       return;
     }
 
@@ -149,6 +159,8 @@ export function setupCoverPlayer(hero: HTMLElement) {
     current = next.layer;
     candidate = undefined;
     active = index;
+    marks.forEach((mark, i) => mark.toggleAttribute('data-current', i === active));
+    if (!automatic && status) status.textContent = frames[active].alt ?? '';
     nextAuto = (active + 1) % frames.length;
     old.setAttribute('aria-hidden', 'true');
     current.removeAttribute('data-preparing');
@@ -161,13 +173,27 @@ export function setupCoverPlayer(hero: HTMLElement) {
     transition.onfinish = () => {
       old.remove();
       transition = undefined;
+      flushSteps();
       sync();
     };
     sync();
   }
 
-  const step = (delta: number) => show((active + delta + frames.length) % frames.length);
+  function flushSteps() {
+    if (waiting || transition || queuedIndex === undefined) return;
+    const index = queuedIndex;
+    queuedIndex = undefined;
+    void show(index);
+  }
+  function step(delta: number) {
+    if (!interactive || document.hidden) return;
+    const from = queuedIndex ?? (waiting ? candidate?.index : undefined) ?? active;
+    queuedIndex = (from + delta + frames.length) % frames.length;
+    flushSteps();
+  }
   clock.onfinish = () => { if (atTop && !paused && !document.hidden) void show(nextAuto, true); };
+  controls?.querySelector('[data-cover-prev]')?.addEventListener('click', () => step(-1), {signal});
+  controls?.querySelector('[data-cover-next]')?.addEventListener('click', () => step(1), {signal});
   play?.addEventListener('click', () => { paused = !paused; sync(); }, {signal});
   document.addEventListener('keydown', event => {
     if (!interactive || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -202,12 +228,14 @@ export function setupCoverPlayer(hero: HTMLElement) {
     clock.cancel();
     transition?.cancel();
   }, {signal});
-  if (play) play.hidden = false;
+  if (controls) controls.hidden = false;
   sync();
   return (top: boolean, visible: boolean) => {
     if (atTop === top && interactive === visible) return;
     atTop = top;
     interactive = visible;
+    if (controls) controls.inert = !visible;
+    if (!visible) queuedIndex = undefined;
     sync();
   };
 }

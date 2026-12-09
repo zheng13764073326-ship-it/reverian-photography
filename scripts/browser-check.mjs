@@ -134,8 +134,8 @@ try {
     );
     if (await evaluate("document.querySelectorAll('[data-cover-frame]').length > 1")) {
       await check(
-        "document.querySelector('.editorial-cover').dataset.interval === '8000' && !document.querySelector('.cover-console, .cover-credit, .cover-player')",
-        `${width}: eight-second cover rotation without the bottom toolbar`,
+        "document.querySelector('.editorial-cover').dataset.interval === '8000' && document.querySelectorAll('.cover-controls:not([hidden]) button').length === 3 && document.querySelectorAll('.cover-marks [data-current]').length === 1",
+        `${width}: eight-second rotation with visible cover controls and one current frame`,
       );
       if (mobile && !(await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"))) {
         await check("document.querySelector('.editorial-cover').hasAttribute('data-playing')", "cover starts automatically");
