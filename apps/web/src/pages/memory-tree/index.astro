@@ -1,6 +1,7 @@
 ---
 import PhotoDownload from '../../components/PhotoDownload.astro';
 import Header from '../../components/Header.astro';
+import BookNavigation from '../../components/BookNavigation.astro';
 import '../../styles/fonts.css';
 import '../../styles/global.css';
 import '../../styles/memory-tree.css';
@@ -13,6 +14,7 @@ const photoJSON = JSON.stringify(photos.map(photo => ({...photo, downloadCode: s
 <html lang="zh-CN" class="memory-tree-page">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<BookNavigation/>
 <meta name="theme-color" content="#07121e"><title>记忆之树 · Reverian 圣诞摄影小展</title>
 
 <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}/>

@@ -13,6 +13,11 @@ html.memory-tree-page {
   position:relative;min-height:100svh;padding-top:var(--header);
   color:var(--paper);background:#07121e;font:16px/normal var(--sans);
 }
+.memory-exhibit:lang(zh-Hant){
+  --zh:var(--serif-zh);
+  --serif:Cormorant,Georgia,var(--serif-zh);
+  --sans:var(--cjk-sans),sans-serif;
+}
 .memory-exhibit::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:url(/memory-tree/grain.webp);opacity:.09}
 :where(.memory-exhibit) :is(button,a,canvas):focus-visible{outline:2px solid #f5d796;outline-offset:4px}
 :where(.memory-exhibit) svg{width:20px;height:20px;display:inline-block;fill:currentColor;flex-shrink:0}.symbols{position:absolute;width:0;height:0;overflow:hidden}

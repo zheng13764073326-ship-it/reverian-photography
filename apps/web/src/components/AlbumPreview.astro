@@ -1,0 +1,27 @@
+---
+import AlbumDial from './AlbumDial.astro';
+interface Props {count:number}
+const {count}=Astro.props;
+---
+<dialog class="book-scene" aria-label="影集预览">
+  <div class="preview-layout">
+    <div class="preview-stage">
+      <button class="preview-neighbour previous" type="button" data-step="-1" aria-label="上一本画册"><span aria-hidden="true">‹</span></button>
+      <div class="preview-frame">
+        <div class="preview-mount"></div>
+        <div class="preview-lettering" aria-live="polite" aria-atomic="true">
+          <p class="preview-city"></p><h2 class="preview-title"></h2>
+        </div>
+      </div>
+      <button class="preview-neighbour next" type="button" data-step="1" aria-label="下一本画册"><span aria-hidden="true">›</span></button>
+    </div>
+    <div class="preview-footer">
+      <p class="preview-meta"></p>
+      <AlbumDial count={count}/>
+      <div class="preview-actions">
+        <button type="button" class="preview-close" aria-label="返回书架" title="返回书架"><span aria-hidden="true">×</span></button>
+        <a class="preview-enter" autofocus href="/albums/">进入影集 <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</dialog>

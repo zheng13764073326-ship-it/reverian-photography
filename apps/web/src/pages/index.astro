@@ -39,7 +39,13 @@ const {albums}=content;
  </div>
 </Base>
 <style>
- :global(.is-home){--archive-paper:#f2ede4;--archive-radius:clamp(26px,3.5vw,60px)}
+ :global(.is-home){
+  --archive-paper:#f2ede4;
+  --archive-fill:linear-gradient(to bottom,var(--archive-paper) 62%,transparent 85%);
+  --archive-grain:url('/memory-tree/grain.webp');
+  --archive-grain-mask:linear-gradient(to bottom,#000 55%,transparent 85%);
+  --archive-radius:clamp(26px,3.5vw,60px);
+ }
  .home-opening{--night:#141a17;position:relative;isolation:isolate;background:var(--night);color:#eeeae0}
  .home-opening[data-archive-transition]{view-timeline:--cover-exit block;view-timeline-inset:0}
  .home-editorial{position:relative}
@@ -53,12 +59,12 @@ const {albums}=content;
  }
  .archive-sheet{
   position:relative;isolation:isolate;overflow:clip;
-  background:linear-gradient(to bottom,var(--archive-paper) 62%,transparent 85%),var(--paper);
+  background:var(--archive-fill),var(--paper);
  }
  .archive-sheet::before{
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:url('/memory-tree/grain.webp') repeat;opacity:.04;
-  mask-image:linear-gradient(to bottom,#000 55%,transparent 85%);
+  background:var(--archive-grain) repeat;opacity:.04;
+  mask-image:var(--archive-grain-mask);
  }
  .home-editorial :global(.section-heading){margin-bottom:32px;padding-bottom:22px}
  .home-editorial .home-archive{width:min(1640px,90%);padding-top:clamp(62px,5vw,84px);color:#29382f}

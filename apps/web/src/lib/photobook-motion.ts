@@ -1,156 +1,192 @@
-// The outer volume travels in viewport coordinates. Only the inner board turns.
-export const timing={pickup:460,hinge:610,hold:100,expand:270,return:720};
-const ease='cubic-bezier(.23,.78,.24,1)';
-const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function createScene(book:HTMLAnchorElement,back:boolean) {
+// Carry the selected binding into the dialog, then unfold it around its spine.
+function openBinding(dialog:HTMLDialogElement, book:HTMLAnchorElement, origin:DOMRect,
+  destination:DOMRect, reveal:(print:DOMRect)=>void) {
   const source=book.querySelector<HTMLElement>('.book-object')!;
-  const bounds=source.getBoundingClientRect();
-  const photo=source.querySelector('img')!;
-  const mobile=innerWidth<700;
-  const w=Math.min(innerWidth*(mobile ? .68 : .395),innerHeight*.515,460);
-  const h=w*4/3;
-  const x=(innerWidth-w)/2,y=(innerHeight-h)/2;
-  const spread=mobile?(innerWidth-w)*.32:w*.49;
-  const dialog=document.createElement('dialog');
-  dialog.className='book-scene';
-  dialog.autofocus=true;
-  dialog.setAttribute('aria-label',back?'合上画册':'正在翻开'+book.dataset.name);
   const volume=source.cloneNode(true) as HTMLElement;
   const board=volume.querySelector<HTMLElement>('.book-board')!;
-  const image=volume.querySelector<HTMLImageElement>('img')!;
-  const cached=photo.currentSrc && !photo.currentSrc.startsWith('data:') ? photo.currentSrc : photo.dataset.src || photo.src;
-  // Upgrade only the chosen print, after interaction. On a slow connection reuse the decoded cover.
-  const url=(photo.srcset||photo.dataset.srcset)?.split(', ').at(-1)?.split(' ')[0] || cached;
-  volume.querySelectorAll('source').forEach(node=>node.remove());
-  image.removeAttribute('srcset');
-  image.loading='eager';
-  image.src=cached;
-  const lining=document.createElement('div');
-  lining.className='board-lining';
-  lining.innerHTML='<i>Reverian</i><span>PHOTOGRAPHY</span>';
-  board.append(lining);
-  const sheet=document.createElement('div');
-  sheet.className='book-sheet';
-  sheet.innerHTML='<span></span><img alt=""><strong></strong><small></small>';
-  sheet.querySelector('span')!.textContent='REVERIAN   /   VOL. '+book.dataset.number;
-  sheet.querySelector('strong')!.textContent=book.dataset.name!;
-  sheet.querySelector('small')!.textContent=book.dataset.date!;
-  const print=sheet.querySelector('img')!;
+  const thumbnail=source.querySelector('img')!;
+  const cover=volume.querySelector('img')!;
+  const cached=thumbnail.currentSrc && !thumbnail.currentSrc.startsWith('data:') ? thumbnail.currentSrc : thumbnail.dataset.src || thumbnail.src;
+  volume.querySelectorAll('noscript,source').forEach(node=>node.remove());
+  cover.removeAttribute('srcset');
+  cover.removeAttribute('data-deferred-image');
+  cover.loading='eager';
+  cover.src=cached;
+  const page=document.createElement('span');
+  page.className='turn-page';
+  const print=new Image();
+  print.alt='';
+  print.width=Number(thumbnail.getAttribute('width'));
+  print.height=Number(thumbnail.getAttribute('height'));
   print.src=cached;
-  if(url!==cached){
-    const high=new Image();
-    high.src=url;
-    high.decode().then(()=>{if(dialog.open)image.src=print.src=url;}).catch(()=>{});
+  page.append(print);
+  board.before(page);
+  volume.classList.add('turning-book');
+  volume.setAttribute('aria-hidden','true');
+  const width=Math.min(innerWidth*.44,destination.height*.7,370);
+  const left=destination.left+(destination.width-width)/2;
+  const top=destination.top+(destination.height-width*4/3)/2;
+  Object.assign(volume.style,{width:width+'px',left:left+'px',top:top+'px'});
+  dialog.append(volume);
+  dialog.dataset.turning='';
+  const pickup=280,turn=500;
+  const centre='translate(0,0) scale(1)';
+  const travel=volume.animate([
+    {transform:'translate('+(origin.left-left)+'px,'+(origin.top-top)+'px) scale('+origin.width/width+')',easing:'cubic-bezier(.18,.68,.2,1)'},
+    {transform:centre,offset:pickup/(pickup+turn),easing:'ease-in-out'},
+    {transform:'translateX('+width*.43+'px)'}
+  ],{duration:pickup+turn,fill:'both'});
+  const hinge=board.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(-166deg)'}],
+    {duration:turn,delay:pickup,easing:'cubic-bezier(.44,.03,.2,1)',fill:'both'});
+  let fade:Animation|undefined;
+  function cleanup(){
+    delete dialog.dataset.turning;
+    volume.remove();
+    travel.cancel();hinge.cancel();fade?.cancel();
   }
-  board.before(sheet);
-  const skip=document.createElement('button');
-  skip.textContent=back?'回到展台':'跳过动画  ↗';
-  dialog.append(volume,skip);
-  document.body.append(dialog);
-  volume.style.cssText+=';position:absolute;width:'+w+'px;left:'+x+'px;top:'+y+'px';
-  const start='translate3d('+(bounds.left-x)+'px,'+(bounds.top-y)+'px,0) scale('+(bounds.width/w)+')';
-  const centre='translate3d(0,0,0) scale(1)';
-  const opened='translate3d('+spread+'px,0,0) scale(1)';
-  const veil='color-mix(in srgb, #f4f1e9 95%, '+source.style.getPropertyValue('--cloth')+')';
-  const take=mobile?350:timing.pickup;
-  const turn=mobile?465:timing.hinge;
-  const end=take+turn;
-  const duration=back?timing.return:end;
-  const track:Animation[]=[];
-  const animate=(node:HTMLElement,keyframes:Keyframe[],time:number,delay=0,easing=ease)=>{
-    const a=node.animate(keyframes,{duration:time,delay,easing,fill:'both'});
-    track.push(a);
-    return a.finished;
-  };
-  let stopped=false;
-  let committed=false;
-  let timeout=0;
-  const controller=new AbortController();
-  const {signal}=controller;
-  const cleanup=()=>{
-    if(stopped)return;
-    stopped=true;
-    clearTimeout(timeout);
-    controller.abort();
-    track.forEach(a=>a.cancel());
-    dialog.close();
-    dialog.remove();
-    source.style.visibility='';
-  };
-  const finish=()=>{
-    if(committed||stopped)return;
-    if(back){cleanup();return;}
-    committed=true;
-    clearTimeout(timeout);
-    // Use a real MPA navigation so history, deep links and the lightbox stay native.
-    window.location.assign(book.href);
-    timeout=window.setTimeout(cleanup,4500);
-  };
-  const run=async()=>{
-    dialog.showModal();
-    source.style.visibility='hidden';
-    dialog.addEventListener('click',finish,{signal});
-    dialog.addEventListener('cancel',event=>{event.preventDefault();finish();},{signal});
-    window.addEventListener('pagehide',()=>{
-      // With cross-document transitions the old document is frozen after pageswap.
-      // A cached page must not restore a half-open dialog.
-      cleanup();
-    },{once:true,signal});
-    window.addEventListener('resize',finish,{once:true,signal});
-    timeout=window.setTimeout(finish,duration+950);
-    const closed='rotateY(0deg)',open='rotateY(-169deg)';
-    if(back){
-      dialog.dataset.phase='return';
-      void animate(dialog,[{backgroundColor:veil},{backgroundColor:'transparent'}],duration).catch(()=>{});
-      void animate(board,[{transform:open},{transform:closed}],duration*.54).catch(()=>{});
-      await animate(volume,[{transform:opened},{transform:centre,offset:.38},{transform:start}],duration,0,'cubic-bezier(.35,0,.17,1)');
-      cleanup();
-      return;
-    }
-    dialog.dataset.phase='pickup';
-    void animate(dialog,[{backgroundColor:'transparent'},{backgroundColor:veil}],take).catch(()=>{});
-    await animate(volume,[{transform:start},{transform:centre}],take);
-    if(stopped||committed)return;
-    dialog.dataset.phase='open';
-    void animate(volume,[{transform:centre},{transform:opened}],turn,0,'cubic-bezier(.4,.02,.19,1)').catch(()=>{});
-    await animate(board,[{transform:closed},{transform:open}],turn,0,'cubic-bezier(.48,.02,.21,1)');
-    if(stopped||committed)return;
-    dialog.dataset.phase='expand';
-    // Promote the actual first-page image to a shared element. The next document
-    // hands it to the existing full cover, or to the first chapter of a collection.
-    const box=print.getBoundingClientRect();
-    const art=print.cloneNode() as HTMLImageElement;
-    art.className='turn-print';
-    art.dataset.sharedPrint=book.href;
-    Object.assign(art.style,{left:box.x+'px',top:box.y+'px',width:box.width+'px',height:box.height+'px'});
-    dialog.append(art);
-    const scale=Math.min(innerWidth*.84/box.width,innerHeight*.72/box.height,3.4);
-    const dx=innerWidth/2-(box.left+box.width/2),dy=innerHeight/2-(box.top+box.height/2);
-    void animate(volume,[{opacity:1},{opacity:0}],timing.expand,timing.hold).catch(()=>{});
-    await animate(art,[{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'}],timing.expand,timing.hold);
-    finish();
-  };
-  return {run,finish,cleanup};
+  hinge.finished.then(()=>{
+    if(!volume.isConnected)return;
+    const inside=print.getBoundingClientRect();
+    delete dialog.dataset.turning;
+    reveal(inside);
+    fade=volume.animate([{opacity:1},{opacity:0}],{duration:185,fill:'both'});
+    fade.finished.then(cleanup,()=>{});
+  },()=>{});
+  return cleanup;
 }
 
-export function bookPassage() {
-  let active:ReturnType<typeof createScene>|undefined;
-  function play(book:HTMLAnchorElement,back=false) {
-    if(active?.finish && document.querySelector('.book-scene[open]')){active.finish();return;}
-    const rect=book.getBoundingClientRect();
-    if(reduce() || !HTMLElement.prototype.animate || !window.HTMLDialogElement || !rect.width || rect.top>=innerHeight || rect.bottom<=0){
-      if(!back)location.assign(book.href);
-      return;
+// The scene reads the translated shelf and requests the enlarged print only on selection.
+export function bookPreview(dialog:HTMLDialogElement, books:HTMLAnchorElement[], notes:HTMLElement[],
+  choose:(index:number)=>void, onClose:()=>void, onEnter:()=>void) {
+  const frame=dialog.querySelector<HTMLElement>('.preview-frame')!;
+  const mount=dialog.querySelector<HTMLElement>('.preview-mount')!;
+  const city=dialog.querySelector<HTMLElement>('.preview-city')!;
+  const title=dialog.querySelector<HTMLElement>('.preview-title')!;
+  const meta=dialog.querySelector<HTMLElement>('.preview-meta')!;
+  const enter=dialog.querySelector<HTMLAnchorElement>('.preview-enter')!;
+  const motion=matchMedia('(prefers-reduced-motion:reduce)');
+  const ease='cubic-bezier(.2,.75,.2,1)';
+  let index=0;
+  let isClosing=false;
+  let travel:Animation|undefined;
+  let cancelOpening:(()=>void)|undefined;
+  let swipe:{id:number;x:number;y:number}|undefined;
+  const canAnimate=()=>!motion.matches && typeof frame.animate==='function';
+  const sizeObserver=new ResizeObserver(([entry])=>{
+    const image=mount.querySelector('img');
+    if(image && entry.contentRect.width>0)image.sizes=Math.ceil(entry.contentRect.width)+'px';
+  });
+
+  function stopOpening(){
+    cancelOpening?.();
+    cancelOpening=undefined;
+  }
+  function render(next:number,animate=true) {
+    if(!dialog.open || isClosing)return;
+    stopOpening();
+    const direction=Math.sign(next-index);
+    index=next;
+    const book=books[index];
+    const thumb=book.querySelector<HTMLImageElement>('.book-print img')!;
+    const fullTitle=book.querySelector('.book-title')!.textContent!.trim();
+    const [locationName,period,count]=Array.from(notes[index].querySelectorAll('.book-identity p span'),n=>n.textContent!.trim());
+    const parts=fullTitle.split(/\s*·\s*/);
+    const split=parts.length===2 && parts[0]===locationName;
+    city.textContent=split?locationName:'';
+    title.textContent=split?parts[1]:fullTitle;
+    meta.textContent=[count,period].filter(Boolean).join('   ·   ');
+    enter.href=book.href;
+    const width=Number(thumb.getAttribute('width')),height=Number(thumb.getAttribute('height'));
+    frame.style.setProperty('--aspect',String(width&&height?width/height:1.5));
+    const image=new Image();
+    image.className='preview-image';
+    image.alt=thumb.alt;
+    image.decoding='async';
+    image.dataset.sharedPrint=book.href;
+    image.sizes=frame.clientWidth+'px';
+    image.srcset=thumb.srcset || thumb.dataset.srcset || '';
+    image.src=thumb.dataset.src || thumb.currentSrc || thumb.src;
+    const small=thumb.currentSrc && !thumb.currentSrc.startsWith('data:')?thumb.currentSrc:thumb.dataset.src;
+    mount.style.backgroundImage=small?'url('+JSON.stringify(small)+')':'none';
+    mount.replaceChildren(image);
+    for(const button of dialog.querySelectorAll<HTMLButtonElement>('.preview-neighbour')){
+      const neighbour=books[index+Number(button.dataset.step)];
+      button.hidden=!neighbour;
+      if(!neighbour)continue;
+      const adjacent=neighbour.querySelector<HTMLImageElement>('.book-print img')!;
+      const src=adjacent.dataset.src || adjacent.src;
+      button.style.backgroundImage='linear-gradient(#18232065,#18232065),url('+JSON.stringify(src)+')';
     }
-    try{
-      active=createScene(book,back);
-      const scene=active;
-      scene.run().catch(()=>{scene.finish();scene.cleanup();});
-    }catch{
-      active?.cleanup();
-      if(!back)location.assign(book.href);
+    travel?.cancel();
+    if(animate && canAnimate())animatePreview(direction);
+  }
+  function animatePreview(direction:number,origin?:DOMRect){
+    const dest=frame.getBoundingClientRect();
+    const from=origin && origin.width && origin.bottom>0 && origin.top<innerHeight
+      ? 'translate('+(origin.x+origin.width/2-dest.x-dest.width/2)+'px,'+(origin.y+origin.height/2-dest.y-dest.height/2)+'px) scale('+Math.min(origin.width/dest.width,origin.height/dest.height)+')'
+      : 'translateX('+direction*30+'px) scale(.988)';
+    travel=frame.animate([{transform:from,opacity:origin?1:.58},{transform:'none',opacity:1}],{duration:origin?390:330,easing:ease});
+    for(const [i,el] of [city,title,meta].entries()){
+      el.getAnimations().forEach(a=>a.cancel());
+      el.animate([{opacity:0,translate:'0 10px',clipPath:'inset(0 0 55% 0)'},{opacity:1,translate:'0 0',clipPath:'inset(0)'}],
+        {duration:420,delay:(origin?170:45)+i*45,easing:ease,fill:'backwards'});
     }
   }
-  return {play,reset:()=>{active?.cleanup();active=undefined;}};
+  function reset(){
+    stopOpening();
+    travel?.cancel();travel=undefined;swipe=undefined;
+    sizeObserver.disconnect();
+    isClosing=true;
+    if(dialog.open)dialog.close();
+    isClosing=false;
+  }
+  function close(){
+    if(!dialog.open || isClosing)return;
+    stopOpening();
+    isClosing=true;
+    const finish=()=>{if(!isClosing)return;reset();onClose();};
+    if(!canAnimate()){finish();return;}
+    travel?.cancel();
+    const dest=books[index].querySelector('.book-print')!.getBoundingClientRect();
+    const start=frame.getBoundingClientRect();
+    if(dest.width && dest.bottom>0 && dest.top<innerHeight){
+      const x=dest.x+dest.width/2-start.x-start.width/2,y=dest.y+dest.height/2-start.y-start.height/2;
+      frame.animate([{transform:'none'},{transform:'translate('+x+'px,'+y+'px) scale('+Math.min(dest.width/start.width,dest.height/start.height)+')'}],{duration:310,easing:ease});
+    }
+    travel=dialog.animate([{opacity:1},{opacity:0}],{duration:315,easing:'ease-in'});
+    travel.finished.then(finish,()=>{});
+  }
+  dialog.querySelector('.preview-close')!.addEventListener('click',close);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+  dialog.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return;}
+    if(e.altKey||e.metaKey||e.ctrlKey||e.target instanceof HTMLInputElement)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();choose(index+(e.key==='ArrowRight'?1:-1));}
+  });
+  frame.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
+    frame.setPointerCapture(e.pointerId);
+  });
+  frame.addEventListener('pointerup',e=>{
+    if(swipe?.id!==e.pointerId)return;
+    const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+    swipe=undefined;
+    if(Math.abs(dx)>=38 && Math.abs(dx)>Math.abs(dy)*1.3)choose(index+(dx<0?1:-1));
+  });
+  frame.addEventListener('lostpointercapture',()=>{swipe=undefined;});
+  frame.addEventListener('dragstart',e=>e.preventDefault());
+  motion.addEventListener('change',()=>{if(motion.matches){stopOpening();travel?.finish();}});
+  enter.addEventListener('click',e=>{if(!e.defaultPrevented && e.button===0 && !e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)onEnter();});
+  return {render,reset,get closing(){return isClosing;},open(next:number){
+    const book=books[next];
+    const origin=book.querySelector('.book-object')!.getBoundingClientRect();
+    dialog.showModal();
+    sizeObserver.observe(frame);
+    render(next,false);
+    if(canAnimate() && origin.width){
+      dialog.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});
+      cancelOpening=openBinding(dialog,book,origin,frame.getBoundingClientRect(),inside=>animatePreview(0,inside));
+    }
+  }};
 }

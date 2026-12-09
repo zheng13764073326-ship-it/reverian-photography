@@ -1,17 +1,33 @@
 @import './site-tokens.css';
 
+@media (prefers-reduced-motion: no-preference) {
+  main h1:not(.is-home h1, .memory-exhibit h1) {
+    animation: editorial-heading-in .48s cubic-bezier(.2,.75,.2,1) backwards;
+  }
+  @keyframes editorial-heading-in {
+    from { opacity: .25; translate: 0 .22em; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+
 :root {
   --ink: #262722;
   --muted: #73736a;
   --quiet: #a2a196;
   --accent: #907b69;
   --line: #d9d4c9;
-  --serif-zh: "Noto Serif SC Variable", serif;
+  --cjk-serif: "Noto Serif SC Variable";
+  --cjk-sans: "Noto Sans SC Variable";
+  --serif-zh: var(--cjk-serif), serif;
   --serif: "Cormorant Garamond", var(--serif-zh);
-  --sans: "Noto Sans SC Variable", sans-serif;
-  --mono: "JetBrains Mono", "Noto Serif SC Variable", monospace;
-  --typewriter: "Courier Prime", "Noto Serif SC Variable", monospace;
+  --sans: var(--cjk-sans), sans-serif;
+  --mono: "JetBrains Mono", var(--cjk-serif), monospace;
+  --typewriter: "Courier Prime", var(--cjk-serif), monospace;
   --header: 96px;
+}
+:root:lang(zh-Hant) {
+  --cjk-serif: "Noto Serif HK Variable";
+  --cjk-sans: "Noto Sans HK Variable";
 }
 * {
   box-sizing: border-box;

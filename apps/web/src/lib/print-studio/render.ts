@@ -44,7 +44,10 @@ function cover(c:CanvasRenderingContext2D,img:HTMLImageElement,p:Photo,b:Rect){
  c.save();c.beginPath();c.rect(b.x,b.y,b.w,b.h);c.clip();
  c.drawImage(img,b.x-(width-b.w)*p.x,b.y-(height-b.h)*p.y,width,height);c.restore();
 }
-const serif='"Noto Serif SC Variable",serif',mono='"JetBrains Mono","Noto Sans SC Variable",monospace';
+const region = typeof document !== 'undefined' && document.documentElement.lang.startsWith('zh-Hant') ? 'HK' : 'SC';
+export const serifFace = '"Noto Serif '+region+' Variable"';
+export const sansFace = '"Noto Sans '+region+' Variable"';
+const serif=serifFace+',serif',mono='"JetBrains Mono",'+sansFace+',monospace';
 function line(c:CanvasRenderingContext2D,value:string,x:number,y:number,size:number,max:number,family=mono,align:CanvasTextAlign='left'){
  if(!value.trim()||max<=0)return;
  c.save();c.textAlign=align;c.textBaseline='middle';c.font='400 '+size+'px '+family;
@@ -245,7 +248,7 @@ export function draw(canvas:HTMLCanvasElement,s:Sheet,assets:Awaited<ReturnType<
    if(o.kind==='camera')cameraArt(c,asset.rear,im,asset.screen,o.screenPhoto??s.photos[0],r);
    else c.drawImage(im,r.x,r.y,r.w,r.h);
   }else if(o.kind==='text'&&o.value.trim()){
-   const family=o.face==='sans'?'"Noto Sans SC Variable",sans-serif':o.face==='mono'?mono:serif;
+   const family=o.face==='sans'?sansFace+',sans-serif':o.face==='mono'?mono:serif;
    c.font=(o.bold?'700 ':'400 ')+size+'px '+family;
    const width=Math.min(w*.96,c.measureText(o.value).width),r=place(o.id,box((w-width)/2,h*.46-size*.7,width,size*1.4));
    c.fillStyle=o.color;c.textAlign='center';c.textBaseline='middle';c.fillText(o.value,r.x+r.w/2,r.y+r.h/2,r.w);

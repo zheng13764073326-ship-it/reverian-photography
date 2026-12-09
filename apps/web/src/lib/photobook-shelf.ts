@@ -1,4 +1,4 @@
-import {bookPassage} from './photobook-motion';
+import {bookPreview} from './photobook-motion';
 import '../styles/photobook-motion.css';
 
 import {currentPath} from './locale-route';
@@ -10,8 +10,12 @@ export function mountLibrary(root:HTMLElement) {
   const rail=one('.book-rail');
   const books=all<HTMLAnchorElement>('.shelf-book');
   if(!rail||!books.length)return;
-  const controls=one('.book-controls'),prev=one<HTMLButtonElement>('[data-step="-1"]'),next=one<HTMLButtonElement>('[data-step="1"]');
-  const notes=all('.book-note'),slider=bookPassage();
+  const notes=all('.book-note');
+  const dialog=one<HTMLDialogElement>('.book-scene');
+  const dials=all('.album-dial').map(el=>({
+    el,input:el.querySelector('input')!,counter:el.querySelector('b')!,
+    prev:el.querySelector<HTMLButtonElement>('[data-step="-1"]')!,next:el.querySelector<HTMLButtonElement>('[data-step="1"]')!,
+  }));
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   const abort=new AbortController(),{signal}=abort;
   const key='photobook:'+location.pathname;
@@ -20,9 +24,13 @@ export function mountLibrary(root:HTMLElement) {
   let current=books[0];
   let moving=0,frame=0,scrollTimer=0,suppress=0,hoverLock=0;
   let animation:Animation|undefined;
-  let returning=false;
   let drag:{id:number;x:number;y:number;start:number;t:number;last:number;speed:number;active:boolean}|undefined;
   let reveal:IntersectionObserver|undefined;
+  const preview=bookPreview(dialog,books,notes,chooseIndex,()=>{
+    hoverLock=performance.now()+450;
+    current.focus({preventScroll:true});
+    save();
+  },()=>save(true,true));
   const cancelMove=()=>{
     cancelAnimationFrame(frame);
     frame=0;
@@ -41,10 +49,16 @@ export function mountLibrary(root:HTMLElement) {
       else b.removeAttribute('aria-current');
     }
     for(const n of notes)n.classList.toggle('note-muted',n!==note);
-    one('.book-counter b').textContent=digits(pos+1);
-    prev.disabled=pos===0;
-    next.disabled=pos===books.length-1;
-    controls.hidden=books.length<2;
+    for(const {el,input,counter,prev,next} of dials){
+      input.value=String(pos+1);
+      input.setAttribute('aria-valuetext',book.querySelector('.book-title')!.textContent!);
+      el.style.setProperty('--position',(pos/Math.max(1,books.length-1)*100)+'%');
+      counter.textContent=digits(pos+1);
+      prev.disabled=pos===0;
+      next.disabled=pos===books.length-1;
+      el.hidden=books.length<2;
+    }
+    if(changed)preview.render(pos);
     if(fade&&changed&&!reduced.matches&&typeof note.animate==='function'){
       animation?.cancel();
       const content=note.querySelector('.book-identity')!;
@@ -62,7 +76,7 @@ export function mountLibrary(root:HTMLElement) {
     const target=Math.max(0,Math.min(left,rail.scrollWidth-rail.clientWidth));
     if(r.left<box.left+padding-2||r.right>box.right-padding+2||focus){
       moving=performance.now()+850;
-      rail.scrollTo({left:target,behavior:reduced.matches?'instant':'smooth'});
+      rail.scrollTo({left:target,behavior:reduced.matches||dialog.open?'instant':'smooth'});
     }
     if(focus)book.focus({preventScroll:true});
   }
@@ -71,6 +85,8 @@ export function mountLibrary(root:HTMLElement) {
     const book=books[Math.min(books.length-1,Math.max(0,n+delta))];
     locate(book,focus);
   }
+  function chooseIndex(index:number){if(books[index])locate(books[index]);}
+  for(const {input} of dials)input.addEventListener('input',()=>chooseIndex(input.valueAsNumber-1),{signal});
   function pickFromScroll(){
     if(moving>performance.now()||drag?.active||document.querySelector('.book-scene[open]'))return;
     const box=rail.getBoundingClientRect();
@@ -86,7 +102,7 @@ export function mountLibrary(root:HTMLElement) {
     if(opening)try{sessionStorage.setItem(key,JSON.stringify(state));}catch{}
   }
   function restore(persisted=false){
-    slider.reset();
+    preview.reset();
     let state=history.state?.photobook as LibraryState|undefined;
     try{
       if(!state && document.referrer.startsWith(location.origin+currentPath('/albums/')))state=JSON.parse(sessionStorage.getItem(key)||'null');
@@ -99,17 +115,12 @@ export function mountLibrary(root:HTMLElement) {
     select(book,false);
     moving=hoverLock=performance.now()+1250;
     rail.scrollLeft=state.left;
-    returning=state.opening;
     const apply=()=>{
       if(signal.aborted)return;
       moving=hoverLock=performance.now()+1250;
       rail.scrollLeft=state!.left;
       window.scrollTo({top:state!.top,behavior:'instant'});
       if(state!.focus)book.focus({preventScroll:true});
-      if(returning){
-        returning=false;
-        slider.play(book,true);
-      }
       save();
     };
     if(persisted||document.readyState==='complete')requestAnimationFrame(apply);
@@ -117,6 +128,7 @@ export function mountLibrary(root:HTMLElement) {
     return true;
   }
   for(const n of notes)n.hidden=false;
+  if(typeof dialog.showModal==='function')for(const book of books)book.setAttribute('aria-haspopup','dialog');
   select(current,false);
   root.dataset.ready='true';
   const restored=restore();
@@ -128,12 +140,11 @@ export function mountLibrary(root:HTMLElement) {
     const book=el.closest<HTMLAnchorElement>('.shelf-book');
     if(!book)return;
     if(event.detail!==0&&performance.now()<suppress){event.preventDefault();return;}
-    if(reduced.matches||!book.animate){select(book,false);save(true,event.detail===0);return;}
+    if(typeof dialog.showModal!=='function'){select(book,false);save(true,event.detail===0);return;}
     event.preventDefault();
     cancelMove();
     select(book,false);
-    save(true,event.detail===0);
-    slider.play(book);
+    preview.open(books.indexOf(book));
   },{signal});
   rail.addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey)return;
@@ -142,7 +153,7 @@ export function mountLibrary(root:HTMLElement) {
   },{signal});
   rail.addEventListener('focusin',e=>{
     const b=(e.target as Element).closest<HTMLAnchorElement>('.shelf-book');
-    if(b&&b!==current&&!drag)locate(b);
+    if(b&&b!==current&&!drag&&!preview.closing&&!dialog.open)locate(b);
   },{signal});
   rail.addEventListener('pointerover',e=>{
     if(e.pointerType!=='mouse'||drag||performance.now()<hoverLock||moving>performance.now()||document.querySelector('.book-scene[open]'))return;
@@ -199,6 +210,7 @@ export function mountLibrary(root:HTMLElement) {
   window.addEventListener('pageshow',event=>{if(event.persisted)restore(true);},{signal});
   window.addEventListener('pagehide',event=>{
     if(!history.state?.photobook?.opening)save();
+    preview.reset();
     cancelMove();drag=undefined;animation?.cancel();reveal?.disconnect();
     if(!event.persisted)abort.abort();
   },{signal});

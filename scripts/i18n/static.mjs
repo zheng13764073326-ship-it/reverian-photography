@@ -13,7 +13,7 @@ export function localHref(href,locale,manifest,site){
   if(url.origin!==site||!manifest.has(url.pathname))return href;
   return prefixPath(url.pathname,locale)+url.search+url.hash;
 }
-export function renderPage(source,{locale,path,manifest,site,missing,packs=[]}){
+export function renderPage(source,{locale,path,manifest,site,missing,packs=[],hantFonts}){
   const doc=htmlTree(source);
   const head=byTag(doc,'head');
   if(!head)return source;
@@ -21,6 +21,7 @@ export function renderPage(source,{locale,path,manifest,site,missing,packs=[]}){
   const tr=s=>translate(s,locale,missing);
   const tag=languageTags[locale];
   set(html,'lang',tag);
+  if(locale==='zh-hant'&&hantFonts)attach(head,'<link rel="stylesheet" href="'+hantFonts+'">');
   let titleBlock,dualTitle,menu;
   walk(doc,n=>{if(classHas(n,'album-title-block'))titleBlock=n;if(get(n,'data-language-menu')!==undefined)menu=n});
   if(titleBlock){

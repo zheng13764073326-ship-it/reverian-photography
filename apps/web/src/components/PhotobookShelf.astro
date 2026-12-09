@@ -1,6 +1,8 @@
 ---
 import type {Album} from '../lib/types';
-import {catalogue,serial} from '../lib/photobooks';
+import {catalogue} from '../lib/photobooks';
+import AlbumDial from './AlbumDial.astro';
+import AlbumPreview from './AlbumPreview.astro';
 import PhotoBook from './PhotoBook.astro';
 import '../assets/reading-fonts/album-extra.css';
 import '../styles/photobooks.css';
@@ -27,13 +29,10 @@ const entries=catalogue(albums);
         </div>)}
       </div>
       <a class="book-enter" href="/albums/">全部影集<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 17 17 4M5 4h12v12"/></svg></a>
-      <div class="book-controls" hidden>
-        <button data-step="-1" aria-label="上一本画册"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M24 9H2m7-7L2 9l7 7"/></svg></button>
-        <span class="book-counter"><b>01</b><span>/</span><span>{serial(entries.length)}</span></span>
-        <button data-step="1" aria-label="下一本画册"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M2 9h22M17 2l7 7-7 7"/></svg></button>
-      </div>
+      <AlbumDial count={entries.length} shelf/>
     </div>
   </div>
+  <AlbumPreview count={entries.length}/>
 </div>}
 <script>
  import {mountLibrary} from '../lib/photobook-shelf';

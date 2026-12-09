@@ -1,4 +1,5 @@
-import {readFile,readdir,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,readdir,writeFile,mkdir,cp,copyFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
 import {join,dirname,relative} from 'node:path';
 import {createHash} from 'node:crypto';
 import {collect} from './collect.mjs';
@@ -16,8 +17,28 @@ function relevant(file,path){
   if(/collections/i.test(file))return ['/above/','/wild/'].includes(path);
   return true;
 }
+async function writeHongKongFonts(dist){
+  const resolveFont=createRequire(new URL('../../apps/web/package.json',import.meta.url)).resolve;
+  const styles=[];
+  for(const family of ['noto-serif-hk','noto-sans-hk']){
+    const source=dirname(resolveFont('@fontsource-variable/'+family+'/wght.css'));
+    const {version}=JSON.parse(await readFile(join(source,'package.json'),'utf8'));
+    const folder=family+'-'+version;
+    const dest=join(dist,'fonts','hk',folder);
+    await mkdir(dest,{recursive:true});
+    await cp(join(source,'files'),join(dest,'files'),{recursive:true});
+    await copyFile(join(source,'LICENSE'),join(dest,'LICENSE'));
+    const css=await readFile(join(source,'wght.css'),'utf8');
+    styles.push(css.replaceAll('url(./files/','url(./'+folder+'/files/'));
+  }
+  const css=styles.join('\n');
+  const filename=createHash('sha256').update(css).digest('hex').slice(0,16)+'.css';
+  await writeFile(join(dist,'fonts','hk',filename),css);
+  return '/fonts/hk/'+filename;
+}
 export async function buildLanguages(dist){
   const corpus=await collect(dist);
+  const hantFonts=await writeHongKongFonts(dist);
   const manifest=new Set(Object.keys(corpus.pages));
   const sourceMap=await readFile(join(dist,'sitemap.xml'),'utf8');
   const seoPaths=[...sourceMap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]));
@@ -50,7 +71,7 @@ export async function buildLanguages(dist){
       }
       const output=join(dist,locale==='zh'?'':locale,end);
       await mkdir(dirname(output),{recursive:true});
-      await writeFile(output,renderPage(original,{locale,path,manifest,site,missing,packs}));
+      await writeFile(output,renderPage(original,{locale,path,manifest,site,missing,packs,hantFonts}));
     }
   }
   const urls=seoPaths.filter(u=>manifest.has(u.pathname));

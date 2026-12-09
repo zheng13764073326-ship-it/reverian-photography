@@ -1,5 +1,5 @@
 import {clamp,currentMaterial,editor,matchesSearch,newSheet,restoreSheet,samplePhoto,templateFor,templateProof,type Catalog,type Exposure,type Layer,type Mark,type Paper,type Photo,type Sheet} from './model';
-import {prepare,draw,previewScale,photoBoxes,crops,positioned,type HitBox} from './render';
+import {prepare,draw,previewScale,photoBoxes,crops,positioned,serifFace,sansFace,type HitBox} from './render';
 import {importPhoto,readDraft,writeDraft,listDrafts} from './files';
 import {initWorkspaceControls,oriented,type Direction} from './editor-controls';
 import {blankSheet,openPage,pageDesign,pageNumber,pagesOf,type Material,type Letterface,type Overlay,type OverlayId} from './model';
@@ -398,9 +398,9 @@ export async function startEditor(root:HTMLElement){
    const snapshot=sheet,bitmap=document.createElement('canvas'),{scale,format,quality}=controls.output(),extension=format==='jpeg'?'jpg':format;
    async function raster(page:Sheet){
     const ready=await prepare(page,catalog);
-    await document.fonts.load('16px "Noto Serif SC Variable"',page.title+page.signature+page.photos.map(p=>p.title).join(''));
+    await document.fonts.load('16px '+serifFace,page.title+page.signature+page.photos.map(p=>p.title).join(''));
     for(const o of page.overlays??[])if(o.kind==='text'){
-     const family=o.face==='sans'?'"Noto Sans SC Variable"':o.face==='mono'?'"JetBrains Mono"':'"Noto Serif SC Variable"';
+     const family=o.face==='sans'?sansFace:o.face==='mono'?'"JetBrains Mono",'+sansFace:serifFace;
      await document.fonts.load((o.bold?'700 ':'400 ')+'16px '+family,o.value);
     }
     draw(bitmap,page,ready,scale);
@@ -653,6 +653,6 @@ export async function startEditor(root:HTMLElement){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveTimer)void flush();});
  if(!mobile.matches)selectTool(sheet.freeform?'photos':'materials');else closePanel();sync();
  const fontText=()=>sheet.title+sheet.signature+sheet.photos[0].exposure.camera+'摄影排版光影0123456789';
- await Promise.allSettled([document.fonts.load('16px "Noto Serif SC Variable"',fontText()),document.fonts.load('12px "JetBrains Mono"','ISO 80 mm 1/500')]);
+ await Promise.allSettled([document.fonts.load('16px '+serifFace,fontText()),document.fonts.load('12px "JetBrains Mono"','ISO 80 mm 1/500')]);
  document.fonts.addEventListener('loadingdone',paint);paint();
 }

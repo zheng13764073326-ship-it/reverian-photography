@@ -1,0 +1,16 @@
+---
+import {serial} from '../lib/photobooks';
+interface Props {count:number;shelf?:boolean}
+const {count,shelf=false}=Astro.props;
+---
+<div class:list={['album-dial',{'book-controls':shelf}]} hidden={shelf || count<2}>
+  <button type="button" data-step="-1" aria-label="上一本画册" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg></button>
+  <div class="dial-line">
+    <span class="dial-marks" aria-hidden="true">
+      {Array.from({length:count},()=><i></i>)}<span class="dial-marker"></span>
+    </span>
+    <input type="range" min="1" max={count} step="1" value="1" aria-label="切换影集"/>
+  </div>
+  <button type="button" data-step="1" aria-label="下一本画册"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6"/></svg></button>
+  <span class="book-counter" aria-hidden="true"><b>01</b><span>/</span><span>{serial(count)}</span></span>
+</div>

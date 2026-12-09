@@ -82,6 +82,31 @@ if (opening) {
  });
  size.observe(header);
 }
+const paper = document.querySelector<HTMLElement>('.archive-sheet');
+if (paper) {
+ let frame = 0;
+ const matchPaper = () => {
+  frame = 0;
+  const rect = paper.getBoundingClientRect();
+  const edge = header.getBoundingClientRect();
+  const overlaps = rect.top <= edge.bottom && rect.bottom > edge.top;
+  header.classList.toggle('over-archive', overlaps);
+  if (overlaps) {
+   header.style.setProperty('--sheet-offset', (rect.top - edge.top) + 'px');
+   header.style.setProperty('--sheet-height', rect.height + 'px');
+  }
+ };
+ const schedule = () => { if (!frame) frame = requestAnimationFrame(matchPaper); };
+ new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting) window.addEventListener('scroll', schedule, {passive:true});
+  else window.removeEventListener('scroll', schedule);
+  schedule();
+ }).observe(paper);
+ const resize = new ResizeObserver(schedule);
+ resize.observe(paper);
+ resize.observe(header);
+ matchPaper();
+}
 // Preserve the shared prototype links when moving to real page URLs.
 const legacy:Record<string,string>={'#/home':'/','#selected-works':'/memory-tree/','#/selected':'/memory-tree/','#/collections':'/albums/','#/street':'/memory-tree/','#/wild':'/wild/','#/above':'/above/','#/film':'/film/','#/about':'/about/','#/lab':'/lab/'};
 if(location.hash in legacy)location.replace(currentPath(legacy[location.hash]));
@@ -95,6 +120,15 @@ if(location.hash in legacy)location.replace(currentPath(legacy[location.hash]));
  .tools-nav-group summary::-webkit-details-marker{display:none}
  @media(max-width:800px){.tools-nav-group{align-items:baseline}.tools-nav-group .portfolio-panel{grid-column:1/-1}.tools-nav-group details[open]{display:contents}.tools-nav-group summary{min-width:44px;min-height:44px}}
  .home-header{transition:background-color .32s,color .32s}
+ /* Sample the same portion of the paper as the page behind the fixed header. */
+ .home-header.over-archive:not(.over-cover,.menu-open){
+  background:var(--archive-fill) 0 var(--sheet-offset) / 100% var(--sheet-height) no-repeat,var(--paper);
+ }
+ .home-header.over-archive:not(.over-cover,.menu-open)::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.04;
+  background:var(--archive-grain) 0 var(--sheet-offset) repeat;
+  mask:var(--archive-grain-mask) 0 var(--sheet-offset) / 100% var(--sheet-height) no-repeat;
+ }
  .home-header.over-cover:not(.menu-open)::before{
   content:"";position:absolute;z-index:-1;inset:0 0 auto;height:calc(100% + 44px);pointer-events:none;
   background:linear-gradient(to bottom,rgb(11 18 16 / .68),rgb(11 18 16 / .64) calc(var(--header) * .68),transparent);

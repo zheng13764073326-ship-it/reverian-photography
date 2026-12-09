@@ -1,7 +1,7 @@
 /* Only glyphs absent from the shared reading subsets. Keep source order
    independent of Astro's CSS bundling and let future text use the usual faces. */
-:root:has(.album-detail, .album-grid),
-.home-archive {
+:root:not(:lang(zh-Hant)):has(.album-detail, .album-grid),
+.home-archive:not(:lang(zh-Hant)) {
   --mono: 'JetBrains Mono', 'Album Serif SC', 'Noto Serif SC Variable', monospace;
   --sans: 'Album Sans SC', 'Noto Sans SC Variable', sans-serif;
   --serif-zh: 'Album Serif SC', 'Noto Serif SC Variable', serif;
