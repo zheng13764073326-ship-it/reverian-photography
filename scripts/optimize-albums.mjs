@@ -57,9 +57,34 @@ export async function optimizeAlbums({dist, log = console.log}) {
         const preload = (set, media) => '<link rel="preload" as="image" fetchpriority="high" imagesrcset="' + set.join(', ') +
           '" imagesizes="' + sizes + '"' + (media ? ' media="' + media + '"' : '') + '>';
         if (compact.length && compact.length < candidates.length) {
-          hint = preload(compact, mobile) + preload(candidates, 'not all and ' + mobile);
-          parts.push('<picture style="display:contents"><source media="' + mobile + '" srcset="' +
-            compact.join(', ') + '" sizes="' + sizes + '">' + cover + '</picture>');
+          // The opening photograph and its preload must select the same rendition.
+          const readingCover = wrapper.includes(' data-lightbox');
+          const compactMedia = readingCover ?
+            mobile + ' and ((max-resolution: 2dppx) or (prefers-reduced-data: reduce))' : mobile;
+          hint = preload(compact, compactMedia) + preload(candidates, 'not all and ' + compactMedia);
+          const picture = '<picture style="display:contents"><source media="' + compactMedia + '" srcset="' +
+            compact.join(', ') + '" sizes="' + sizes + '">' + cover + '</picture>';
+          if (readingCover) {
+            // Choose the network policy before the preload scanner can request either size.
+            hint = `<template>${hint}</template><script>{
+              const template = document.currentScript.previousElementSibling;
+              const [small, full] = template.content.children;
+              const connection = navigator.connection;
+              if (connection && (connection.saveData || /2g|3g/.test(connection.effectiveType) || connection.downlink < 2)) {
+                small.media = '${mobile}';
+                full.media = 'not all and ' + small.media;
+              }
+              small.id = 'album-compact-hint';
+              template.replaceWith(template.content);
+            }</script>`;
+            parts.push(`<template>${picture}</template><script>{
+              const template = document.currentScript.previousElementSibling;
+              template.content.querySelector('source').media = document.getElementById('album-compact-hint').media;
+              template.replaceWith(template.content);
+            }</script><noscript>${picture}</noscript>`);
+          } else {
+            parts.push(picture);
+          }
         } else {
           if (candidates.length) hint = preload(candidates);
           parts.push(cover);

@@ -49,7 +49,7 @@ const metrics = [['rain','降水概率','%'],['wind','风速','m/s'],['visibilit
     </section>
     <div class="obs-atmosphere">
       <section><div class="obs-title"><h2>天空云层剖面</h2><small>CLOUD LAYERS</small></div>
-        <div class="obs-layers">{layers.map(([id,label,altitude])=><div class="obs-layer" data-obs-cloud={id}><div class="obs-cloud-fill" aria-hidden="true"></div><span>{label} <small>{altitude}</small></span><b data-cloud-value>—</b><em data-cloud-note>待更新</em></div>)}</div>
+        <div class="obs-layers">{layers.map(([id,label,altitude])=><div class="obs-layer" data-obs-cloud={id}><div class="obs-cloud-fill" aria-hidden="true"></div><span>{label} <small>{altitude}</small></span><b data-cloud-value>—</b><em data-cloud-note>读取中…</em></div>)}</div>
       </section>
       <section><div class="obs-title"><h2>拍摄环境</h2><small>CONDITIONS</small></div>
         <dl class="obs-metrics">{metrics.map(([id,label,unit])=><div><dt>{label}</dt><dd><b data-obs-metric={id}>—</b><small>{unit}</small></dd></div>)}</dl>

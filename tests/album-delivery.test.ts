@@ -43,6 +43,9 @@ test('archive pages share cached photo previews and retain their cover, story, f
   assert.ok(index.includes('data-album-cover="true" fetchpriority="high" loading="eager"'));
   assert.ok(index.includes('imagesrcset="/_photos/small.webp 400w, /_photos/medium.webp 800w"'));
   const html=await readFile(f.chapter,'utf8');
+  assert.ok(!index.includes('album-compact-hint'));
+  assert.ok(html.includes('album-compact-hint') && html.includes('(prefers-reduced-data: reduce)'));
+  assert.match(html, /<noscript><picture[^>]*>[\s\S]*?<img[^>]*data-album-cover[^>]*><\/picture><\/noscript>/);
   assert.equal(html.split('id="album-image-loader"').length,2);
   assert.ok(html.includes('data-story-text="手记" href="/full.webp"'));
   assert.ok(html.includes('data-srcset="/_photos/small.webp 400w, /_photos/medium.webp 800w, /_photos/large.webp 1200w"'));

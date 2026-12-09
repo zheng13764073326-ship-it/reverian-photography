@@ -6,7 +6,7 @@
   const pending = new Set(photos.filter(image => image.hasAttribute('data-album-lazy')));
   const near = new Set(), active = new Set();
   const connection = navigator.connection;
-  const save = connection?.saveData || /2g/.test(connection?.effectiveType);
+  const save = connection?.saveData || matchMedia('(prefers-reduced-data: reduce)').matches || /2g/.test(connection?.effectiveType);
   const limited = save || connection?.effectiveType === '3g' || connection?.downlink < 2;
   const mobile = matchMedia('(max-width: 520px)');
   const limit = limited ? 2 : 3;
@@ -16,10 +16,11 @@
   function candidates(image, width) {
     const all = image.dataset.srcset;
     if (!all || !(mobile.matches || limited) || !width) return all;
-    // Two physical pixels per CSS pixel suffice for the reading view.
-    // Use the measured column width, especially for pairs of portraits.
+    // Size reading prints to their actual column. Keep thumbnails and slow connections economical.
+    const readingPrint = image.closest('[data-lightbox]');
+    const density = !limited && readingPrint ? Math.min(window.devicePixelRatio || 1, 3) : 2;
     const options = all.split(', ');
-    const stop = options.findIndex(item => parseInt(item.split(' ')[1], 10) >= width * 2);
+    const stop = options.findIndex(item => parseInt(item.split(' ')[1], 10) >= width * density);
     return stop < 0 ? all : options.slice(0, stop + 1).join(', ');
   }
   function start(image, width, visible) {

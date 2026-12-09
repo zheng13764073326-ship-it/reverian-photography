@@ -5,6 +5,7 @@ import {LAST_PLACE_KEY,readSavedPlace,coordinates,dayDate,directionLabel,fetchOb
 import {setupHourlyChart} from './observatory-chart';
 import {setupLocation,type LocatedForecast} from './observatory-location';
 import {paintSpectrum} from './observatory-spectrum';
+import {localizedText} from './localized-text';
 
 const days=['今日','明日','后日'];
 const tone=(score:number)=>score<40?'muted':score<70?'amber':'ember';
@@ -75,10 +76,10 @@ export function setupLabWeather(root:HTMLElement){
   function atmosphere(r:Reading|null){
     for(const layer of ['high','mid','low'] as const){
       const node=q(`[data-obs-cloud="${layer}"]`),value=r?Math.round(r.metrics[layer]):null;
-      const state=value===null?'missing':layer==='low'?(value<30?'open':value>60?'dense':'partial'):(value<30?'sparse':value<=70?'ideal':'dense');
+      const state=value===null?(loading?'loading':'missing'):layer==='low'?(value<30?'open':value>60?'dense':'partial'):(value<30?'sparse':value<=70?'ideal':'dense');
       node.dataset.state=state;node.style.setProperty('--cover',(value??0)+'%');
       node.querySelector('[data-cloud-value]')!.textContent=value===null?'—':value+'%';
-      node.querySelector('[data-cloud-note]')!.textContent={missing:'暂无数据',open:value===0?'视野开阔':'低云较少',dense:layer==='low'?'易遮挡':'较密',partial:'局部遮挡',ideal:'适合着色',sparse:'偏少'}[state];
+      node.querySelector('[data-cloud-note]')!.textContent={loading:'读取中…',missing:'暂无数据',open:value===0?'视野开阔':'低云较少',dense:layer==='low'?'易遮挡':'较密',partial:'局部遮挡',ideal:'适合着色',sparse:'偏少'}[state];
     }
     const values={rain:r?String(Math.round(r.metrics.rain)):'—',wind:r?r.metrics.wind.toFixed(1):'—',visibility:r?.visibility!=null?(r.visibility/1000).toFixed(1):'—',temperature:r?.temperature!=null?r.temperature.toFixed(1):'—'};
     for(const [name,value] of Object.entries(values))q(`[data-obs-metric="${name}"]`).textContent=value;
@@ -95,7 +96,8 @@ export function setupLabWeather(root:HTMLElement){
       button.setAttribute('aria-pressed',String(day===i));button.dataset.tone=score===null?'unknown':tone(score);
       button.querySelector('[data-day-date]')!.textContent=date(i).slice(5).replace('-','/');
       button.querySelector('[data-day-score]')!.textContent=score===null?'—':String(score);
-      button.setAttribute('aria-label',`${days[i]} ${date(i)}，${score===null?'暂无条件分':score+' 分'}`);
+      const scoreLabel=score===null?localizedText(loading?'读取中…':'暂无条件分'):`${localizedText('条件指数')} ${score}`;
+      button.setAttribute('aria-label',`${localizedText(days[i])} ${date(i)} · ${scoreLabel}`);
     });
     for(const button of events)button.setAttribute('aria-pressed',String(button.dataset.obsEvent===event));
     const weatherTone=real?tone(real.score):'muted';

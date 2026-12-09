@@ -48,6 +48,12 @@
 .book-front .book-title{position:absolute;left:9%;right:3%;top:79%;font:600 7cqw/1.52 var(--serif-zh);letter-spacing:.05em;text-shadow:0 1px 1px #0d130e54;text-wrap:balance}
 .book-front .book-long{font-size:5.35cqw;top:78%;line-height:1.25}
 .book-imprint{bottom:4%;font:400 clamp(8px,4cqw,16px)/1 var(--mono);letter-spacing:.115em;text-transform:uppercase;color:#f0e5cfe6}
+.book-front:lang(en){display:grid;grid-template-rows:76% 1fr auto}
+.book-front:lang(en) .book-title{
+ position:static;grid-row:2;align-self:center;margin-inline:9% 4%;
+ font:600 6.8cqw/1.04 var(--serif);letter-spacing:.005em;
+}
+.book-front:lang(en) .book-imprint{position:static;grid-row:3;margin-inline:9% 5.7%;padding-bottom:4cqw}
 @media(min-width:671px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  .book-rail:not(.is-dragging) .shelf-book:is(:hover,:focus-visible) .book-object{transform:perspective(1250px) translate3d(0,-15px,35px) scale(1.008)}
  .book-rail:not(.is-dragging) .shelf-book:is(:hover,:focus-visible) .book-block{box-shadow:2px 4px 3px #140e052f,10px 20px 16px -6px #3d32214d,14px 24px 22px -12px #3d322137}
