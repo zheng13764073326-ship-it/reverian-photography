@@ -44,19 +44,22 @@ const {albums}=content;
  .home-opening[data-archive-transition]{view-timeline:--cover-exit block;view-timeline-inset:0}
  .home-editorial{position:relative}
  .home-editorial .section{padding-block:80px}
+ #albums{position:relative;scroll-margin-top:-64px}
+ #albums::before,.archive-sheet{border-radius:var(--archive-radius) var(--archive-radius) 0 0}
+ /* Cast the shadow from the curved top edge alone. */
+ #albums::before{
+  content:"";position:absolute;inset:0 0 auto;height:var(--archive-radius);pointer-events:none;
+  box-shadow:0 -10px 32px -8px rgb(46 33 17 / 18%),0 -2px 5px -2px rgb(46 33 17 / 12%);
+ }
  .archive-sheet{
   position:relative;isolation:isolate;overflow:clip;
-  border-radius:var(--archive-radius) var(--archive-radius) 0 0;
-  background:linear-gradient(to bottom,var(--archive-paper) 62%,var(--paper));
-  box-shadow:0 -10px 32px -8px rgb(46 33 17 / 18%),0 -2px 5px -2px rgb(46 33 17 / 12%);
+  background:linear-gradient(to bottom,var(--archive-paper) 62%,transparent 85%),var(--paper);
  }
  .archive-sheet::before{
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:url('/memory-tree/grain.webp') repeat;opacity:.04;
-  mask-image:linear-gradient(to bottom,#000 55%,transparent);
+  mask-image:linear-gradient(to bottom,#000 55%,transparent 85%);
  }
- /* Land on the paper with the chapter heading clear of the fixed header. */
- #albums{scroll-margin-top:-64px}
  .home-editorial :global(.section-heading){margin-bottom:32px;padding-bottom:22px}
  .home-editorial .home-archive{width:min(1640px,90%);padding-top:clamp(124px,10vw,168px);color:#29382f}
  .home-editorial :global(.section-heading .eyebrow){font-size:12px;letter-spacing:.22em;margin-bottom:10px}
