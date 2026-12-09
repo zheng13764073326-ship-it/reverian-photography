@@ -8,9 +8,20 @@ const {albums}=await getContent();
 ---
 <Base title="全部影集">
  <div class="container page">
+  <a class="back-link" href="/"><span aria-hidden="true">←</span><span>回到首页</span></a>
   <SectionHeading title="全部影集" english="PHOTO ARCHIVE" page/>
   {albums.length
    ? <div class="album-grid">{albums.map(album=><AlbumCard album={album} archive/>)}</div>
    : <p>影集正在整理中。</p>}
  </div>
 </Base>
+<style>
+ .back-link {
+   display: inline-flex;
+   align-items: center;
+   gap: .5em;
+   min-height: 44px;
+   margin-bottom: clamp(12px, 2vw, 24px);
+ }
+ .back-link:is(:hover, :focus-visible) { color: var(--ink); }
+</style>
