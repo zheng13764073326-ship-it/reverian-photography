@@ -62,7 +62,7 @@
 .darkroom-button>span{margin-right:5px}
 .darkroom-notes{margin-top:26px;padding-top:24px;border-top:1px solid var(--lab-line)}
 .darkroom-notes h3{margin:0 0 14px;font:500 20px/1.6 var(--lab-serif);color:var(--accent)}
-.darkroom-notes ol{padding-left:23px;margin:0}.darkroom-notes li{padding-left:5px;margin-bottom:12px;font:400 15px/1.9 var(--sans);color:#505c53;overflow-wrap:anywhere}.darkroom-notes li::marker{color:#879582}
+.darkroom-notes :is(ol,ul){padding-left:23px;margin:0}.darkroom-notes li{padding-left:5px;margin-bottom:12px;font:400 15px/1.9 var(--sans);color:#505c53;overflow-wrap:anywhere}.darkroom-notes li::marker{color:#879582}
 .darkroom-error{padding:30px;border:1px solid var(--lab-line);border-radius:10px;background:var(--lab-soft)}
 .darkroom[data-has-photo='false'] .darkroom-error{margin-top:24px}
 .darkroom-error h3{margin:0 0 12px;font:500 22px/1.6 var(--lab-serif)}.darkroom-error p{font:400 15px/1.9 var(--sans);margin:0 0 20px}
