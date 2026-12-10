@@ -312,6 +312,27 @@ try {
   await waitForPhotoChange(old);
   console.log("PASS mobile swipe changes photo");
   await screenshot("mobile-lightbox.png");
+  await navigate("/");
+  const shelf = await evaluate("Array.from(document.querySelectorAll('.shelf-book'), a => a.pathname)");
+  if (shelf.length > 1) {
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+    const center = selector => evaluate(`(() => {
+      const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+      return {x: r.left + r.width / 2, y: r.top + r.height / 2};
+    })()`);
+    const touch = (type, point) => send("Input.dispatchTouchEvent", { type, touchPoints: point ? [point] : [] });
+    await evaluate("document.querySelector('.shelf-book').scrollIntoView({block:'center'});document.querySelector('.shelf-book').click()");
+    const photo = await center(".preview-frame");
+    await touch("touchStart", photo);
+    await touch("touchMove", { x: photo.x - 65, y: photo.y });
+    await touch("touchEnd");
+    await check(`document.querySelector('.preview-enter').pathname === ${JSON.stringify(shelf[1])}`, "mobile swipe selects the next book");
+    await touch("touchStart", await center(".preview-enter"));
+    await pause(80);
+    await touch("touchEnd");
+    for (let i = 0; i < 60 && await evaluate("location.pathname") !== shelf[1]; i++) await pause(50);
+    assert.equal(await evaluate("location.pathname"), shelf[1], "one tap after a swipe enters the selected album");
+  }
   assert.deepEqual(errors, [], "No JavaScript exceptions");
   await writeFile(
     resolve(out, "browser-check.json"),

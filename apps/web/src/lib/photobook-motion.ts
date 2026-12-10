@@ -168,6 +168,13 @@ export function bookPreview(dialog:HTMLDialogElement, books:HTMLAnchorElement[],
     swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
     frame.setPointerCapture(e.pointerId);
   });
+  frame.addEventListener('touchmove',e=>{
+    if(e.touches.length!==1){swipe=undefined;return;}
+    if(!swipe||!e.cancelable)return;
+    const dx=Math.abs(e.touches[0].clientX-swipe.x),dy=Math.abs(e.touches[0].clientY-swipe.y);
+    // A native horizontal fling can consume the next tap on the album link.
+    if(dx>6&&dx>dy*1.3)e.preventDefault();
+  },{passive:false});
   frame.addEventListener('pointerup',e=>{
     if(swipe?.id!==e.pointerId)return;
     const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
