@@ -21,7 +21,12 @@ export function renderPage(source,{locale,path,manifest,site,missing,packs=[],ha
   const tr=s=>translate(s,locale,missing);
   const tag=languageTags[locale];
   set(html,'lang',locale==='zh-hant'?'zh-Hant-HK':tag);
-  if(locale==='zh-hant'&&hantFonts)attach(head,'<link rel="stylesheet" href="'+hantFonts+'">');
+  if(locale==='zh-hant'&&hantFonts){
+    const link='<link rel="stylesheet" href="'+hantFonts+'">';
+    // The homepage carries its opening glyphs in the HTML. Its complete HK
+    // character catalog can start in parallel without holding up the first paint.
+    attach(head,path==='/'?link.replace('<link ',`<link media="print" onload="this.onload=null;this.media='all'" `)+'<noscript>'+link+'</noscript>':link);
+  }
   let titleBlock,dualTitle,menu;
   walk(doc,n=>{if(classHas(n,'album-title-block'))titleBlock=n;if(get(n,'data-language-menu')!==undefined)menu=n});
   if(titleBlock){

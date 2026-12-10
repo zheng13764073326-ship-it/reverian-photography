@@ -6,6 +6,7 @@ import {collect} from './collect.mjs';
 import {renderPage,prefixPath} from './static.mjs';
 import {locales,languageTags} from './messages.mjs';
 import {translate} from './translate.mjs';
+import {inlineHomeFonts} from '../home-fonts.mjs';
 
 function relevant(file,path){
   if(file.startsWith('i18n/'))return false;
@@ -71,7 +72,8 @@ export async function buildLanguages(dist){
       }
       const output=join(dist,locale==='zh'?'':locale,end);
       await mkdir(dirname(output),{recursive:true});
-      await writeFile(output,renderPage(original,{locale,path,manifest,site,missing,packs,hantFonts}));
+      const html=renderPage(original,{locale,path,manifest,site,missing,packs,hantFonts});
+      await writeFile(output,path==='/'?await inlineHomeFonts(html,locale):html);
     }
   }
   const urls=seoPaths.filter(u=>manifest.has(u.pathname));

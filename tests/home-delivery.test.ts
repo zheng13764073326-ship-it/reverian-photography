@@ -4,6 +4,7 @@ import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
 import {join,dirname,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {optimizeHome} from '../scripts/optimize-home.mjs';
+import {inlineHomeFonts} from '../scripts/home-fonts.mjs';
 import sharp from 'sharp';
 
 async function fixture(t:any){
@@ -12,6 +13,22 @@ async function fixture(t:any){
  await mkdir(join(dist,'_astro'));
  return {dist,log:()=>{}};
 }
+
+test('the first screen embeds the original fonts for its translated copy independently of later stylesheets',async()=>{
+ for(const [locale,note] of [['zh','显影'],['zh-hant','顯影'],['en','Still coming into focus.']]){
+   const page='<html><head></head><body><div class="aperture-signature"><p>Reverian</p><span>PHOTOGRAPHY</span></div>'+
+     '<div class="cover-title-focus"><h1>Reverian</h1><p class="cover-note-zh">'+note+'</p></div><article>龘</article></body></html>';
+   const result=await inlineHomeFonts(page,locale);
+   const css=result.match(/<style id="home-cover-fonts">([^<]+)<\/style><\/head>/)![1];
+   const faces=Array.from(css.matchAll(/@font-face\{([^}]+)\}/g),m=>m[1]);
+   const glyphs=new Set(faces.filter(s=>s.includes('"Cover Noto Serif"')).flatMap(s=>s.split('unicode-range:')[1].split(',')));
+   for(const c of note)assert.ok(glyphs.has('U+'+c.codePointAt(0)!.toString(16)),locale+' missing '+c);
+   assert.ok(faces.some(s=>s.includes('font-style:italic')));
+   assert.ok(faces.some(s=>s.includes('"Cover Noto Sans"')));
+   assert.ok(faces.every(s=>s.includes('data:font/woff2;base64,d09GMg')));
+   assert.ok(!css.includes('U+9f98'));
+ }
+});
 
 test('homepage inlines CSS in cascade order and defers only non-cover images with equal-ratio no-script fallbacks',async t=>{
  const f=await fixture(t),hero='<img class="hero-photo" src="/cover.webp" width="941" height="1671" loading="eager" fetchpriority="high" decoding="sync">';
