@@ -129,5 +129,4 @@ export function setupLabCritique(root:HTMLElement){
 
  window.addEventListener('popstate',()=>{if(root.closest<HTMLElement>('[data-lab-panel]')?.hidden&&shareDialog.open)shareDialog.close();});
  window.addEventListener('pagehide',()=>{cancelExport();clearCopy();clearTimeout(phaseTimer);version++;request?.abort();if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=undefined;selected=undefined;showingExample=false;img.removeAttribute('src');status.textContent='';example.disabled=false;example.textContent='手头没有照片？先看一张示例读片';state('empty');});
- return {};
 }

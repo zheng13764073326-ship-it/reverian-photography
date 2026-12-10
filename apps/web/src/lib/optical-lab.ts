@@ -1,3 +1,4 @@
+import {setupLabCritique} from './lab-critique';
 import {localizedText} from './localized-text';
 import {currentPath,sourcePath} from './locale-route';
 import {guideLandingUrl} from './photography-guides';
@@ -21,7 +22,7 @@ export function setupOpticalLab(root:HTMLElement) {
   const aiGallery=setupAICreations(root);
   let activeTab='guides',category='all',query='';
   let weather:Promise<{ensure:()=>void}>|undefined;
-  let critique:Promise<unknown>|undefined;
+  let critiqueReady=false;
   searchToggle.hidden=prompts.length<PROMPT_SEARCH_THRESHOLD;
   function writeLocation(replace=false){
     const url=new URL(location.href);
@@ -60,9 +61,9 @@ export function setupOpticalLab(root:HTMLElement) {
     panels.forEach(panel=>{panel.hidden=panel.dataset.labPanel!==id;});
     aiGallery.layout();
     if(write){if(id!=='ai'){query='';search.value='';filter('all');}writeLocation();}
-    if(id==='critique'){
-      critique??=import('./lab-critique').then(module=>module.setupLabCritique(root.querySelector<HTMLElement>('[data-darkroom]')!));
-      void critique.catch(()=>{critique=undefined;root.querySelector<HTMLElement>('[data-critique-status]')!.textContent='评片模块暂未加载，请重新选择栏目或刷新。';});
+    if(id==='critique'&&!critiqueReady){
+      setupLabCritique(root.querySelector<HTMLElement>('[data-darkroom]')!);
+      critiqueReady=true;
     }
     if(id==='sunset'){
       weather??=import('./lab-weather').then(module=>module.setupLabWeather(root.querySelector<HTMLElement>('[data-lab-panel="sunset"]')!));
