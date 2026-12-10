@@ -1,4 +1,5 @@
 ---
+import PageLoadLine from '../components/PageLoadLine.astro';
 import {getContent} from '../lib/content';
 import Header from '../components/Header.astro';
 import BookNavigation from '../components/BookNavigation.astro';
@@ -20,4 +21,4 @@ const fullTitle=`${title} — 随笔 · Reverian`;
  {shareImage&&<meta property="og:image" content={new URL(shareImage,Astro.site)}/>}
  {article&&<><meta name="author" content={settings.photographer}/><meta property="article:published_time" content={date}/></>}
  {mode==='demo'&&<meta name="robots" content="noindex, nofollow"/>}
- </head><body id="top"><a class="skip-link" href="#essay-main">跳到正文</a><Header/><slot/></body></html>
+ </head><body id="top"><PageLoadLine/><a class="skip-link" href="#essay-main">跳到正文</a><Header/><slot/></body></html>

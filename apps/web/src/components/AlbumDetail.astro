@@ -8,7 +8,7 @@ import Photo from './Photo.astro';
 import ErhaiAmbience from './ErhaiAmbience.astro';
 import RichText from './RichText.astro';
 import {albumPeriod, chapterAlbums} from '../lib/album-chapters';
-import type {Album} from '../lib/types';
+import type {Album, Photo as AlbumPhoto, RichText as AlbumText} from '../lib/types';
 import {imageUrl} from '../lib/images';
 import {hasPhotoStory} from '../lib/photo-stories';
 interface Props {
@@ -22,22 +22,25 @@ const children=chapterAlbums(album);
 const grouped=children.length>0;
 const flatPhotos=album.photos ?? [];
 const group=parent ? album.slug : 'album';
-const spreads=(album.spreads ?? []).map(s=>({...s,photos:s.photos.filter(p=>p.id!==album.cover.photo.id)})).filter(s=>s.photos.length).flatMap(s=>{
- // Only portraits share a row; landscape photographs get their own full-width spread.
- if(s.layout==='pair'&&!s.photos.every(p=>p.image.height>p.image.width)){
-  return s.photos.map(p=>({...s,photos:[p],layout:p.image.height>p.image.width?'text' as const:'full' as const,text:[]}));
+const sections:{photos:AlbumPhoto[]; text:AlbumText}[]=[];
+if(flatPhotos.length){
+ sections.push({photos:flatPhotos.filter(photo=>photo.id!==album.cover.photo.id),text:[]});
+}else{
+ let run:AlbumPhoto[]=[];
+ for(const spread of album.spreads ?? []){
+  run.push(...spread.photos.filter(photo=>photo.id!==album.cover.photo.id));
+  if(spread.text.length){
+   sections.push({photos:run,text:spread.text});
+   run=[];
+  }
  }
- if(s.layout==='text'&&!s.text.length&&s.photos.length===1&&s.photos[0].image.width>=s.photos[0].image.height){
-  return [{...s,layout:'full' as const}];
- }
- return [s];
-});
+ if(run.length)sections.push({photos:run,text:[]});
+}
 const {frames:photoCount,stories}=getArchiveStats([album]);
 const related=next || previous;
 const titleParts=album.title.includes('·') ? album.title.split(/\s*·\s*/)
  : album.title.startsWith(album.city+' ') ? [album.city,album.title.slice(album.city.length).trim()] : [album.title];
 const splitTitle=titleParts.length===2 && titleParts[0]===album.city;
-const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&spread.photos.length===2&&spread.photos.every(p=>p.image.height>p.image.width);
 ---
 <Base title={album.title} description={album.excerpt} shareImage={imageUrl(album.cover.photo,1200)}>
  <article class="container page album-detail" data-book-destination={album.slug}>
@@ -68,10 +71,11 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
   </section>}
   {grouped ? <nav id="album-sequence" class="album-grid child-albums" aria-label="选择影集">
    {children.map(({chapterId,album:child},i)=><div id={chapterId}><AlbumCard album={child} chapter priority={i===0}/></div>)}
-  </nav> : flatPhotos.length ? <div id="album-sequence"><AlbumPhotoGrid group={group} photos={flatPhotos.filter(p=>p.id!==album.cover.photo.id)}/></div> : <div class="spreads" id="album-sequence">
-   {spreads.map((spread,i)=><section class:list={['spread',`spread-${spread.layout}`,{'spread-portrait-pair':isPortraitPair(spread),'spread-reverse':spread.layout==='text'&&i>0,'spread-quiet':spread.layout==='text'&&!spread.text.length,'spread-portrait':spread.photos.length===1&&spread.photos[0].image.height>spread.photos[0].image.width,'spread-single':spread.photos.length===1&&spread.layout==='pair'}]}>
-    {spread.photos.map(p=><Photo anchorId={`photo-${p.id}`} photo={p} group={group} storyMark caption={false} showInfo={false} lightboxCaption={p.caption} sizes={spread.layout==='full'?'(max-width: 600px) calc(100vw - 40px), (max-width: 1280px) calc(100vw - 80px), 1200px':undefined}/>)}
-    {spread.layout==='text'&&spread.text.length>0&&<RichText value={spread.text}/>}</section>)}
+  </nav> : <div class="album-sequence" id="album-sequence">
+   {sections.map(section=><>
+    {section.photos.length>0&&<AlbumPhotoGrid group={group} photos={section.photos}/>}
+    {section.text.length>0&&<RichText value={section.text}/>}
+   </>)}
   </div>}
   <div class="album-colophon"><p class="eyebrow">END OF THIS JOURNEY</p><span>{photoCount} 张作品 / REVERIAN</span></div>
   <nav class="album-next" aria-label="继续浏览影集">
@@ -118,23 +122,8 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
  .album-preface :global(.prose){font-size:17px;color:var(--muted)}
  .album-preface :global(.prose p){margin-block:0}
  .album-preface :global(.prose p + p){margin-top:1lh}
- .album-detail :global(.spreads){gap:48px}
- .album-detail :global(.spread-text .prose){padding:0 clamp(16px,4vw,64px);color:var(--muted);font-size:17px;line-height:2.2}
- .album-detail :global(.spread-text h2){font-size:32px;color:var(--ink);margin:0 0 30px}
- .album-detail :global(.spread-text .photograph){width:100%;max-width:510px}
- .album-detail :global(.spread-reverse .photograph){grid-column:2;grid-row:1;justify-self:end}
- .album-detail :global(.spread-reverse .prose){grid-column:1;grid-row:1}
- .album-detail :global(.spread-single){grid-template-columns:1fr;max-width:800px;margin-inline:auto}
- .album-detail :global(.spread-quiet){display:flex;justify-content:flex-start}
- .album-detail :global(.spread-quiet.spread-reverse){justify-content:flex-end}
- .album-detail :global(.spread-quiet .photograph){width:64%;max-width:760px}
- .album-detail :global(.spread-quiet.spread-portrait .photograph){max-width:360px}
- .album-detail :global(.spread-portrait){grid-template-columns:1fr}
- .album-detail :global(.spread-quiet.spread-portrait){justify-content:center}
- .album-detail :global(.spread-portrait .photograph){width:64%;max-width:360px;margin-inline:auto;justify-self:center;grid-column:auto;grid-row:auto}
- .album-detail :global(.spread-portrait .prose){grid-column:auto;grid-row:auto}
- .album-detail :global(.spread-portrait-pair){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:880px;margin-inline:auto}
- .album-detail :global(.spread-portrait-pair>.photograph:nth-child(2)){margin-top:0}
+ .album-sequence{display:grid;gap:clamp(24px,4vw,52px)}
+ .album-sequence :global(.prose){width:min(100%,680px);margin-inline:auto}
  .album-colophon{text-align:center;margin:96px auto 80px}
  .album-colophon p{margin:20px 0}
  .album-next{border-top:1px solid var(--line);padding-top:36px}
@@ -142,7 +131,7 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
  .related-heading{margin:0 0 16px;font:500 20px/1.5 var(--serif-zh);color:var(--ink)}
  .related-excerpt{margin:14px 0 0;font:400 16px/1.9 var(--serif-zh);color:var(--muted)}
  .return-stories{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0}.return-stories>span:last-child{font-family:var(--serif);font-size:26px}
- @media(max-width:800px){.album-preface{gap:36px;margin-block:64px}.album-detail :global(.spread-text .prose){padding-inline:12px}}
+ @media(max-width:800px){.album-preface{gap:36px;margin-block:64px}}
  @media(max-width:600px){
   .album-detail{padding-top:calc(var(--header) + 24px)}.album-topline{font-size:17px;letter-spacing:0;margin-bottom:22px;gap:12px}.album-topline>span{font-size:14px;letter-spacing:.02em;text-align:right}
   .album-heading{display:block;margin-bottom:26px}.album-subtitle{font-size:22px;letter-spacing:.08em;margin-top:12px}.album-edition{text-align:left;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;margin-top:24px}
@@ -150,11 +139,6 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
   .album-story-hint{font-size:13px;margin-bottom:18px;line-height:1.75}
   .album-cover-note{font-size:12px;gap:8px;letter-spacing:0;flex-wrap:wrap}.album-cover-note>span:last-child{display:none}
   .album-preface{grid-template-columns:1fr;gap:24px;margin:48px 0 60px}.album-excerpt-lead{font-size:23px;max-width:none}.album-preface :global(.prose){font-size:17px}
-  .album-detail :global(.spreads){gap:28px}.album-detail :global(.spread){gap:20px}.album-detail :global(.spread-text .prose){padding:12px 6px 0}.album-detail :global(.spread-text h2){font-size:27px;margin-bottom:20px}
-  .album-detail :global(.spread-text .photograph){max-width:none}.album-detail :global(.spread-text .photograph img){max-height:none}
-  .album-detail :global(.spread-quiet .photograph){width:100%;max-width:none}
-  .album-detail :global(.spread-portrait .photograph){width:78%;max-width:320px}
-  .album-detail :global(.spread-portrait-pair){gap:12px}
   .album-colophon{margin:64px auto 48px}.return-stories>span:last-child{font-size:22px}.return-stories .eyebrow{font-size:12px}
  }
 </style>

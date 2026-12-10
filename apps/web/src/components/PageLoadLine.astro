@@ -1,0 +1,25 @@
+<div class="page-load-line" hidden aria-hidden="true"></div>
+<script is:inline>
+ (() => {
+  const line=document.currentScript.previousElementSibling;
+  if(!line || document.readyState==='complete')return;
+  line.hidden=false;
+  const hide=()=>{line.hidden=true;};
+  const finish=()=>{
+   line.setAttribute('data-complete','');
+   window.setTimeout(hide,260);
+  };
+  window.addEventListener('load',finish,{once:true});
+  window.addEventListener('pagehide',hide,{once:true});
+  window.addEventListener('pageshow',e=>{if(e.persisted)hide();});
+ })();
+</script>
+<style is:inline>
+ .page-load-line{position:fixed;inset:auto 0 0;height:2px;z-index:1000;overflow:hidden;pointer-events:none;background:rgba(160,138,93,.18)}
+ .page-load-line[hidden]{display:none}
+ .page-load-line::before{content:"";display:block;width:100%;height:100%;background:linear-gradient(90deg,#94734b,#c6a96f 75%,#e9d8aa);transform-origin:left;animation:reverian-load-line 2.8s cubic-bezier(.16,.7,.18,1) forwards}
+ .page-load-line[data-complete]{opacity:0;transition:opacity .16s .09s}
+ .page-load-line[data-complete]::before{animation:none;transform:scaleX(1)}
+ @keyframes reverian-load-line{from{transform:scaleX(.035)}to{transform:scaleX(.91)}}
+ @media(prefers-reduced-motion:reduce){.page-load-line::before{animation:none}.page-load-line[data-complete]{transition:none}}
+</style>

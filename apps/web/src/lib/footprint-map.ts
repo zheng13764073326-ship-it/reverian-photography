@@ -16,23 +16,47 @@ class TravelFootprints extends HTMLElement {
    const points=[...panel.querySelectorAll<HTMLButtonElement>('[data-place]')];
    const previews=[...panel.querySelectorAll<HTMLElement>('[data-preview]')];
    const controls=[...panel.querySelectorAll<HTMLButtonElement>('[data-map-action]')];
+   const regions=[...geometry.querySelectorAll<SVGPathElement>(':scope > g > path')];
+   const placeRegions=new Map<string,SVGPathElement|undefined>();
+   let litRegion:SVGPathElement|undefined;
    let camera=initialMapCamera(scope),pinned:string|undefined,shown:string|undefined,timer:ReturnType<typeof setTimeout>|undefined;
    let drag:{start:MapPoint;camera:MapCamera;distance:number}|undefined,moved=false,suppressClick=false;
    const pointers=new Map<number,MapPoint>();
    const local=(event:{clientX:number;clientY:number}):MapPoint=>{
     const r=canvas.getBoundingClientRect();return {x:(event.clientX-r.left)/r.width*mapFrame.width,y:(event.clientY-r.top)/r.height*mapFrame.height};
    };
+   const light=(position?:MapPoint)=>{
+    canvas.toggleAttribute('data-lit',!!position);
+    if(!position)return;
+    canvas.style.setProperty('--light-x',position.x/mapFrame.width*100+'%');
+    canvas.style.setProperty('--light-y',position.y/mapFrame.height*100+'%');
+   };
+   const lightRegion=(region?:SVGPathElement)=>{
+    if(litRegion===region)return;
+    litRegion?.removeAttribute('data-lit-region');
+    litRegion=region;
+    region?.setAttribute('data-lit-region','');
+   };
+   const lightPlace=(id?:string)=>{
+    const point=points.find(item=>item.dataset.place===id);
+    if(!id||!point){light();lightRegion();return;}
+    const location=new DOMPoint(Number(point.dataset.x),Number(point.dataset.y));
+    if(!placeRegions.has(id))placeRegions.set(id,regions.find(path=>path.isPointInFill?.(location)));
+    lightRegion(placeRegions.get(id));
+    light(placeOnMap(location,camera));
+   };
    const show=(id?:string)=>{
     clearTimeout(timer);
     if(shown===id)return;
     const scrollTop=window.scrollY;shown=id;
+    if(id)lightPlace(id);
     for(const point of points)point.setAttribute('aria-expanded',String(point.dataset.place===id));
     for(const preview of previews)preview.hidden=preview.dataset.preview!==id;
     // Below-map previews change document height. Keep browser scroll anchoring
     // from moving the dot away from the pointer as a preview opens.
     if(window.scrollY!==scrollTop)window.scrollTo({top:scrollTop,behavior:'instant'});
    };
-   const dismiss=()=>{pinned=undefined;show();};dismissers.push(dismiss);
+   const dismiss=()=>{pinned=undefined;show();lightPlace();};dismissers.push(dismiss);
    const togglePreview=(point:HTMLButtonElement)=>{
     if(pinned===point.dataset.place){dismiss();return;}
     pinned=point.dataset.place;
@@ -48,6 +72,7 @@ class TravelFootprints extends HTMLElement {
      point.hidden=p.x<0||p.y<0||p.x>mapFrame.width||p.y>mapFrame.height;
      point.toggleAttribute('data-label-left',p.x>mapFrame.width*.8);
     }
+    lightPlace(shown);
     for(const control of controls)control.disabled=control.dataset.mapAction==='in'?camera.scale>=64:control.dataset.mapAction==='out'?camera.scale<=1:false;
    };
    const zoom=(factor:number,anchor?:MapPoint)=>{
@@ -66,14 +91,21 @@ class TravelFootprints extends HTMLElement {
     if(event.detail===0)return;
     event.preventDefault();event.stopPropagation();
     if(suppressClick){suppressClick=false;return;}
-    const point=nearest(event);if(!point){dismiss();return;}
+    const point=nearest(event);if(!point){
+     dismiss();
+     const target=document.elementFromPoint(event.clientX,event.clientY);
+     if(target instanceof SVGPathElement && regions.includes(target)){
+      lightRegion(target);light(local(event));
+     }
+     return;
+    }
     togglePreview(point);
    },{capture:true,signal});
    for(const point of points){
     point.addEventListener('focus',()=>show(point.dataset.place),{signal});
     point.addEventListener('click',event=>{if(event.detail===0)togglePreview(point);},{signal});
    }
-   canvas.addEventListener('pointerleave',leave,{signal});
+   canvas.addEventListener('pointerleave',()=>{lightPlace(pinned);leave();},{signal});
    for(const preview of previews){
     preview.addEventListener('pointerenter',()=>clearTimeout(timer),{signal});preview.addEventListener('pointerleave',leave,{signal});
    }
@@ -105,7 +137,13 @@ class TravelFootprints extends HTMLElement {
      const scaled=drag.distance&&next.distance?zoomCamera(drag.camera,drag.camera.scale*next.distance/drag.distance,drag.start):drag.camera;
      camera=clampCamera({...scaled,x:scaled.x+dx,y:scaled.y+dy});canvas.setAttribute('data-dragging','');dismiss();render();
     }else if(event.pointerType==='mouse'&&!pinned&&!pointers.size){
-     const point=nearest(event);if(point)show(point.dataset.place);else if(shown)leave();
+     const point=nearest(event);
+     if(point){show(point.dataset.place);lightPlace(point.dataset.place);}
+     else{
+      if(shown)leave();
+      lightRegion(event.target instanceof SVGPathElement && regions.includes(event.target)?event.target:undefined);
+      light(local(event));
+     }
     }
    },{signal});
    const end=(event:PointerEvent)=>{
@@ -130,7 +168,9 @@ class TravelFootprints extends HTMLElement {
     }else return;
     event.preventDefault();
    },{signal});
-   panel.addEventListener('focusout',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!pinned&&!panel.matches(':focus-within'))show();},0);},{signal});
+   panel.addEventListener('focusout',()=>{clearTimeout(timer);timer=setTimeout(()=>{
+    if(!pinned&&!panel.matches(':focus-within')){show();if(!canvas.matches(':hover'))lightPlace();}
+   },0);},{signal});
    signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});render();
   }
   const select=(tab:HTMLButtonElement)=>{

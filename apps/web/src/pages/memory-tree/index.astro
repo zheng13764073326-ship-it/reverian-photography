@@ -1,4 +1,5 @@
 ---
+import PageLoadLine from '../../components/PageLoadLine.astro';
 import PhotoDownload from '../../components/PhotoDownload.astro';
 import Header from '../../components/Header.astro';
 import BookNavigation from '../../components/BookNavigation.astro';
@@ -22,6 +23,7 @@ const photoJSON = JSON.stringify(photos.map(photo => ({...photo, downloadCode: s
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
 </head>
 <body>
+<PageLoadLine/>
 <a class="skip-link" href="#main">跳到正文</a>
 <Header />
 <main id="main" class="memory-exhibit" tabindex="-1">

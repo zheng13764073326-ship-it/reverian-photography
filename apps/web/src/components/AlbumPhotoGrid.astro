@@ -1,18 +1,22 @@
 ---
-import Photo from './Photo.astro';
-import type {AlbumPhoto} from '../lib/types';
-interface Props {photos:AlbumPhoto[]; group?:string}
+import PhotoFrame from './Photo.astro';
+import type {Photo} from '../lib/types';
+import {albumFrameWidths} from '../lib/album-rows';
+interface Props {photos:Photo[]; group?:string}
 const {photos,group='album'}=Astro.props;
+const desktop=albumFrameWidths(photos,3.15);
+const mobile=albumFrameWidths(photos,1.8);
 ---
-<div class="chapter-grid">
- {photos.map(photo=><div class:list={['chapter-frame',{'full':photo.layoutSpan!=='half'}]}>
-  <Photo photo={photo} anchorId={`photo-${photo.id}`} group={group}
+<div class:list={['album-contact-grid',{'single-portrait':photos.length===1 && photos[0].image.height>photos[0].image.width}]}>
+ {photos.map((photo,i)=><div class="album-frame" style={`--wide:${desktop[i].basis};--narrow:${mobile[i].basis}`}>
+  <PhotoFrame photo={photo} anchorId={`photo-${photo.id}`} group={group}
    storyMark caption={false} showInfo={false} lightboxCaption={photo.caption}
-   sizes={photo.layoutSpan==='half'?'(max-width: 767px) calc(100vw - 40px), (max-width: 1280px) 46vw, 588px':'(max-width: 767px) calc(100vw - 40px), (max-width: 1280px) calc(100vw - 80px), 1200px'}/>
+   sizes={`(max-width: 600px) ${Math.ceil(mobile[i].share*100)}vw, (max-width: 1280px) ${Math.ceil(desktop[i].share*100)}vw, ${Math.ceil(desktop[i].share*1200)}px`}/>
  </div>)}
 </div>
 <style>
- .chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,64px) 24px;align-items:start}
- .chapter-frame{min-width:0}.full{grid-column:1/-1}
- @media(max-width:767px){.chapter-grid{grid-template-columns:minmax(0,1fr);row-gap:28px}}
+ .album-contact-grid{--gutter:clamp(9px,1.15vw,17px);display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--gutter)}
+ .album-frame{flex:0 0 var(--wide);min-width:0}
+ .single-portrait{max-width:min(100%,420px);margin-inline:auto}
+ @media(max-width:600px){.album-contact-grid{--gutter:7px}.album-frame{flex-basis:var(--narrow)}.single-portrait{max-width:78%}}
 </style>
