@@ -66,6 +66,7 @@ export interface Album<T extends PhotoItem = AlbumPhoto> {
   city: string;
   country: string;
   date: string;
+  endDate?: string;
   excerpt: string;
   cover: Cover;
   preface: RichText;

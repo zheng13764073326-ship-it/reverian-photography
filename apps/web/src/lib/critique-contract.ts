@@ -23,10 +23,9 @@ export function validateCritique(value:unknown,requireChinese=true):CritiqueRepo
  const list=(v:unknown,max:number):[string,string]=>{if(!Array.isArray(v)||v.length!==2)throw Error('Invalid report list');return [text(v[0],requireChinese?max:600),text(v[1],requireChinese?max:600)];};
  return {score:meanCritiqueScore(dimensions),verdict:text(p.verdict,requireChinese?45:300),dimensions,analysis,highlights:list(p.highlights,40),suggestions:list(p.suggestions,50)};
 }
-export function formatCritiqueText(report:CritiqueReport,tone:CritiqueTone,mock=false,t=(s:string)=>s,url='https://reverian.cc/lab/?tab=critique',example=false){
+export function formatCritiqueText(report:CritiqueReport,tone:CritiqueTone,mock=false,t=(s:string)=>s,url='https://reverian.cc/lab/?tab=critique'){
  const heading=[t('AI 评片'),t(CRITIQUE_TONES[tone])];
- if(example)heading.push(t('示例读片'));
- else if(mock)heading.push(t('本地示例 · 非 AI 分析'));
+ if(mock)heading.push(t('本地示例 · 非 AI 分析'));
  return [
   heading.join(' · '),report.verdict,
   t('画面完成度')+' '+meanCritiqueScore(report.dimensions).toFixed(1)+' / 10','',

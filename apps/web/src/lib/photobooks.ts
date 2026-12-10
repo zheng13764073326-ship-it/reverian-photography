@@ -7,7 +7,7 @@ const bindings: Record<string, [string,string]> = {
   大连: ['Dalian','#39596a'], 苏州: ['Suzhou','#687d77'], 金门: ['Kinmen','#344739'],
   厦门: ['Xiamen','#a0533c'], 广州: ['Guangzhou','#733e35'], 香港: ['Hong Kong','#173f40'],
   南京: ['Nanjing','#854029'], 舟山: ['Zhoushan','#86683f'], 昆明: ['Kunming','#774959'],
-  珠海: ['Zhuhai','#536f70'],
+  珠海: ['Zhuhai','#536f70'], 深圳: ['Shenzhen','#3f5262'],
   大理: ['Dali','#52686f'], 台北: ['Taipei','#41495a'], 新加坡: ['Singapore','#666936'],
   京都: ['Kyoto','#624337'], 巴黎: ['Paris','#3f5664'], 杭州: ['Hangzhou','#536a58'],
   意大利北部: ['Northern Italy','#92634c'], 阿尔卑斯: ['Alps','#465c6c'],

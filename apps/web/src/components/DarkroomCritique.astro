@@ -5,7 +5,7 @@ import QRCode from 'qrcode';
 const modules=QRCode.create('https://reverian.cc/',{errorCorrectionLevel:'M'}).modules;
 const qr={size:modules.size,bits:Array.from(modules.data).join('')};
 ---
-<div class="darkroom" data-darkroom data-state="empty" data-has-photo="false" data-critique-qr={JSON.stringify(qr)} data-critique-example-src="/images/ai-creations/rainy-harbor-original.webp">
+<div class="darkroom" data-darkroom data-state="empty" data-has-photo="false" data-critique-qr={JSON.stringify(qr)}>
   <h2 id="lab-section-critique" class="lab-sr-only">上传照片与读片笔记</h2>
   <div class="darkroom-tone" role="group" aria-label="读片视角">
     <span>读片视角</span><div class="darkroom-tone-switch"><button type="button" data-critique-tone="gentle" aria-pressed="true">温和探讨</button><button type="button" data-critique-tone="direct" aria-pressed="false">直言挑刺</button></div>
@@ -18,7 +18,6 @@ const qr={size:modules.size,bits:Array.from(modules.data).join('')};
         <strong>拖入或点击上传照片</strong><span>支持 JPG / PNG / WebP · 每次读片一张</span>
       </button>
       <div class="darkroom-upload-extras" data-critique-upload-extras>
-        <button type="button" class="darkroom-example" data-critique-example>手头没有照片？先看一张示例读片</button>
         <ul class="darkroom-dimension-hints" aria-label="读片要点">{CRITIQUE_DIMENSIONS.map(key => <li>{CRITIQUE_LABELS[key]}</li>)}</ul>
       </div>
       <figure class="darkroom-preview" data-critique-preview hidden>
@@ -45,7 +44,6 @@ const qr={size:modules.size,bits:Array.from(modules.data).join('')};
     </section>
   </div>
   <p class="lab-sr-only" data-critique-status role="status" aria-live="polite"></p>
-  <p class="darkroom-privacy">照片会先在本地压缩并移除 EXIF，仅用于当次读片。本站不保存照片。 <span lang="en">Powered by <a href="https://developers.cloudflare.com/workers-ai/" target="_blank" rel="noopener noreferrer">Cloudflare Workers AI</a> · Built with Llama</span></p>
   <dialog id="critique-share-preview" class="darkroom-share" data-critique-share aria-labelledby="critique-share-title">
     <header><h2 id="critique-share-title">分享读片笔记</h2><button type="button" data-critique-share-close autofocus aria-label="关闭报告预览">关闭 ×</button></header>
     <p class="darkroom-share-hint" data-critique-share-hint role="status" aria-live="polite">正在生成分享图片…</p>

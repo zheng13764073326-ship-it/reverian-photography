@@ -1,6 +1,6 @@
 import {localizedText} from './localized-text';
 import {CRITIQUE_DIMENSIONS,CRITIQUE_LABELS,CRITIQUE_TONES,validateCritique,type CritiqueReport,type CritiqueTone} from './critique-contract';
-export type CritiqueExport={report:CritiqueReport;photo:File|string;example?:boolean;createdAt:Date;mock:boolean;tone:CritiqueTone};
+export type CritiqueExport={report:CritiqueReport;photo:File;createdAt:Date;mock:boolean;tone:CritiqueTone};
 export type ReportQr={size:number;bits:string};
 
 /** Create the same report as a local sharing image, without another AI request. */
@@ -14,11 +14,11 @@ export async function renderCritiqueReport(snapshot:CritiqueExport,element:HTMLE
   brand:localizedText('挽风 · 摄影作品集'),scan:localizedText('扫码浏览作品与摄影工具'),
   footer:localizedText('AI 评片 · 建议供创作参考'),
  };
- const caption=snapshot.example?[localizedText('示例读片'),labels.tone].join(' · '):snapshot.mock?localizedText('本地示例 · 非 AI 分析'):labels.tone;
+ const caption=snapshot.mock?localizedText('本地示例 · 非 AI 分析'):labels.tone;
  const copy=[...Object.values(labels),caption,...Object.values(CRITIQUE_LABELS).map(localizedText),report.verdict,...Object.values(report.analysis),...report.highlights,...report.suggestions].join(' ');
  let timer:ReturnType<typeof setTimeout>|undefined;
  try{await Promise.race([Promise.all([document.fonts.load(`400 32px ${serif}`,copy),document.fonts.load(`500 54px ${serif}`,copy),document.fonts.load(`400 40px ${mono}`,'AI REVERIAN PHOTOGRAPHY TOOLS reverian.cc 0123456789 / .')]),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('报告字体加载较慢，请稍后重新导出。')),20000);})]);}finally{clearTimeout(timer);}
- const source=typeof snapshot.photo==='string'?snapshot.photo:URL.createObjectURL(snapshot.photo),photo=new Image(),canvas=document.createElement('canvas');
+ const source=URL.createObjectURL(snapshot.photo),photo=new Image(),canvas=document.createElement('canvas');
  try{
   photo.src=source;await photo.decode();if(!photo.naturalWidth||!photo.naturalHeight)throw Error('照片无法读取，请重新上传。');
   const c=canvas.getContext('2d');if(!c)throw Error('浏览器无法生成报告图片。');
@@ -54,5 +54,5 @@ export async function renderCritiqueReport(snapshot:CritiqueExport,element:HTMLE
   text('reverian.cc',margin,footerY+85,54,teal,mono);text(labels.brand,margin,footerY+133,28);text(labels.scan,margin,footerY+178,23,muted);
   text(snapshot.mock?localizedText('本地示例，仅用于预览版式。'):labels.footer,margin,height-30,22,muted);
   return await new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('报告图片生成失败，请重试。')),'image/png'));
- }finally{if(typeof snapshot.photo!=='string')URL.revokeObjectURL(source);canvas.width=canvas.height=1;}
+ }finally{URL.revokeObjectURL(source);canvas.width=canvas.height=1;}
 }

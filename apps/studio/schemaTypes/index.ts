@@ -281,6 +281,7 @@ const album = defineType({
       type: "date",
       validation: (r) => r.required(),
     }),
+    defineField({name: "endDate", title: "拍摄结束日期（跨期影集）", type: "date", validation: r => r.min(r.valueOfField("date"))}),
     defineField({
       name: "cover",
       title: "影集封面",

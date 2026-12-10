@@ -59,6 +59,7 @@ export function chapterAlbums(parent: Album) {
       city: parent.city,
       country: parent.country,
       date: parent.date,
+      endDate: parent.endDate,
       excerpt: chapter.intro,
       intro: chapter.intro,
       preface: [],
@@ -85,6 +86,7 @@ export function albumPages(albums: Album[]) {
 
 export function albumPeriod(album: Album, yearsOnly = false) {
   const dates = (album.volumes?.length ? album.volumes : [album])
-    .map(a => a.date.slice(0, yearsOnly ? 4 : 7).replace('-', '.')).sort();
+    .flatMap(a => a.endDate ? [a.date,a.endDate] : [a.date])
+    .map(date => date.slice(0, yearsOnly ? 4 : 7).replace('-', '.')).sort();
   return dates[0] === dates.at(-1) ? dates[0] : dates[0] + '–' + dates.at(-1);
 }

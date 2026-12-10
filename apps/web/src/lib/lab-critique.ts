@@ -1,4 +1,3 @@
-import {exampleCritique} from './critique-example';
 import type {CritiqueExport,ReportQr} from './critique-export';
 import {localizedText} from './localized-text';
 import {compressCritiqueImage,checkCritiqueFile} from './critique-image';
@@ -8,11 +7,10 @@ export function setupLabCritique(root:HTMLElement){
  const q=<T extends Element=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
  const input=q<HTMLInputElement>('[data-critique-file]'),drop=q<HTMLButtonElement>('[data-critique-drop]'),preview=q('[data-critique-preview]'),img=q<HTMLImageElement>('[data-critique-image]');
  const report=q('[data-critique-report]'),status=q('[data-critique-status]'),sheet=q('[data-critique-sheet]'),retry=q<HTMLButtonElement>('[data-critique-retry]');
- const example=q<HTMLButtonElement>('[data-critique-example]'),copy=q<HTMLButtonElement>('[data-critique-copy]'),copyStatus=q('[data-critique-copy-status]');
+ const copy=q<HTMLButtonElement>('[data-critique-copy]'),copyStatus=q('[data-critique-copy-status]');
  const tones=[...root.querySelectorAll<HTMLButtonElement>('[data-critique-tone]')];
  const exportButton=q<HTMLButtonElement>('[data-critique-export]'),shareDialog=q<HTMLDialogElement>('[data-critique-share]'),shareImage=q<HTMLImageElement>('[data-critique-share-image]'),download=q<HTMLAnchorElement>('[data-critique-download]'),shareButton=q<HTMLButtonElement>('[data-critique-native-share]'),shareHint=q('[data-critique-share-hint]');
  let tone:CritiqueTone='gentle',snapshot:CritiqueExport|undefined,exportUrl:string|undefined,shareFile:File|undefined,exportRun=0;
- let showingExample=false;
  let selected:File|undefined,previewUrl:string|undefined,request:AbortController|undefined,version=0;
  let phaseTimer:ReturnType<typeof setTimeout>|undefined,copyTimer:ReturnType<typeof setTimeout>|undefined;
  function releaseExport(){
@@ -29,10 +27,9 @@ export function setupLabCritique(root:HTMLElement){
   tones.forEach(button=>button.disabled=value==='developing');
  }
  function render(value:CritiqueReport,mock:boolean,usedTone:CritiqueTone){
-  const photo=showingExample?root.dataset.critiqueExampleSrc:selected;
-  if(photo)snapshot={report:value,photo,createdAt:new Date(),mock,tone:usedTone,example:showingExample};
+  if(selected)snapshot={report:value,photo:selected,createdAt:new Date(),mock,tone:usedTone};
   q('[data-critique-score]').textContent=value.score.toFixed(1);q('[data-critique-verdict]').textContent=value.verdict;
-  q('[data-critique-mode]').textContent=mock?localizedText('本地示例 · 非 AI 分析'):[localizedText(showingExample?'示例读片':'AI 评片'),localizedText(CRITIQUE_TONES[usedTone])].join(' · ');
+  q('[data-critique-mode]').textContent=mock?localizedText('本地示例 · 非 AI 分析'):[localizedText('AI 评片'),localizedText(CRITIQUE_TONES[usedTone])].join(' · ');
   for(const key of CRITIQUE_DIMENSIONS){q(`[data-dimension-score="${key}"]`).textContent=value.dimensions[key].toFixed(1);q(`[data-dimension-analysis="${key}"]`).textContent=value.analysis[key];const bar=q(`[data-dimension-bar="${key}"]`);bar.style.setProperty('--value',value.dimensions[key]*10+'%');bar.setAttribute('aria-valuenow',String(value.dimensions[key]));}
   for(const key of ['highlights','suggestions'] as const){
    const list=q('[data-critique-'+key+']');
@@ -42,7 +39,7 @@ export function setupLabCritique(root:HTMLElement){
  }
  function showError(message:string){clearTimeout(phaseTimer);q('[data-critique-error-text]').textContent=message;state('error');status.textContent='可以再试一次，或换一张照片。';}
  async function analyze(file:File){
-  showingExample=false;cancelExport();clearCopy();clearTimeout(phaseTimer);example.disabled=false;
+  cancelExport();clearCopy();clearTimeout(phaseTimer);
   const serial=++version,usedTone=tone;request?.abort();request=new AbortController();const controller=request;
   try{checkCritiqueFile(file);}catch(error){selected=undefined;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=undefined;img.removeAttribute('src');showError(error instanceof Error?error.message:'请选择一张照片。');return;}
   selected=file;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(file);img.loading='eager';img.src=previewUrl;q('[data-critique-filename]').textContent=file.name;
@@ -77,27 +74,13 @@ export function setupLabCritique(root:HTMLElement){
  const choose=()=>input.click();drop.addEventListener('click',choose);q('[data-critique-reset]').addEventListener('click',choose);
  input.addEventListener('change',()=>{const file=input.files?.[0];input.value='';if(file)void analyze(file);});
  retry.addEventListener('click',()=>{if(selected)void analyze(selected);});
- tones.forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.critiqueTone as CritiqueTone;if(next===tone)return;tone=next;tones.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));if(showingExample)openExample();else if(selected)void analyze(selected);}));
+ tones.forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.critiqueTone as CritiqueTone;if(next===tone)return;tone=next;tones.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));if(selected)void analyze(selected);}));
  for(const event of ['dragenter','dragover'])drop.addEventListener(event,e=>{e.preventDefault();drop.dataset.dragging='true';});
  for(const event of ['dragleave','drop'])drop.addEventListener(event,e=>{e.preventDefault();delete drop.dataset.dragging;});
  drop.addEventListener('drop',e=>{const file=e.dataTransfer?.files[0];if(file)void analyze(file);});
- function openExample(){
-  version++;request?.abort();clearTimeout(phaseTimer);cancelExport();clearCopy();
-  if(previewUrl?.startsWith('blob:'))URL.revokeObjectURL(previewUrl);
-  selected=undefined;showingExample=true;previewUrl=root.dataset.critiqueExampleSrc!;
-  img.loading='eager';img.src=previewUrl;
-  q('[data-critique-filename]').textContent=localizedText('示例图 · 厦门港口');
-  render(exampleCritique(tone,localizedText),false,tone);
- }
- example.addEventListener('click',openExample);
- img.addEventListener('error',()=>{
-  if(!showingExample||img.getAttribute('src')!==root.dataset.critiqueExampleSrc)return;
-  showingExample=false;previewUrl=undefined;cancelExport();img.removeAttribute('src');
-  showError('示例图暂时无法加载，请重试或上传自己的照片。');
- });
  copy.addEventListener('click',async()=>{
   if(!snapshot||root.dataset.state!=='ready')return;const current=snapshot,serial=version;copy.disabled=true;
-  try{await navigator.clipboard.writeText(formatCritiqueText(current.report,current.tone,current.mock,localizedText,location.origin+location.pathname+'?tab=critique',current.example));if(serial!==version)return;copy.textContent='已复制 ✓';copyStatus.textContent='完整评片结果已复制。';}
+  try{await navigator.clipboard.writeText(formatCritiqueText(current.report,current.tone,current.mock,localizedText,location.origin+location.pathname+'?tab=critique'));if(serial!==version)return;copy.textContent='已复制 ✓';copyStatus.textContent='完整评片结果已复制。';}
   catch{if(serial!==version)return;const range=document.createRange();range.selectNodeContents(report);getSelection()?.removeAllRanges();getSelection()?.addRange(range);report.focus({preventScroll:true});copyStatus.textContent='无法自动复制，已选中报告，请手动复制。';}
   finally{if(serial===version){copy.disabled=false;copyStatus.hidden=false;copyTimer=setTimeout(clearCopy,2500);}}
  });
@@ -128,5 +111,5 @@ export function setupLabCritique(root:HTMLElement){
  });
 
  window.addEventListener('popstate',()=>{if(root.closest<HTMLElement>('[data-lab-panel]')?.hidden&&shareDialog.open)shareDialog.close();});
- window.addEventListener('pagehide',()=>{cancelExport();clearCopy();clearTimeout(phaseTimer);version++;request?.abort();if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=undefined;selected=undefined;showingExample=false;img.removeAttribute('src');status.textContent='';example.disabled=false;example.textContent='手头没有照片？先看一张示例读片';state('empty');});
+ window.addEventListener('pagehide',()=>{cancelExport();clearCopy();clearTimeout(phaseTimer);version++;request?.abort();if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=undefined;selected=undefined;img.removeAttribute('src');status.textContent='';state('empty');});
 }
