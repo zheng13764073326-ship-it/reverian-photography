@@ -85,7 +85,7 @@
 .camera-guide .cg-genre-index{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:8px 16px;margin:0;padding-top:14px;border-top:1px solid var(--cg-line);font-size:13px;line-height:1.8}
 .camera-guide .cg-genre-index dt{font-size:12px;letter-spacing:.06em;color:var(--cg-muted)}
 .camera-guide .cg-genre-index dd{margin:0}
-.camera-guide .cg-focal-length{display:inline-block;font:12px/1.8 var(--mono);white-space:nowrap}
+.camera-guide .cg-focal-length{display:inline-block;max-width:100%;font:12px/1.8 var(--mono);overflow-wrap:anywhere}
 .camera-guide .cg-budget-tabs{display:flex;gap:clamp(18px,2.6vw,38px);overflow-x:auto;scrollbar-width:thin;margin:26px 0 12px}
 .camera-guide .cg-budget-tabs a{font:12px/1.8 var(--mono);padding:9px 0}
 .camera-guide .cg-budget-tabs a[aria-current]{font-weight:600}
@@ -232,7 +232,9 @@
 .camera-guide .cg-budget-tabs{gap:18px}
  .camera-guide .cg-budget-tabs a{font-size:12px}
  .camera-guide .cg-condition,.camera-guide .cg-filter-result{gap:6px}
- .camera-guide .cg-filters,.camera-guide .cg-evf{gap:5px}
+ .camera-guide .cg-filters,.camera-guide .cg-filter-result{flex-wrap:wrap;row-gap:10px}
+ .camera-guide .cg-filters,.camera-guide .cg-evf{column-gap:5px}
+ .camera-guide .cg-genre-index{grid-template-columns:fit-content(40%) minmax(0,1fr)}
  .camera-guide .cg-evf,.camera-guide .cg-result-count{font-size:12px}
  .camera-guide .cg-condition button{font-size:12px}
  .camera-guide .cg-camera-grid{grid-template-columns:1fr;gap:28px}

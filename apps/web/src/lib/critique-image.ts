@@ -6,13 +6,12 @@ export function checkCritiqueFile(file:File){
  if(file.size>30*1024*1024)throw Error('原图超过30MB，请先导出较小的版本。');
 }
 export async function compressCritiqueImage(file:File):Promise<Blob>{
- checkCritiqueFile(file);let source:ImageBitmap|HTMLImageElement;let url:string|undefined;
+ checkCritiqueFile(file);
+ const source=new Image(),url=URL.createObjectURL(file);
  try{
-  if(typeof createImageBitmap==='function')source=await createImageBitmap(file,{imageOrientation:'from-image'});
-  else {url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();source=img;}
- }catch{if(url)URL.revokeObjectURL(url);throw Error('图片无法解码，请换一张照片或重新导出。');}
- try{
-  const width=source instanceof HTMLImageElement?source.naturalWidth:source.width,height=source instanceof HTMLImageElement?source.naturalHeight:source.height;
+  source.src=url;
+  try{await source.decode();}catch{throw Error('图片无法解码，请换一张照片或重新导出。');}
+  const width=source.naturalWidth,height=source.naturalHeight;
   if(!width||!height||width*height>80_000_000)throw Error('图片尺寸过大或无效，请先缩小原图。');
   let scale=Math.min(1,1024/Math.max(width,height));
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)throw Error('浏览器暂不支持图片处理，请换一个浏览器试试。');
@@ -24,5 +23,5 @@ export async function compressCritiqueImage(file:File):Promise<Blob>{
    if(blob.type==='image/jpeg'&&blob.size<=MAX_CRITIQUE_BYTES){canvas.width=canvas.height=1;return blob;}
    scale*=Math.min(.85,Math.sqrt(MAX_CRITIQUE_BYTES/blob.size)*.94);
   }throw Error('这张图片仍然过大，请换一个较小的版本。');
- }finally{if('close' in source)source.close();if(url)URL.revokeObjectURL(url);}
+ }finally{URL.revokeObjectURL(url);}
 }

@@ -13,7 +13,7 @@
 .dial-line{position:relative;width:clamp(112px,14vw,226px);height:44px}
 .dial-marks{position:absolute;inset:0 10px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 .dial-marks i{width:0;position:relative}
-.dial-marks i::before{content:"";display:block;width:4px;height:4px;border-radius:50%;background:currentColor;translate:-50%;opacity:.8}
+.dial-marks i::before{content:"";display:block;width:4px;height:4px;border-radius:50%;background:currentColor;transform:translateX(-50%);opacity:.8}
 .dial-marks::before{content:"";position:absolute;inset:50% 0 auto;height:2px;transform:translateY(-50%);background-image:radial-gradient(circle,currentColor .7px,transparent 1px);background-size:6px 2px;opacity:.32}
 .dial-marker,.preview-frame::after{
  --mark:currentColor;--edge:5px;--weight:1.4px;
@@ -27,7 +27,7 @@
  linear-gradient(var(--mark),var(--mark)) right bottom/var(--weight) var(--edge);
  background-repeat:no-repeat;pointer-events:none;
 }
-.dial-marker{position:absolute;top:50%;left:var(--position,0%);width:19px;height:17px;translate:-50% -50%;color:var(--dial-focus);transition:left .14s ease-out}
+.dial-marker{position:absolute;top:50%;left:var(--position,0%);width:19px;height:17px;transform:translate(-50%,-50%);color:var(--dial-focus);transition:left .14s ease-out}
 .dial-line:active .dial-marker{transition:none}
 .dial-line input{position:absolute;inset:0;margin:0;width:100%;height:100%;appearance:none;opacity:0;cursor:ew-resize;touch-action:pan-y}
 .dial-line input::-webkit-slider-thumb{appearance:none;width:20px;height:44px}
@@ -40,7 +40,7 @@
 
 .book-scene{
  --scene-ink:#f4f0e2;--scene-muted:#c4c5b4;--scene-base:#202e29;
- position:fixed;inset:0;margin:0;width:100vw;height:100%;height:100dvh;max-width:none;max-height:none;
+ position:fixed;inset:0;margin:0;width:100vw;height:var(--viewport-height);max-width:none;max-height:none;
  border:0;padding:0;overflow:auto;overscroll-behavior:contain;background:var(--scene-base);color:var(--scene-ink);
  background-image:radial-gradient(ellipse at 50% 30%,#37463e 0%,transparent 74%);
 }
@@ -52,7 +52,7 @@
 .turning-book .book-board::after{
  content:"";position:absolute;inset:0;border-radius:inherit;transform:rotateY(180deg);backface-visibility:hidden;
  background:linear-gradient(90deg,#171e1452,transparent 7%),linear-gradient(#fffaeb1c,#fffaeb1c),var(--cloth);
- box-shadow:inset 0 0 0 1px #f9f1dd4d,inset 0 0 0 1.8cqw #21312715;
+ box-shadow:inset 0 0 0 1px #f9f1dd4d,inset 0 0 0 calc(1.8 * var(--book-unit)) #21312715;
 }
 .turning-book .turn-page{
  position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(90deg,#c0b5a0,#ede6d7 4%,#faf7ed 13%,#f3eddd);
@@ -65,7 +65,7 @@
 }
 .preview-stage{position:relative;display:grid;place-items:center;width:100%;isolation:isolate;overflow:clip;padding-block:14px}
 .preview-frame{
- --aspect:1.5;--max-photo-height:clamp(150px,calc(100dvh - 252px),760px);
+ --aspect:1.5;--max-photo-height:clamp(150px,calc(var(--viewport-height) - 252px),760px);
  position:relative;width:min(77vw,1190px,calc(var(--max-photo-height) * var(--aspect)));aspect-ratio:var(--aspect);
  user-select:none;touch-action:pan-y pinch-zoom;
 }
@@ -82,7 +82,7 @@
 .preview-lettering .preview-title{margin:0;font:500 clamp(28px,4.6vw,78px)/1.18 var(--serif-zh);letter-spacing:.055em;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 6px #15201a4d}
 .preview-title:lang(en){font-family:var(--serif);letter-spacing:-.01em}
 .preview-stage .preview-neighbour{
- position:absolute;top:50%;translate:0 -50%;height:65%;width:clamp(28px,5vw,100px);z-index:-1;border:0;
+ position:absolute;top:50%;transform:translateY(-50%);height:65%;width:clamp(28px,5vw,100px);z-index:-1;border:0;
  background:#25332c center/cover no-repeat;color:white;opacity:.52;transition:opacity .26s;
 }
 .preview-neighbour.previous{left:0}
@@ -110,7 +110,7 @@
 }
 @media(max-height:480px) and (orientation:landscape){
  .preview-layout{padding:14px 0}.preview-footer{gap:0;margin-top:0}
- .preview-frame{--max-photo-height:calc(100dvh - 179px)}
+ .preview-frame{--max-photo-height:calc(var(--viewport-height) - 179px)}
  .preview-lettering .preview-title{font-size:clamp(21px,3vw,34px)}
  .preview-lettering{padding-bottom:10px}
 }

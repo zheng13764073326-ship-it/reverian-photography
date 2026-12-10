@@ -29,7 +29,7 @@
 .darkroom-dimension-hints li+li::before{content:'·';padding-inline:16px;color:#a3aa9e}
 .darkroom-preview{margin:0}
 .darkroom-image{position:relative;overflow:hidden;background:var(--lab-soft);border-radius:10px;line-height:0}
-.darkroom-image img{display:block;width:100%;height:auto;max-height:min(650px,calc(100dvh - var(--header) - 190px));object-fit:contain}
+.darkroom-image img{display:block;width:100%;height:auto;max-height:min(650px,calc(var(--viewport-height) - var(--header) - 190px));object-fit:contain}
 .darkroom-scan{position:absolute;inset:0 0 auto;height:1px;pointer-events:none;background:rgba(244,230,176,.9);box-shadow:0 0 16px 3px rgba(244,230,176,.28);opacity:0}
 .darkroom[data-state='developing'] .darkroom-scan{opacity:1;animation:critique-scan 3.8s ease-in-out infinite alternate}
 @keyframes critique-scan{from{top:4%}to{top:96%}}
@@ -68,7 +68,7 @@
 .darkroom-error h3{margin:0 0 12px;font:500 22px/1.6 var(--lab-serif)}.darkroom-error p{font:400 15px/1.9 var(--sans);margin:0 0 20px}
 .darkroom-privacy{margin:28px 0 0;font:400 12px/1.9 var(--sans);color:#858c80;text-align:center}.darkroom-privacy a{text-underline-offset:3px}
 .darkroom[data-has-photo='true'] .darkroom-privacy{text-align:left}
-.darkroom-share{width:min(760px,calc(100% - 32px));max-height:90dvh;padding:0;border:1px solid var(--lab-line);border-radius:10px;background:#f4f3ee;color:#222;overflow:hidden}
+.darkroom-share{width:min(760px,calc(100% - 32px));max-height:calc(var(--viewport-height) * .9);padding:0;border:1px solid var(--lab-line);border-radius:10px;background:#f4f3ee;color:#222;overflow:hidden}
 .darkroom-share[open]{display:flex;flex-direction:column}.darkroom-share::backdrop{background:rgba(20,31,30,.7)}
 .darkroom-share>header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px;border-bottom:1px solid var(--lab-line);flex:none}.darkroom-share h2{font:500 20px/1.5 var(--lab-serif);margin:0}.darkroom-share>header button{font:400 14px/1.5 var(--sans);min-height:44px;padding:8px}
 .darkroom-share-hint{margin:0;padding:14px 22px;font:400 13px/1.8 var(--sans);color:#555;flex:none}
@@ -76,6 +76,6 @@
 .darkroom-share>footer{display:flex;flex-wrap:wrap;gap:10px;padding:14px 22px;border-top:1px solid var(--lab-line);flex:none}
 html.darkroom-sharing{overflow:hidden}
 @media(max-width:1000px) and (min-width:801px){.darkroom-workspace{gap:28px}.darkroom-dimensions{grid-template-columns:1fr}}
-@media(max-width:800px){.lab-page[data-active-tab='critique']{padding-top:calc(var(--header) + 20px)}.lab-page[data-active-tab='critique'] .lab-heading{margin-bottom:24px}.lab-page[data-active-tab='critique'] .lab-eyebrow{font-size:11px;margin-bottom:6px}.lab-page[data-active-tab='critique'] .lab-subtitle{font-size:14px}.darkroom-workspace{grid-template-columns:1fr;gap:28px}.darkroom-contact{position:static}.darkroom-drop{min-height:260px}.darkroom-tone{justify-content:center}.darkroom-image img{max-height:65dvh}.darkroom-developing{min-height:150px;padding:10px 0}.darkroom-verdict{font-size:23px}.darkroom-privacy{text-align:left}}
+@media(max-width:800px){.lab-page[data-active-tab='critique']{padding-top:calc(var(--header) + 20px)}.lab-page[data-active-tab='critique'] .lab-heading{margin-bottom:24px}.lab-page[data-active-tab='critique'] .lab-eyebrow{font-size:11px;margin-bottom:6px}.lab-page[data-active-tab='critique'] .lab-subtitle{font-size:14px}.darkroom-workspace{grid-template-columns:1fr;gap:28px}.darkroom-contact{position:static}.darkroom-drop{min-height:260px}.darkroom-tone{justify-content:center}.darkroom-image img{max-height:calc(var(--viewport-height) * .65)}.darkroom-developing{min-height:150px;padding:10px 0}.darkroom-verdict{font-size:23px}.darkroom-privacy{text-align:left}}
 @media(max-width:500px){.darkroom-tone{gap:10px}.darkroom-tone-switch button{padding-inline:12px}.darkroom-drop{padding:30px 15px;min-height:235px}.darkroom-drop strong{font-size:22px}.darkroom-drop>span{font-size:12px}.darkroom-dimension-hints{font-size:11px}.darkroom-dimension-hints li+li::before{padding-inline:8px}.darkroom-dimensions{grid-template-columns:1fr;gap:12px}.darkroom-dimension{padding:18px}.darkroom-privacy{font-size:12px}.darkroom-share>header,.darkroom-share-hint,.darkroom-share>footer{padding-inline:16px}}
 @media(prefers-reduced-motion:reduce){.darkroom-scan,.darkroom-progress-mark,.darkroom-report{animation:none!important}.darkroom[data-state='developing'] .darkroom-scan{top:50%;opacity:.45}.darkroom-drop,.darkroom-tone-switch button{transition:none}}

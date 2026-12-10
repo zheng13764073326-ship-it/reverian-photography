@@ -141,7 +141,7 @@ body.is-collection {
   .collection-wild .collection-heading {gap:12px}
   .collection-wild .collection-intro > p:first-child {margin:0}
   .collection-wild .collection-intro > p[lang] {display:none}
-  .collection-wild .collection-filters {gap:0;width:100%;justify-content:space-between}
+  .collection-wild .collection-filters {gap:8px;width:100%;justify-content:space-between;overflow-x:auto;padding-bottom:2px}
   .collection-wild .collection-filters button {font-size:clamp(14px,3.8vw,16px);letter-spacing:.02em;gap:5px;padding:13px 0}
   .collection-wild .filter-total {font-size:10px}
   .wild-plate .species-label {padding-top:12px}

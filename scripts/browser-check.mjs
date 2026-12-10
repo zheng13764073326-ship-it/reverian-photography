@@ -189,6 +189,21 @@ try {
       await pause(180);
     }
     if (mobile) {
+      await evaluate("document.querySelector('#albums .shelf-book:last-child').click()");
+      await evaluate("document.querySelector('.book-scene .preview-image').decode()");
+      await check(`(() => {
+        const dialog = document.querySelector('.book-scene');
+        const frame = dialog.querySelector('.preview-frame');
+        const image = frame.querySelector('img');
+        const link = dialog.querySelector('.preview-enter');
+        return dialog.open && frame.clientWidth > document.documentElement.clientWidth / 2 &&
+          frame.clientHeight > 100 && image.naturalWidth > 0 &&
+          link.pathname === document.querySelector('#albums .shelf-book:last-child').pathname;
+      })()`, "mobile: last photobook opens with a visible cover and the correct album link");
+      await evaluate("document.querySelector('.preview-close').click()");
+      for (let i = 0; i < 60 && await evaluate("document.querySelector('.book-scene').open"); i++)
+        await pause(50);
+      await evaluate("window.scrollTo(0, 0)");
       await evaluate("document.querySelector('.menu-toggle').click()");
       await check(
         "document.querySelector('.menu-toggle').getAttribute('aria-expanded')==='true' && document.querySelector('main').inert",

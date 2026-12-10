@@ -106,6 +106,8 @@ const isPortraitPair=(spread:typeof spreads[number])=>spread.layout==='pair'&&sp
  .album-title-block{min-width:0}.album-english{font:15px/1.7 var(--sans);letter-spacing:.12em;color:var(--muted);margin:18px 0 0}
  .album-subtitle-zh{font-family:var(--serif-zh);font-size:19px;font-style:italic;letter-spacing:.06em}
  .album-city{display:block;font-size:clamp(54px,6vw,86px);line-height:1.1;letter-spacing:.16em}
+ .album-city:lang(en){letter-spacing:.025em;overflow-wrap:anywhere}
+ @media(max-width:480px){.album-city:lang(en){font-size:clamp(36px,12vw,54px)}}
  .album-subtitle{display:block;font-family:var(--serif-zh);font-variant-numeric:lining-nums;font-size:clamp(22px,2.1vw,30px);margin-top:14px;letter-spacing:.16em}
  .album-edition{text-align:right;letter-spacing:.1em;flex-shrink:0}
  .album-edition p{margin:4px 0}.album-edition span{padding:0 8px}
