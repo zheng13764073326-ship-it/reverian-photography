@@ -863,7 +863,8 @@ function createWinterSky(canvas) {
     ratio=min(devicePixelRatio||1,renderer.accelerated?1.8:1.35);
     for(const c of [canvas,renderer.canvas,$("weather")]){c.width=Math.round(w*ratio);c.height=Math.round(h*ratio);}
     const topSpace=small?hero.querySelector(".tree-intro").offsetHeight+14:0;
-    const room=h-topSpace-49;
+    // A transiently short stage must still supply a positive radius to Canvas.
+    const room=max(1,h-topSpace-49);
     treeH=min(room*.80,(small?w*.98:w*.68));homeX=w*(small?.50:.585);
     homeY=topSpace+(room-treeH)*.49+treeH*.51;
     cloudX=w*.50;cloudY=(h-40)*.49;galaxyW=w*.55;galaxyH=(h-45)*.63;
