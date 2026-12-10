@@ -16,7 +16,7 @@
   align-items: start;
 }
 .wm-import { grid-area: upload; display: grid; gap: 8px; }
-.wm-import span, .wm-preview figcaption span, #wm-status { color: #66685f; font: 13px/1.55 var(--sans); }
+.wm-preview figcaption span, #wm-status { color: #66685f; font: 13px/1.55 var(--sans); }
 .wm button { min-height: 44px; padding: 8px 16px; border-radius: 5px; font: 500 15px/1.5 var(--sans); }
 #wm-pick { justify-self: start; color: var(--action); border: 1px solid currentColor; }
 #wm-save { margin-inline-start: auto; color: var(--action-on); background: var(--action); }

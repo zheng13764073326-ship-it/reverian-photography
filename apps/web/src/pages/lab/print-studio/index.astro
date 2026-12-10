@@ -16,7 +16,6 @@ const exposure = [['focal','焦距','mm'],['aperture','光圈','f/'],['shutter',
    <section class="wm-import" aria-label="导入照片">
     <input id="wm-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic,.heif,image/heic,image/heif" hidden />
     <button type="button" id="wm-pick">选择照片</button>
-    <span>JPG、PNG、WebP · HEIC 取决于浏览器支持 · 在本机处理</span>
     <p id="wm-status" role="status" aria-live="polite"></p>
    </section>
    <figure class="wm-preview">
@@ -32,7 +31,7 @@ const exposure = [['focal','焦距','mm'],['aperture','光圈','f/'],['shutter',
    </figure>
    <section class="wm-settings" aria-label="水印设置">
     <div class="wm-shortcuts" role="group" aria-label="常用底栏样式">
-     {Object.entries({auto:"自动",sony:"Sony",fuji:"Fujifilm",leica:"Leica",hasselblad:"Hasselblad"}).map(([id,label])=><button type="button" data-wm-frame={id} aria-pressed={id==="auto"?"true":"false"}>{label}</button>)}
+     {Object.entries({sony:"索尼",nikon:"尼康",canon:"佳能"}).map(([id,label])=><button type="button" data-wm-frame={id} aria-pressed="false">{label}</button>)}
     </div>
     <label class="wm-field"><span>底栏样式</span><select id="wm-frame">
      <option value="auto">自动匹配照片（EXIF）</option>
