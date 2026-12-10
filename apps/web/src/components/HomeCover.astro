@@ -76,7 +76,8 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
  }
 </script>
 <style is:global>
- .editorial-cover{height:100vh;height:100svh;min-height:0;background:var(--night);color:#f5f0df;isolation:isolate;touch-action:pan-y pinch-zoom}
+ .editorial-cover{--cover-vh:1vh;height:calc(100 * var(--cover-vh));min-height:0;background:var(--night);color:#f5f0df;isolation:isolate;touch-action:pan-y pinch-zoom}
+ @supports (height:100svh){.editorial-cover{--cover-vh:1svh}}
  .editorial-cover :is(.cover-layer,.cover-scene,.cover-focus,.cover-picture,.cover-shade){position:absolute;inset:0;pointer-events:none}
  .cover-scene{overflow:hidden;background:#1e302a}
  /* Let the photograph show through the two rounded corners as the paper rises. */
@@ -101,8 +102,8 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
  .cover-layer{overflow:hidden}
  .cover-layer[data-preparing]{visibility:hidden}
  .cover-shade{background:linear-gradient(90deg,rgb(7 18 12 / var(--shade)),transparent 72%),linear-gradient(180deg,#07100c99,transparent 23%,transparent 55%,#07100c44)}
- .editorial-cover .home-identity{z-index:1;inset:auto 40px clamp(64px,9svh,116px) max(40px,calc((100% - 1200px)/2));max-width:720px;text-align:left;text-shadow:none;pointer-events:none}
- .cover-controls{position:absolute;z-index:2;right:max(40px,calc((100% - 1200px)/2));bottom:clamp(64px,9svh,116px);display:flex;align-items:center;gap:4px;color:#fffaf0}
+ .editorial-cover .home-identity{z-index:1;left:max(40px,calc((100% - 1200px)/2));right:40px;bottom:clamp(64px,9 * var(--cover-vh),116px);max-width:720px;text-align:left;text-shadow:none;pointer-events:none}
+ .cover-controls{position:absolute;z-index:2;right:max(40px,calc((100% - 1200px)/2));bottom:clamp(64px,9 * var(--cover-vh),116px);display:flex;align-items:center;gap:4px;color:#fffaf0}
  .cover-controls[hidden]{display:none}
  .cover-controls .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  .cover-controls button{display:grid;place-items:center;width:44px;height:44px;padding:0;color:inherit;border-radius:50%;transition:background-color .2s}
@@ -117,7 +118,7 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
  @media(max-width:800px){.cover-controls{right:max(20px,env(safe-area-inset-right,0px));gap:1px}}
  @media(max-width:800px) and (orientation:portrait){.cover-controls{bottom:calc(6px + env(safe-area-inset-bottom,0px))}}
  @media(max-width:480px) and (orientation:portrait){.editorial-cover .cover-controls{right:max(16px,env(safe-area-inset-right,0px))}}
- @media(max-height:539px) and (orientation:landscape){.cover-controls{bottom:clamp(53px,442px - 100svh,69px)}}
+ @media(max-height:539px) and (orientation:landscape){.cover-controls{bottom:clamp(53px,442px - 100 * var(--cover-vh),69px)}}
  @media(prefers-reduced-motion:reduce){.cover-controls button,.cover-marks i{transition:none}}
  @media(prefers-reduced-motion:no-preference){
   .cover-focus{animation:cover-drift var(--cover-drift) ease-in-out both paused}
@@ -145,7 +146,7 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
   @media(min-aspect-ratio: 9/16){.cover-layer[data-full-road] .cover-picture{height:100%;mask:none}.cover-layer[data-full-road] .hero-photo{object-fit:cover}}
   .cover-shade{background:linear-gradient(180deg,#08130d8c,transparent 24%,rgb(6 17 10 / calc(var(--shade) + .08)) 77%,#08130d59)}
   /* Anchor the whole title group near the lower edge, independent of phone height. */
-  .editorial-cover .home-identity{inset:auto 24px calc(clamp(60px,7.5svh,84px) + env(safe-area-inset-bottom,0px));max-width:none}
+  .editorial-cover .home-identity{left:24px;right:24px;bottom:calc(clamp(60px,7.5 * var(--cover-vh),84px) + env(safe-area-inset-bottom,0px));max-width:none}
   .editorial-cover .cover-eyebrow{font-size:11px;letter-spacing:.22em;margin-bottom:14px}
   .editorial-cover .home-identity h1{font-size:clamp(76px,24vw,152px);line-height:.95;letter-spacing:-.045em}
   .cover-note{margin-top:22px;max-width:360px}
@@ -156,7 +157,7 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
  @media(max-height:539px) and (orientation:landscape){
   .editorial-cover{min-height:426px}
 
-  .editorial-cover .home-identity{inset:auto 32px clamp(53px,442px - 100svh,69px);max-width:600px}
+  .editorial-cover .home-identity{left:32px;right:32px;bottom:clamp(53px,442px - 100 * var(--cover-vh),69px);max-width:600px}
   .editorial-cover .home-identity h1{font-size:88px}
   .editorial-cover .cover-eyebrow{font-size:11px;margin-bottom:8px}
   .cover-note{margin-top:12px}
