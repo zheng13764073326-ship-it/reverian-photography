@@ -8,21 +8,25 @@ const guide = guides[0];
 const tools = [
   {
     title: '摄影排版室', href: '/lab/print-studio/',
+    artwork: 'print-studio', summary: '选画框、排参数，导出你的作品。',
     description: '为作品选择画框，排好相机、镜头和拍摄参数，再把完成的照片导出。',
     detail: '画框与参数排版', icon: 'M3 4h18v16H3zM6 7h12v7H6zM6 17h5m4 0h3',
   },
   {
     title: '火烧云预测', href: '/lab/?tab=sunset', tab: 'sunset',
+    artwork: 'sunset', summary: '看看未来三天，哪一场霞光值得等。',
     description: '查看城市未来三天的云层、降水和太阳方位，挑一个出门等霞光的时刻。',
     detail: '朝霞与晚霞', icon: 'M2 16h20M5 20h14M7 16a5 5 0 0 1 10 0M12 3v3M4 8l2 2m12 0 2-2',
   },
   {
     title: 'AI 提示词库', href: '/lab/ai-prompts/', tab: 'ai',
+    artwork: 'ai-prompts', summary: '对照原片与成片，找到想试的提示词。',
     description: '对照原片和两组创作成片，找到喜欢的风格，复制提示词用自己的照片试试。',
     detail: '原片与成片对照', icon: 'M8 4H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 15v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M12 7c0 3-2 5-5 5 3 0 5 2 5 5 0-3 2-5 5-5-3 0-5-2-5-5z',
   },
   {
     title: 'AI 评片', href: '/lab/?tab=critique', tab: 'critique',
+    artwork: 'critique', summary: '从构图、光影和色彩读一张照片。',
     description: '上传一张照片，看看构图、光影和色彩如何影响画面，再决定下一步怎么调整。',
     detail: '画面分析与调整建议', icon: 'M3 4v16h18M7 15v-4m4 4V7m4 8v-6m4 6v-3',
   },
@@ -35,14 +39,14 @@ const tools = [
   </div>
   <p class="tools-topics">选机 · 计划 · 创作 · 后期</p>
 </header>
-<div class="tool-grid">
+<div class:list={['tool-grid', {'home-tool-grid': home}]}>
   <article class="tool-card camera-card" id="guide-card-camera">
-    <span class="tool-icon" aria-hidden="true">
+    {home ? <img class="tool-artwork" src="/images/tool-icons/camera-guide.webp" alt="相机选购指南" aria-hidden="true" width="480" height="480" loading="lazy" decoding="async"/> : <span class="tool-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zm9 1v14"/></svg>
-    </span>
+    </span>}
     <div class="tool-copy">
       <CardHeading>相机选购指南</CardHeading>
-      <p>了解画幅与镜头系统，或按预算和拍摄题材，挑出适合自己的三套器材。</p>
+      <p>{home ? '按预算和拍摄习惯，挑一套合适的相机。' : '了解画幅与镜头系统，或按预算和拍摄题材，挑出适合自己的三套器材。'}</p>
     </div>
     <div class="camera-actions">
       <a href={guide.href}><span>阅读指南</span><span aria-hidden="true">↗</span></a>
@@ -51,15 +55,15 @@ const tools = [
   </article>
   {tools.map(tool => (
     <a class="tool-card" href={tool.href} data-lab-link={tool.tab} data-lab-label={tool.title}>
-      <span class="tool-icon" aria-hidden="true">
+      {home ? <img class="tool-artwork" src={'/images/tool-icons/' + tool.artwork + '.webp'} alt={tool.title} aria-hidden="true" width="480" height="480" loading="lazy" decoding="async"/> : <span class="tool-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"><path d={tool.icon}/></svg>
-      </span>
+      </span>}
       <div class="tool-copy">
         <CardHeading>{tool.title}</CardHeading>
-        <p>{tool.description}</p>
-        <span class="tool-detail">{tool.detail}</span>
+        <p>{home ? tool.summary : tool.description}</p>
+        {!home && <span class="tool-detail">{tool.detail}</span>}
       </div>
-      <svg class="tool-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+      {!home && <svg class="tool-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>}
     </a>
   ))}
 </div>
@@ -90,4 +94,70 @@ const tools = [
   @media (max-width:900px) { .camera-card { grid-template-columns:auto minmax(0,1fr); align-items:start; } .camera-actions { grid-column:2; } }
   @media (max-width:400px) { .tool-card { padding:18px 15px; gap:12px; } .tool-icon { width:37px; } .tool-arrow { width:17px; } }
   @media (prefers-reduced-motion:reduce) { .tool-arrow { transition:none; } .tool-card:hover .tool-arrow { transform:none; } }
+
+  .home-tool-grid {
+    display:grid;
+    grid-template-columns:repeat(10,minmax(0,1fr));
+    gap:clamp(28px,4vw,56px) clamp(14px,1.7vw,28px);
+    padding-block:clamp(10px,1.8vw,24px) 8px;
+  }
+  .home-tool-grid .tool-card {
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    grid-column:span 2;
+    gap:0;
+    padding:4px 0;
+    border:0;
+    background:transparent;
+    text-align:center;
+  }
+  .tool-artwork {
+    display:block;
+    width:min(84%,200px);
+    height:auto;
+    aspect-ratio:1;
+    margin:0 auto clamp(16px,1.7vw,25px);
+    filter:drop-shadow(0 5px 6px rgb(39 44 47 / .09));
+  }
+  .home-tool-grid .tool-copy {align-items:center}
+  .home-tool-grid .tool-copy h3 {
+    margin:0;
+    font:500 clamp(18px,1.6vw,25px)/1.35 var(--serif-zh);
+    text-wrap:balance;
+  }
+  .home-tool-grid .tool-copy p {
+    max-width:26ch;
+    margin:8px auto 0;
+    font-size:clamp(13px,1.05vw,15px);
+    line-height:1.65;
+    text-wrap:balance;
+  }
+  .home-tool-grid .camera-actions {justify-content:center;gap:0 12px;margin-top:5px}
+  .home-tool-grid .camera-actions a {min-height:40px;gap:.25em;font:500 .8rem/1.4 var(--sans)}
+  .home-tool-grid .camera-actions a:first-child::after {content:"";position:absolute;inset:0;border-radius:7px}
+  .home-tool-grid .camera-actions a:last-child {position:relative}
+  .home-tool-grid .camera-actions a:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+  @media (max-width:1023px) {
+    .home-tool-grid {grid-template-columns:repeat(6,minmax(0,1fr))}
+    .home-tool-grid .tool-card:nth-child(4) {grid-column:2 / span 2}
+  }
+  @media (max-width:639px) {
+    .home-heading {display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:20px}
+    .home-heading .tools-topics {margin:0;font-size:.8rem}
+    .home-tool-grid {grid-template-columns:repeat(4,minmax(0,1fr));row-gap:28px}
+    .home-tool-grid .tool-card:nth-child(4) {grid-column:span 2}
+    .home-tool-grid .tool-card:last-child {grid-column:2 / span 2}
+    .tool-artwork {width:min(82%,150px);margin-bottom:14px}
+    .home-tool-grid .camera-actions {gap:0 8px}
+    .home-tool-grid .camera-actions a {min-height:44px}
+  }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .tool-artwork {transition:transform .24s ease}
+    .home-tool-grid .tool-card:hover .tool-artwork {transform:translateY(-4px)}
+  }
+  @media (hover:hover) {
+    .home-tool-grid .tool-card:hover h3 {color:var(--accent)}
+  }
 </style>
