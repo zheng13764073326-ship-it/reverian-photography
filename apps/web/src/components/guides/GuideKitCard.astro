@@ -1,0 +1,18 @@
+---
+import type {GuideCard} from '../../data/camera-guide-cards';
+interface Props {card:GuideCard}
+const {card}=Astro.props;
+---
+<article class:list={['cg-kit',{'cg-kit-text':!card.image}]} data-model={card.model} data-offer={card.kit} data-condition-value={card.condition} data-evf-value={String(card.evf)}>
+ {card.image && <figure>
+   <img src={card.image} alt={card.depicted || card.name} width="400" height="260" loading="lazy" decoding="async"/>
+   {card.depicted && <figcaption><span>图示型号</span> · <span>{card.depicted}</span></figcaption>}
+ </figure>}
+ <div class="cg-kit-copy">
+   <p class="cg-kit-meta"><span>{card.condition==='used'?'二手':'全新'}</span>{card.bodyOnly && <span>单机身参考</span>}</p>
+   <h3>{card.name}</h3>
+   <p class="cg-kit-bundle">{card.bundle}</p>
+   <p>{card.benefit}</p>
+   {card.caution && <p class="cg-small">{card.caution}</p>}
+ </div>
+</article>

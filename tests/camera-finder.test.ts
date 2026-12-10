@@ -78,7 +78,7 @@ test('guide assets and model ids are valid across all device types',()=>{
     if(c.bodyType==='action'||c.bodyType==='gimbal'){
       assert.equal(c.lensType,'fixed');
       assert.equal(c.hasEVF,false);
-      assert.match(readFileSync(path,'utf8'),/viewBox="0 0 800 600"/);
+      assert.equal(readFileSync(path).toString('ascii',8,12),'WEBP');
     }
   }
 });

@@ -2141,7 +2141,7 @@
       "lensType": "fixed",
       "bodyType": "gimbal",
       "hasEVF": false,
-      "image": "/images/cameras/dji-pocket-3.svg",
+      "image": "/images/cameras/dji-pocket-3.webp",
       "placements": [
         {
           "budgetTier": "1k-3k",
@@ -2167,7 +2167,7 @@
       "lensType": "fixed",
       "bodyType": "gimbal",
       "hasEVF": false,
-      "image": "/images/cameras/dji-pocket-4.svg",
+      "image": "/images/cameras/dji-pocket-4.webp",
       "placements": [
         {
           "budgetTier": "1k-3k",
@@ -2193,7 +2193,7 @@
       "lensType": "fixed",
       "bodyType": "action",
       "hasEVF": false,
-      "image": "/images/cameras/dji-action-5-pro.svg",
+      "image": "/images/cameras/dji-action-5-pro.webp",
       "placements": [
         {
           "budgetTier": "1k-3k",
@@ -2211,7 +2211,7 @@
       "lensType": "fixed",
       "bodyType": "action",
       "hasEVF": false,
-      "image": "/images/cameras/gopro-hero13.svg",
+      "image": "/images/cameras/gopro-hero13.webp",
       "placements": [
         {
           "budgetTier": "1k-3k",
@@ -2229,7 +2229,7 @@
       "lensType": "fixed",
       "bodyType": "action",
       "hasEVF": false,
-      "image": "/images/cameras/insta360-ace-pro-2.svg",
+      "image": "/images/cameras/insta360-ace-pro-2.webp",
       "placements": [
         {
           "budgetTier": "1k-3k",

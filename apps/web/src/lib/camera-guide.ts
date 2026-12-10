@@ -1,4 +1,4 @@
-import {kits} from '../data/camera-kits';
+import {localizedText} from './localized-text';
 import {recommendCamera, type Answers} from './camera-finder';
 
 export function setupCameraGuide(root:HTMLElement){
@@ -13,160 +13,113 @@ export function setupCameraGuide(root:HTMLElement){
   retry.addEventListener('click',()=>{retry.disabled=true;retry.textContent='正在加载…';img.loading='eager';img.src=img.dataset.photoSrc+'&retry='+Date.now()});
   if(img.complete&&img.naturalWidth===0)failed();
  });
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- function revealInStrip(item:HTMLElement,strip:HTMLElement){const left=item.getBoundingClientRect().left-strip.getBoundingClientRect().left;if(left<0)strip.scrollLeft+=left-8;else if(left+item.offsetWidth>strip.clientWidth)strip.scrollLeft+=left+item.offsetWidth-strip.clientWidth+8;}
  const sensorControls=all<HTMLElement>('[data-sensor]');
  function selectSensor(id:string){sensorControls.forEach(el=>{const selected=el.dataset.sensor===id;el.classList.toggle('is-active',selected);el.setAttribute('aria-pressed',String(selected));});all<HTMLElement>('[data-sensor-panel]').forEach(p=>p.hidden=p.dataset.sensorPanel!==id);}
  sensorControls.forEach(el=>{el.addEventListener('click',()=>selectSensor(el.dataset.sensor!));el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&el.tagName.toLowerCase()==='rect')selectSensor(el.dataset.sensor!)});el.addEventListener('keydown',e=>{if(el.tagName.toLowerCase()==='rect'&&['Enter',' '].includes(e.key)){e.preventDefault();selectSensor(el.dataset.sensor!)}});});
  const genreTabs=all<HTMLButtonElement>('[data-genre]');
  function selectGenre(id:string){genreTabs.forEach(t=>{const active=t.dataset.genre===id;t.setAttribute('aria-selected',String(active));t.tabIndex=active?0:-1});all<HTMLElement>('[data-genre-panel]').forEach(p=>p.hidden=p.dataset.genrePanel!==id);}
  genreTabs.forEach((tab,i)=>{tab.addEventListener('click',()=>selectGenre(tab.dataset.genre!));tab.addEventListener('keydown',e=>{let n:number;if(e.key==='ArrowRight')n=(i+1)%genreTabs.length;else if(e.key==='ArrowLeft')n=(i-1+genreTabs.length)%genreTabs.length;else if(e.key==='Home')n=0;else if(e.key==='End')n=genreTabs.length-1;else return;e.preventDefault();selectGenre(genreTabs[n].dataset.genre!);genreTabs[n].focus();});});
- let tier='1k-3k',condition='all';
- const panels=all<HTMLElement>('[data-budget-panel]'),conditions=all<HTMLButtonElement>('[data-condition]');
- const evf=root.querySelector<HTMLInputElement>('[data-evf]')!;
- const countLabel=root.querySelector<HTMLElement>('[data-camera-count]')!;
- function filter(){
-  const models=new Set<string>();
-  for(const panel of panels){
-   panel.hidden=panel.dataset.budgetPanel!==tier;
-   if(panel.hidden)continue;
-   for(const card of panel.querySelectorAll<HTMLElement>('[data-camera-card]')){
-    card.hidden=(condition!=='all' && card.dataset.conditionValue!==condition) || (evf.checked && card.dataset.hasEvf!=='true');
-    if(!card.hidden)models.add(card.dataset.cameraId!);
+
+ const views = all<HTMLElement>('[data-view]');
+ const panels = all<HTMLElement>('[data-budget-panel]');
+ const budgetLinks = all<HTMLAnchorElement>('[data-budget-link]');
+ const conditions = all<HTMLButtonElement>('[data-condition]');
+ const evf = root.querySelector<HTMLInputElement>('[data-evf]')!;
+ const choices = all<HTMLInputElement>('[data-answer]');
+ const jump = root.querySelector<HTMLAnchorElement>('[data-finder-jump]')!;
+ const cards = new Map(panels.map(panel => [panel, [...panel.querySelectorAll<HTMLElement>('[data-model]')]]));
+ const offers = new Map([...cards.values()].flat().filter(card=>card.dataset.offer).map(card=>[card.dataset.offer!,card]));
+ let tier = '1k-3k';
+ let condition = 'all';
+ let preferred: string[] = [];
+
+ function showBudget() {
+   const panel = panels.find(el => el.dataset.budgetPanel===tier)!;
+   panels.forEach(el => el.hidden = el!==panel);
+   budgetLinks.forEach(link => {
+     if (link.dataset.budgetLink===tier) link.setAttribute('aria-current','true');
+     else link.removeAttribute('aria-current');
+   });
+   conditions.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.condition===condition)));
+   const allCards = cards.get(panel)!;
+   const ranked = [...new Set([...preferred.map(id=>offers.get(id)).filter((card):card is HTMLElement=>!!card && allCards.includes(card)), ...allCards])];
+   const featured = new Set<string>();
+   const groups = {
+     featured: panel.querySelector('[data-featured]')!, featuredText: panel.querySelector('[data-featured-text]')!,
+     extra: panel.querySelector('[data-extra]')!, extraText: panel.querySelector('[data-extra-text]')!,
+   };
+   let extra = 0;
+   for (const card of ranked) {
+     card.hidden = (condition!=='all' && card.dataset.conditionValue!==condition) || (evf.checked && card.dataset.evfValue!=='true');
+     if (card.hidden) continue;
+     const model = card.dataset.model!;
+     const main = featured.size<3 && !featured.has(model);
+     if (main) featured.add(model);
+     else extra++;
+     const text = card.classList.contains('cg-kit-text');
+     const destination = main ? (text ? groups.featuredText : groups.featured) : (text ? groups.extraText : groups.extra);
+     destination.append(card);
    }
-   const more=panel.querySelector<HTMLElement>('[data-more-bodies]');
-   if(more)more.hidden=!more.querySelector('[data-camera-card]:not([hidden])');
-   const empty=panel.querySelector<HTMLElement>('[data-empty]');
-   if(empty)empty.hidden=models.size>0;
-  }
-  conditions.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.condition===condition)));
-  countLabel.textContent=`${models.size} 款`;
+   const more = panel.querySelector<HTMLDetailsElement>('[data-more]')!;
+   more.hidden = extra===0;
+   more.open = false;
+   panel.querySelector('[data-more-count]')!.textContent = String(extra);
+   panel.querySelector<HTMLElement>('[data-empty]')!.hidden = featured.size>0;
  }
- function selectTier(id:string){
-  if(!panels.some(p=>p.dataset.budgetPanel===id))return;
-  tier=id;
-  for(const link of all<HTMLAnchorElement>('[data-budget-link]')){
-   if(link.dataset.budgetLink===id){
-    link.setAttribute('aria-current','true');
-    if(link.parentElement?.classList.contains('cg-budget-tabs'))revealInStrip(link,link.parentElement);
-   }else link.removeAttribute('aria-current');
-  }
-  filter();
+
+ function updateFinder(animate = false) {
+   const result = recommendCamera(choices.filter(input=>input.checked).map(input=>input.value) as Answers);
+   const picks = root.querySelector<HTMLElement>('[data-finder-models]')!;
+   picks.replaceChildren(...result.kits.map(id=>offers.get(id)!.cloneNode(true) as HTMLElement));
+   for (const card of picks.children) card.removeAttribute('hidden');
+   root.querySelector('[data-finder-type]')!.textContent = localizedText(result.type);
+   root.querySelector('[data-finder-reason]')!.textContent = localizedText(result.reason);
+   root.querySelector('[data-finder-caution]')!.textContent = localizedText(result.caution);
+   jump.hash = 'budget-'+result.tier;
+   preferred = result.kits;
+   if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+     picks.animate([{opacity:.48,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});
+   }
  }
- function fromHash(){resetOrder();let id=location.hash.slice(1);try{id=decodeURIComponent(id);}catch{return;}if(id.startsWith('budget-'))selectTier(id.slice(7));}
- const answers=all<HTMLSelectElement>('[data-answer]');
- let recommendations:HTMLElement[]=[];
- let restoreOrder:(()=>void)|undefined;
- function resetOrder(){
-  restoreOrder?.();
-  restoreOrder=undefined;
+
+ function renderLocation() {
+   const id = location.hash.slice(1);
+   const target = document.getElementById(id);
+   const budgetTier = panels.find(el=>el.id===id)?.dataset.budgetPanel;
+   if (budgetTier) tier = budgetTier;
+   const view = target?.closest<HTMLElement>('[data-view]')?.id || (id==='my-camera-story'?'basics':'finder');
+   views.forEach(el=>el.hidden=el.id!==view);
+   for (const link of all<HTMLAnchorElement>('[data-view-link]')) {
+     if (link.dataset.viewLink===view) link.setAttribute('aria-current','page');
+     else link.removeAttribute('aria-current');
+   }
+   if (view==='budget') showBudget();
+   const chapter=target?.closest<HTMLDetailsElement>('details');
+   if (chapter) chapter.open=true;
+   if (target?.matches('[data-genre-panel]')) selectGenre(id);
  }
- const jump=root.querySelector<HTMLAnchorElement>('[data-finder-jump]')!;
- function updateFinder(){
-  const result=recommendCamera(answers.map(field=>field.value) as Answers);
-  const tierLink=root.querySelector<HTMLAnchorElement>(`.cg-budget-tabs [data-budget-link="${result.tier}"]`)!;
-  const panel=panels.find(p=>p.dataset.budgetPanel===result.tier)!;
-  recommendations=result.kits.map(id=>panel.querySelector<HTMLElement>(`[data-kit-id="${id}"]`)!);
-  root.querySelector('[data-finder-type]')!.textContent=result.type;
-  const rows=result.kits.map((id,index)=>{
-   const kit=kits[id];
-   const row=document.createElement('li');
-   row.dataset.model=kit.model;
-   row.dataset.offer=id;
-   const name=document.createElement('strong');
-   name.textContent=recommendations[index].querySelector('h4')!.textContent;
-   const detail=document.createElement('small');
-   detail.textContent=(kit.condition==='used'?'二手':'全新')+' · '+kit.bundle;
-   row.append(name,detail);
-   return row;
-  });
-  root.querySelector('[data-finder-models]')!.replaceChildren(...rows);
-  root.querySelector('[data-finder-reason]')!.textContent=result.reason;
-  root.querySelector('[data-finder-caution]')!.textContent='留意 · '+result.caution;
-  jump.href=tierLink.hash;
-  jump.textContent='查看 '+tierLink.textContent+' 档 ↓';
+
+ choices.forEach(input=>input.addEventListener('change',()=>updateFinder(true)));
+ conditions.forEach(button=>button.addEventListener('click',()=>{condition=button.dataset.condition!;preferred=[];showBudget()}));
+ evf.addEventListener('change',()=>{preferred=[];showBudget()});
+ for (const link of all<HTMLAnchorElement>('[data-view-link],[data-budget-link],[data-finder-jump]')) {
+   link.addEventListener('click',event=>{
+     if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+     event.preventDefault();
+     if (link===jump) {condition='all';evf.checked=false;updateFinder()}
+     else preferred=[];
+     if (location.hash!==link.hash) history.pushState(null,'',link.hash);
+     renderLocation();
+     if (link===jump) {
+       const active=budgetLinks.find(item=>item.dataset.budgetLink===tier)!;
+       active.focus({preventScroll:true});
+       root.querySelector('.cg-views')!.scrollIntoView({block:'start'});
+     }
+   });
  }
- answers.forEach(field=>field.addEventListener('change',()=>{resetOrder();updateFinder();selectTier(jump.hash.slice('#budget-'.length))}));
+ window.addEventListener('hashchange',renderLocation);
+ window.addEventListener('pageshow',()=>{updateFinder();renderLocation()});
  updateFinder();
- window.addEventListener('pageshow',updateFinder);
- all<HTMLAnchorElement>('[data-budget-link],[data-finder-jump]').forEach(link=>link.addEventListener('click',event=>{
-  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-  event.preventDefault();
-  resetOrder();
-  if(link===jump){
-   condition='all';
-   evf.checked=false;
-   // Keep reading and keyboard order aligned with the first visible cards.
-   const grid=recommendations[0]?.parentElement;
-   if(grid){
-    const original=[...grid.children];
-    grid.prepend(...recommendations);
-    restoreOrder=()=>grid.append(...original);
-   }
-  }
-  selectTier(link.hash.slice('#budget-'.length));
-  if(location.hash!==link.hash)history.pushState(null,'',link.hash);
-  const destination=link.closest('.cg-subnav')?root.querySelector<HTMLElement>('#budget'):root.querySelector<HTMLElement>('.cg-budget-tabs');
-  if(link===jump)destination?.querySelector<HTMLAnchorElement>('[aria-current]')?.focus({preventScroll:true});
-  destination?.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
- }));
- conditions.forEach(b=>b.addEventListener('click',()=>{condition=b.dataset.condition!;filter()}));evf.addEventListener('change',filter);
- window.addEventListener('hashchange',fromHash);window.addEventListener('popstate',fromHash);fromHash();filter();
- if(location.hash.startsWith('#budget-'))requestAnimationFrame(()=>root.querySelector('#budget')?.scrollIntoView({block:'start',behavior:'instant'}));
- const header = document.querySelector<HTMLElement>('.site-header');
- const toc = root.querySelector<HTMLElement>('.cg-toc')!;
- const chapters = all<HTMLElement>('.cg-section');
- const links = all<HTMLAnchorElement>('[data-chapter-link]');
- const progress = root.querySelector<HTMLElement>('[data-reading-progress]')!;
- let activationLine = 0;
- let lastChapter = '';
- let queued = false;
-
- function updateChapter() {
-  queued = false;
-  const end = Math.max(1, root.offsetTop + root.offsetHeight - innerHeight);
-  progress.style.transform = `scaleX(${Math.min(1, Math.max(0, scrollY / end))})`;
-
-  let active = chapters[0];
-  for (const chapter of chapters) {
-   if (chapter.getBoundingClientRect().top > activationLine) break;
-   active = chapter;
-  }
-  if (active.id === lastChapter) return;
-  lastChapter = active.id;
-  for (const link of links) {
-   if (link.dataset.chapterLink === active.id) {
-    link.setAttribute('aria-current', 'location');
-    if (toc.scrollWidth > toc.clientWidth) revealInStrip(link, toc);
-   } else {
-    link.removeAttribute('aria-current');
-   }
-  }
- }
-
- function schedule() {
-  if (!queued) {
-   queued = true;
-   requestAnimationFrame(updateChapter);
-  }
- }
-
- function measureNavigation() {
-  if (header) root.style.setProperty('--guide-header', `${header.getBoundingClientRect().height}px`);
-  root.style.setProperty('--guide-toc-height', `${toc.getBoundingClientRect().height}px`);
-  // Native fragment jumps include both the scrollport padding and the target margin.
-  // Allow one CSS pixel for fractional landing positions at non-integer zoom levels.
-  const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-  const margin = parseFloat(getComputedStyle(chapters[0]).scrollMarginTop) || 0;
-  activationLine = padding + margin + 1;
-  lastChapter = '';
-  schedule();
- }
-
- measureNavigation();
- const observer = new ResizeObserver(measureNavigation);
- if (header) observer.observe(header);
- observer.observe(toc);
- window.addEventListener('resize', measureNavigation);
- window.addEventListener('scroll', schedule, {passive:true});
+ renderLocation();
+ if (location.hash) requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'}));
 }

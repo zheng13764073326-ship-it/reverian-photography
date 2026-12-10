@@ -19,7 +19,7 @@ export function deviceLabel(camera: CameraItem) {
   }
 }
 
-// These models have no matching product photograph in the site archive.
+// Extra finder models without a full camera specification record.
 const extraModels:Record<string,[string,string,boolean]>={
   'nikon-d3100':['Nikon D3100','APS-C 单反',false],
   'canon-550d':['Canon EOS 550D','APS-C 单反',false],
