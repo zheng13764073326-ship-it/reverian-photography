@@ -8,6 +8,7 @@ import ImageLoading from '../components/ImageLoading.astro';
 import HoverFeedback from '../components/HoverFeedback.astro';
 import ScrollReveal from '../components/ScrollReveal.astro';
 import BookNavigation from '../components/BookNavigation.astro';
+import ApertureIntro from '../components/ApertureIntro.astro';
 import {getContent} from '../lib/content';
 import {imageUrl} from '../lib/images';
 import '../styles/fonts.css';
@@ -29,12 +30,14 @@ const shareImage=Astro.props.shareImage || (settings.seo.shareImage?imageUrl(set
  {mode==='demo' && <meta name="robots" content="noindex, nofollow"/>}
  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
  <BookNavigation/>
+ <slot name="head"/>
  <script>
   import {enablePagePrefetch} from '../lib/page-prefetch';
   enablePagePrefetch();
  </script>
  </head><body id="top" class:list={[{'is-home':home,'is-collection':collection,'is-lab':lab}]}>
  <PageLoadLine/>
+ {home && <ApertureIntro name={settings.photographer}/>}
  <a class="skip-link" href="#main">跳到正文</a><Header home={home}/>
  <main id="main" tabindex="-1" class:list={[{'studio-main':Astro.props.studio}]}><slot/></main>
  {Astro.props.studio!=='editor' && <Footer demo={mode==='demo'}/>}

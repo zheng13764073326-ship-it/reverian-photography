@@ -45,6 +45,9 @@
  background-image:radial-gradient(ellipse at 50% 30%,#37463e 0%,transparent 74%);
 }
 .book-scene::backdrop{background:transparent}
+.book-scene[data-entering] .preview-mount{view-transition-name:reverian-print}
+.book-scene[data-entering] :is(.preview-lettering,.preview-footer,.preview-neighbour),
+.book-scene[data-entering] .preview-frame::after{opacity:0;transition:opacity .13s ease-out;pointer-events:none}
 .book-scene[data-turning] :is(.preview-frame,.preview-neighbour){visibility:hidden}
 .book-scene .turning-book{
  position:fixed;z-index:2;pointer-events:none;transform-origin:0 0;perspective:1400px;transition:none;

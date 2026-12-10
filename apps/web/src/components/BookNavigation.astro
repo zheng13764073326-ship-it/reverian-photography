@@ -1,35 +1,51 @@
 <style is:inline>
+ .book-title-spoken{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  @view-transition{navigation:auto}
  ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
- @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
- ::view-transition-group(reverian-print){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.75,.2,1)}
+ html[data-album-arrival] #album-arrival-cover .image-frame{view-transition-name:reverian-print}
+ ::view-transition-group(reverian-print){animation-duration:.46s;animation-timing-function:cubic-bezier(.2,.75,.2,1)}
  ::view-transition-old(reverian-print),::view-transition-new(reverian-print){height:100%;width:100%;object-fit:cover;mix-blend-mode:normal}
+ @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 </style>
 <script is:inline>
-  // The outgoing print stays visible until the browser takes its snapshot.
-  window.addEventListener('pageswap', event => {
-    if (!event.viewTransition) return;
-    // skipTransition() rejects ready even when navigation itself succeeds.
-    event.viewTransition.ready.catch(() => {});
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){event.viewTransition.skipTransition();return;}
-    const print = document.querySelector('.book-scene[open] [data-shared-print]');
-    if (!print || event.activation?.entry?.url !== print.dataset.sharedPrint) return;
-    try { sessionStorage.setItem('reverian-shared-cover', print.dataset.sharedPrint); } catch { return; }
-    print.style.viewTransitionName = 'reverian-print';
-    event.viewTransition.finished.finally(() => { print.style.viewTransitionName = ''; }).catch(() => {});
-  });
-  window.addEventListener('pagereveal', event => {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    transition.ready.catch(() => {});
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){transition.skipTransition();return;}
-    let target;
-    try { target=sessionStorage.getItem('reverian-shared-cover'); sessionStorage.removeItem('reverian-shared-cover'); } catch { return; }
-    if (target !== location.href) return;
-    const photo = document.querySelector('[data-book-destination] .album-cover .image-frame img, [data-book-destination] .child-albums .image-frame img');
-    if (!photo) return;
-    photo.style.viewTransitionName = 'reverian-print';
-    const reset = () => { photo.style.viewTransitionName = ''; };
-    transition.finished.then(reset, reset);
-  });
+ (() => {
+   const root=document.documentElement;
+   const key='reverian-album-arrival';
+   let ticket;
+   try {
+     ticket=JSON.parse(sessionStorage.getItem(key));
+     sessionStorage.removeItem(key);
+   } catch {return;}
+   if(!ticket || ticket.href!==location.href || Date.now()-ticket.at>15000 ||
+      performance.getEntriesByType('navigation')[0]?.type!=='navigate' ||
+      matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+   root.dataset.albumArrival='';
+   let shared=false,proxy;
+   const clear=()=>{delete root.dataset.albumArrival;proxy?.remove();};
+   window.addEventListener('pagehide',clear,{once:true});
+   window.addEventListener('pagereveal',event=>{
+     if(!event.viewTransition)return;
+     shared=true;
+     event.viewTransition.ready.catch(()=>{});
+     event.viewTransition.finished.then(clear,clear);
+   },{once:true});
+   // On browsers without shared snapshots, carry the cached print between the same two rectangles.
+   document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
+     if(shared || !root.hasAttribute('data-album-arrival'))return;
+     const target=document.querySelector('#album-arrival-cover .image-frame');
+     const box=target?.getBoundingClientRect();
+     if(!box?.width || !box.height || !ticket.width || !ticket.height ||
+        !Element.prototype.animate || !ticket.src || new URL(ticket.src,location.href).origin!==location.origin){clear();return;}
+     proxy=new Image();
+     proxy.alt='';
+     proxy.setAttribute('aria-hidden','true');
+     proxy.src=ticket.src;
+     Object.assign(proxy.style,{position:'fixed',left:box.left+'px',top:box.top+'px',width:box.width+'px',
+       height:box.height+'px',maxWidth:'none',objectFit:'cover',transformOrigin:'0 0',zIndex:'100',pointerEvents:'none'});
+     document.body.append(proxy);
+     const transform='translate('+(ticket.x-box.x)+'px,'+(ticket.y-box.y)+'px) scale('+ticket.width/box.width+','+ticket.height/box.height+')';
+     proxy.animate([{transform},{transform:'none',opacity:1,offset:.84},{transform:'none',opacity:0}],
+       {duration:460,easing:'cubic-bezier(.2,.75,.2,1)'}).finished.then(clear,clear);
+   }),{once:true});
+ })();
 </script>

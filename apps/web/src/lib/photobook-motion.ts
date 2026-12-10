@@ -1,3 +1,5 @@
+import {revealBookTitle} from './book-title';
+
 // Carry the selected binding into the dialog, then unfold it around its spine.
 function openBinding(dialog:HTMLDialogElement, book:HTMLAnchorElement, origin:DOMRect,
   destination:DOMRect, reveal:(print:DOMRect)=>void) {
@@ -70,6 +72,7 @@ export function bookPreview(dialog:HTMLDialogElement, books:HTMLAnchorElement[],
   let isClosing=false;
   let travel:Animation|undefined;
   let cancelOpening:(()=>void)|undefined;
+  let departure=0,recovery=0;
   let swipe:{id:number;x:number;y:number}|undefined;
   const canAnimate=()=>!motion.matches && typeof frame.animate==='function';
   const sizeObserver=new ResizeObserver(([entry])=>{
@@ -82,7 +85,7 @@ export function bookPreview(dialog:HTMLDialogElement, books:HTMLAnchorElement[],
     cancelOpening=undefined;
   }
   function render(next:number,animate=true) {
-    if(!dialog.open || isClosing)return;
+    if(!dialog.open || isClosing || dialog.hasAttribute('data-entering'))return;
     stopOpening();
     const direction=Math.sign(next-index);
     index=next;
@@ -126,13 +129,16 @@ export function bookPreview(dialog:HTMLDialogElement, books:HTMLAnchorElement[],
       ? 'translate('+(origin.x+origin.width/2-dest.x-dest.width/2)+'px,'+(origin.y+origin.height/2-dest.y-dest.height/2)+'px) scale('+Math.min(origin.width/dest.width,origin.height/dest.height)+')'
       : 'translateX('+direction*30+'px) scale(.988)';
     travel=frame.animate([{transform:from,opacity:origin?1:.58},{transform:'none',opacity:1}],{duration:origin?390:330,easing:ease});
-    for(const [i,el] of [city,title,meta].entries()){
+    const delay=origin?170:45;
+    revealBookTitle(title,delay+55);
+    for(const [i,el] of [city,meta].entries()){
       el.getAnimations().forEach(a=>a.cancel());
       el.animate([{opacity:0,translate:'0 10px',clipPath:'inset(0 0 55% 0)'},{opacity:1,translate:'0 0',clipPath:'inset(0)'}],
-        {duration:420,delay:(origin?170:45)+i*45,easing:ease,fill:'backwards'});
+        {duration:340,delay:delay+i*210,easing:ease,fill:'backwards'});
     }
   }
   function reset(){
+    clearTimeout(departure);clearTimeout(recovery);delete dialog.dataset.entering;
     stopOpening();
     travel?.cancel();travel=undefined;swipe=undefined;
     sizeObserver.disconnect();
@@ -184,7 +190,27 @@ export function bookPreview(dialog:HTMLDialogElement, books:HTMLAnchorElement[],
   frame.addEventListener('lostpointercapture',()=>{swipe=undefined;});
   frame.addEventListener('dragstart',e=>e.preventDefault());
   motion.addEventListener('change',()=>{if(motion.matches){stopOpening();travel?.finish();}});
-  enter.addEventListener('click',e=>{if(!e.defaultPrevented && e.button===0 && !e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)onEnter();});
+  enter.addEventListener('click',e=>{
+    if(e.defaultPrevented || e.button!==0 || e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    if(dialog.hasAttribute('data-entering')){e.preventDefault();return;}
+    onEnter();
+    if(!canAnimate())return;
+    e.preventDefault();
+    stopOpening();
+    travel?.cancel();
+    const href=enter.href;
+    dialog.dataset.entering='';
+    const image=mount.querySelector('img')!;
+    const rect=mount.getBoundingClientRect();
+    try {
+      sessionStorage.setItem('reverian-album-arrival',JSON.stringify({
+        href,at:Date.now(),src:image.currentSrc||image.src,x:rect.x,y:rect.y,width:rect.width,height:rect.height
+      }));
+    } catch { /* The link also works without a saved photograph. */ }
+    departure=window.setTimeout(()=>location.assign(href),140);
+    // Restore the controls if a navigation is cancelled by the browser.
+    recovery=window.setTimeout(()=>{delete dialog.dataset.entering;},3500);
+  });
   return {render,reset,get closing(){return isClosing;},open(next:number){
     const book=books[next];
     const origin=book.querySelector('.book-object')!.getBoundingClientRect();

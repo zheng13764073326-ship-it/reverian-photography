@@ -210,7 +210,8 @@ export function mountLibrary(root:HTMLElement) {
   window.addEventListener('pageshow',event=>{if(event.persisted)restore(true);},{signal});
   window.addEventListener('pagehide',event=>{
     if(!history.state?.photobook?.opening)save();
-    preview.reset();
+    // Keep the cover in the outgoing snapshot. A restored page resets its dialog in pageshow.
+    if(!dialog.hasAttribute('data-entering'))preview.reset();
     cancelMove();drag=undefined;animation?.cancel();reveal?.disconnect();
     if(!event.persisted)abort.abort();
   },{signal});
