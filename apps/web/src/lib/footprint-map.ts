@@ -19,7 +19,8 @@ class TravelFootprints extends HTMLElement {
    const regions=[...geometry.querySelectorAll<SVGPathElement>(':scope > g > path')];
    const placeRegions=new Map<string,SVGPathElement|undefined>();
    let litRegion:SVGPathElement|undefined;
-   let camera=initialMapCamera(scope),pinned:string|undefined,shown:string|undefined,timer:ReturnType<typeof setTimeout>|undefined;
+   let camera=initialMapCamera(scope,points.map(point=>({x:Number(point.dataset.x),y:Number(point.dataset.y)})));
+   let pinned:string|undefined,shown:string|undefined,timer:ReturnType<typeof setTimeout>|undefined;
    let drag:{start:MapPoint;camera:MapCamera;distance:number}|undefined,moved=false,suppressClick=false;
    const pointers=new Map<number,MapPoint>();
    const local=(event:{clientX:number;clientY:number}):MapPoint=>{

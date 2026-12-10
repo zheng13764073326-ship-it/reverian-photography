@@ -21,14 +21,15 @@ export function zoomCamera(camera:MapCamera,scale:number,anchor:MapPoint):MapCam
  const nextScale=Math.max(1,Math.min(64,scale)),factor=nextScale/camera.scale;
  return clampCamera({scale:nextScale,x:anchor.x-(anchor.x-camera.x)*factor,y:anchor.y-(anchor.y-camera.y)*factor});
 }
-export function initialMapCamera(scope:MapScope):MapCamera {
- if(scope==='china')return {scale:1,x:0,y:0};
- // The first international photographs are in Southeast Asia. Full world view
- // remains available with the overview control; coordinates never get offset.
- const center=projectWorld(102.5,2.6),scale=20;
- return clampCamera({scale,x:500-center.x*scale,y:350-center.y*scale});
+export function initialMapCamera(scope:MapScope,places:MapPoint[]):MapCamera {
+ if(scope==='china'||!places.length)return {scale:1,x:0,y:0};
+ const xs=places.map(place=>place.x),ys=places.map(place=>place.y);
+ const west=Math.min(...xs),east=Math.max(...xs),north=Math.min(...ys),south=Math.max(...ys);
+ // Leave a margin around the outermost points, including their touch targets.
+ const scale=Math.min(20,mapFrame.width*.76/Math.max(1,east-west),mapFrame.height*.76/Math.max(1,south-north));
+ return clampCamera({scale,x:(mapFrame.width-(west+east)*scale)/2,y:(mapFrame.height-(north+south)*scale)/2});
 }
-type Destination={id:string;city:string;country:string;longitude:number;latitude:number;scope?:MapScope;placeholder?:boolean};
+type Destination={id:string;city:string;country:string;longitude:number;latitude:number;international?:boolean;placeholder?:boolean};
 // Only the user's explicitly requested pending destinations appear without an album.
 const destinations:Destination[]=[
  {id:'dalian',city:'大连',country:'中国',longitude:121.62,latitude:38.92},
@@ -50,14 +51,14 @@ const destinations:Destination[]=[
  {id:'chongqing',city:'重庆',country:'中国',longitude:106.5516,latitude:29.5630,placeholder:true},
  {id:'huzhou',city:'湖州',country:'中国',longitude:120.0868,latitude:30.8943},
  {id:'hangzhou',city:'杭州',country:'中国',longitude:120.1551,latitude:30.2741,placeholder:true},
- {id:'singapore',city:'新加坡',country:'新加坡',longitude:103.8198,latitude:1.3521,scope:'world',placeholder:true},
- {id:'kuala-lumpur',city:'吉隆坡',country:'马来西亚',longitude:101.6869,latitude:3.1390,scope:'world',placeholder:true},
- {id:'malacca',city:'马六甲',country:'马来西亚',longitude:102.2501,latitude:2.1896,scope:'world',placeholder:true},
+ {id:'singapore',city:'新加坡',country:'新加坡',longitude:103.8198,latitude:1.3521,international:true,placeholder:true},
+ {id:'kuala-lumpur',city:'吉隆坡',country:'马来西亚',longitude:101.6869,latitude:3.1390,international:true,placeholder:true},
+ {id:'malacca',city:'马六甲',country:'马来西亚',longitude:102.2501,latitude:2.1896,international:true,placeholder:true},
 ];
 export function albumFootprints(albums:Album[],scope:MapScope='china') {
- return destinations.filter(place=>(place.scope||'china')===scope).flatMap(place=>{
+ const project=scope==='world'?projectWorld:projectChina;
+ return destinations.filter(place=>scope==='world'||!place.international).flatMap(place=>{
   const matches=albums.filter(album=>album.city===place.city&&album.country===place.country);
-  const project=scope==='china'?projectChina:projectWorld;
   return matches.length||place.placeholder?[{...place,scope,...project(place.longitude,place.latitude),albums:matches,pending:matches.length===0}]:[];
  });
 }

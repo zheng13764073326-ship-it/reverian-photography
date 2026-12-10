@@ -8,7 +8,7 @@ const domestic=['舟山','深圳','香港','澳门','珠海','上海','南京','
 test('only requested pending destinations appear without published content',()=>{
  const china=albumFootprints([]),world=albumFootprints([],'world');
  assert.deepEqual(china.map(p=>p.city),domestic);
- assert.deepEqual(world.map(p=>[p.city,p.country]),[['新加坡','新加坡'],['吉隆坡','马来西亚'],['马六甲','马来西亚']]);
+ assert.deepEqual(world.map(p=>p.city),[...domestic,'新加坡','吉隆坡','马六甲']);
  for(const p of [...china,...world]){assert.equal(p.pending,true);assert.deepEqual(p.albums,[]);}
 });
 test('Huzhou only appears with a published album, independently of Hangzhou',()=>{
@@ -40,13 +40,22 @@ test('nearby Chinese locations retain actual coordinates with no display offsets
  const macau=points.find(p=>p.city==='澳门')!,zhuhai=points.find(p=>p.city==='珠海')!;
  assert(macau.x<zhuhai.x&&macau.y>zhuhai.y);
 });
-test('international locations are in the initial regional view and within the full world map',()=>{
- const camera=initialMapCamera('world');
- for(const p of albumFootprints([],'world')){
+test('the world view includes every China pin with the same albums and fits all destinations on entry',()=>{
+ const albums=[...['大连','苏州','广州','昆明','大理','厦门','湖州','广州'].map(city=>album(city)),album('台北','中国台湾'),album('金门','中国台湾'),album('新加坡','新加坡')];
+ const china=albumFootprints(albums),world=albumFootprints(albums,'world');
+ assert.equal(new Set(world.map(p=>p.id)).size,china.length+3);
+ assert.equal(world.length,china.length+3);
+ for(const place of china){
+  const other=world.find(p=>p.id===place.id)!;
+  assert.deepEqual([other.longitude,other.latitude,other.albums,other.pending],[place.longitude,place.latitude,place.albums,place.pending]);
+ }
+ const camera=initialMapCamera('world',world);
+ for(const p of world){
   assert.deepEqual({x:p.x,y:p.y},projectWorld(p.longitude,p.latitude));
   for(const point of [p,placeOnMap(p,camera)])assert(point.x>0&&point.x<1000&&point.y>0&&point.y<700);
  }
- assert.deepEqual(initialMapCamera('china'),{scale:1,x:0,y:0});
+ assert.deepEqual(initialMapCamera('china',china),{scale:1,x:0,y:0});
+ assert.deepEqual(initialMapCamera('world',[]),{scale:1,x:0,y:0});
 });
 test('zoom keeps its anchor fixed, can reverse, and never pans beyond map bounds',()=>{
  const start={scale:1,x:0,y:0},anchor={x:650,y:580},zoomed=zoomCamera(start,8,anchor);

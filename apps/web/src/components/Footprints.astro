@@ -8,7 +8,12 @@ interface Props {albums:Album[]}
 const views=([
   {scope:'china',label:'中国',outline:chinaOutline},
   {scope:'world',label:'世界',outline:worldOutline},
-] as const).map(view=>({...view,places:albumFootprints(Astro.props.albums,view.scope),camera:initialMapCamera(view.scope)}));
+] as const).map(view=>{
+  const places=albumFootprints(Astro.props.albums,view.scope).map(place=>({
+    ...place,previewId:(view.scope==='world'&&!place.international?'world-place-':'place-')+place.id
+  }));
+  return {...view,places,camera:initialMapCamera(view.scope,places)};
+});
 // Both SVGs are trusted, locally generated geometry, with no external markup.
 const geometry=(svg:string)=>svg.replace(/^.*?<svg[^>]*>/s,'').replace(/<\/svg>\s*$/,'');
 ---
@@ -36,7 +41,7 @@ const geometry=(svg:string)=>svg.replace(/^.*?<svg[^>]*>/s,'').replace(/<\/svg>\
           </svg>
           {view.places.map(place=>{
             const position=placeOnMap(place,view.camera);
-            return <button type="button" class:list={['map-point',{'is-pending':place.pending}]} style={`--point-x:${position.x/mapFrame.width*100}%;--point-y:${position.y/mapFrame.height*100}%`} data-place={place.id} data-x={place.x} data-y={place.y} aria-label={`${place.city}，${place.pending?'影集整理中':`查看 ${place.albums.length} 本影集预览`}`} aria-expanded="false" aria-controls={`place-${place.id}`}>
+            return <button type="button" class:list={['map-point',{'is-pending':place.pending}]} style={`--point-x:${position.x/mapFrame.width*100}%;--point-y:${position.y/mapFrame.height*100}%`} data-place={place.id} data-x={place.x} data-y={place.y} data-label-on-zoom={place.international||undefined} aria-label={`${place.city}，${place.pending?'影集整理中':`查看 ${place.albums.length} 本影集预览`}`} aria-expanded="false" aria-controls={place.previewId}>
               <span class="point-dot" aria-hidden="true"></span><span class="point-name">{place.city}</span>
             </button>;
           })}
@@ -50,7 +55,7 @@ const geometry=(svg:string)=>svg.replace(/^.*?<svg[^>]*>/s,'').replace(/<\/svg>\
           </div>
         </div>
         <div class="map-previews" aria-live="polite">
-          {view.places.map(place=><div class="place-preview" id={`place-${place.id}`} data-preview={place.id} hidden>
+          {view.places.map(place=><div class="place-preview" id={place.previewId} data-preview={place.id} hidden>
             {place.pending ? <p class="pending-message">影集整理中<span>照片还在路上，稍后与你分享。</span></p>
               : place.albums.map(album=><AlbumCard album={album} compact/>)}
           </div>)}
@@ -103,7 +108,7 @@ const geometry=(svg:string)=>svg.replace(/^.*?<svg[^>]*>/s,'').replace(/<\/svg>\
  .map-point[data-label-left] .point-name{left:auto;right:35px}
  .map-point[aria-expanded=true] .point-dot{box-shadow:0 0 0 4px #edd49a33,0 0 12px #edd49aaa;transform:scale(1.2)}
  .map-point[aria-expanded=true]{z-index:3}
- .map-point[aria-expanded=true] .point-name,[data-map-panel=world] .map-canvas[data-labels] .point-name{opacity:1;visibility:visible}
+ .map-point[aria-expanded=true] .point-name,.map-canvas[data-labels] [data-label-on-zoom] .point-name{opacity:1;visibility:visible}
  .map-point:focus-visible{outline:2px solid var(--map-gold);outline-offset:-4px}
  .map-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 24px 12px}
  .map-help{font:15px/1.6 var(--serif-zh);color:var(--map-muted);letter-spacing:.06em}
