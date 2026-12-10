@@ -73,11 +73,11 @@ const splitTitle=titleParts.length===2 && titleParts[0]===album.city;
    {children.map(({chapterId,album:child},i)=><div id={chapterId}><AlbumCard album={child} chapter priority={i===0}/></div>)}
   </nav> : <div class="album-sequence" id="album-sequence">
    {sections.map(section=><>
-    {section.photos.length>0&&<AlbumPhotoGrid group={group} photos={section.photos}/>}
+    {section.photos.length>0&&<AlbumPhotoGrid group={group} photos={section.photos} individual={album.slug==='zhuhai-2025'}/>}
     {section.text.length>0&&<RichText value={section.text}/>}
    </>)}
   </div>}
-  <div class="album-colophon"><p class="eyebrow">END OF THIS JOURNEY</p><span>{photoCount} 张作品 / REVERIAN</span></div>
+  <div class="album-colophon"><p class="eyebrow">END OF THIS JOURNEY</p><span><span>{photoCount} 张作品</span> / REVERIAN</span></div>
   <nav class="album-next" aria-label="继续浏览影集">
    {related?<div class="related-album">
     <h2 class="related-heading">{next?'下一本影集':'另一本影集'}</h2>

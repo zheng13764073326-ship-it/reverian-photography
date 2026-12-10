@@ -2,21 +2,30 @@
 import PhotoFrame from './Photo.astro';
 import type {Photo} from '../lib/types';
 import {albumFrameWidths} from '../lib/album-rows';
-interface Props {photos:Photo[]; group?:string}
-const {photos,group='album'}=Astro.props;
-const desktop=albumFrameWidths(photos,3.15);
-const mobile=albumFrameWidths(photos,1.8);
+interface Props {photos:Photo[]; group?:string; individual?:boolean}
+const {photos,group='album',individual=false}=Astro.props;
+const desktop=individual?[]:albumFrameWidths(photos,3.15);
+const mobile=individual?[]:albumFrameWidths(photos,1.8);
+const prints=photos.map((photo,i)=>{
+ const portrait=photo.image.height>photo.image.width;
+ if(individual)return {photo,portrait,style:undefined,sizes:portrait?'(max-width: 600px) 78vw, (max-width: 900px) 54vw, 460px':'(max-width: 600px) calc(100vw - 40px), (max-width: 1100px) 90vw, 980px'};
+ return {photo,portrait,style:`--wide:${desktop[i].basis};--narrow:${mobile[i].basis}`,sizes:`(max-width: 600px) ${Math.ceil(mobile[i].share*100)}vw, (max-width: 1280px) ${Math.ceil(desktop[i].share*100)}vw, ${Math.ceil(desktop[i].share*1200)}px`};
+});
 ---
-<div class:list={['album-contact-grid',{'single-portrait':photos.length===1 && photos[0].image.height>photos[0].image.width}]}>
- {photos.map((photo,i)=><div class="album-frame" style={`--wide:${desktop[i].basis};--narrow:${mobile[i].basis}`}>
+<div class:list={['album-contact-grid',{'individual-prints':individual,'single-portrait':!individual && photos.length===1 && prints[0].portrait}]}>
+ {prints.map(({photo,portrait,style,sizes})=><div class:list={['album-frame',{'portrait-print':individual&&portrait}]} style={style}>
   <PhotoFrame photo={photo} anchorId={`photo-${photo.id}`} group={group}
    storyMark caption={false} showInfo={false} lightboxCaption={photo.caption}
-   sizes={`(max-width: 600px) ${Math.ceil(mobile[i].share*100)}vw, (max-width: 1280px) ${Math.ceil(desktop[i].share*100)}vw, ${Math.ceil(desktop[i].share*1200)}px`}/>
+   sizes={sizes}/>
  </div>)}
 </div>
 <style>
  .album-contact-grid{--gutter:clamp(9px,1.15vw,17px);display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--gutter)}
  .album-frame{flex:0 0 var(--wide);min-width:0}
  .single-portrait{max-width:min(100%,420px);margin-inline:auto}
+ .individual-prints{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:clamp(28px,4.5vw,62px)}
+ .individual-prints .album-frame{width:min(94%,980px)}
+ .individual-prints .portrait-print{width:min(54%,460px)}
  @media(max-width:600px){.album-contact-grid{--gutter:7px}.album-frame{flex-basis:var(--narrow)}.single-portrait{max-width:78%}}
+ @media(max-width:600px){.individual-prints .album-frame{width:100%}.individual-prints .portrait-print{width:82%}}
 </style>
