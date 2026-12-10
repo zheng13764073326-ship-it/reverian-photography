@@ -10,7 +10,7 @@ const widths=[...new Set([...(thumbnail?[320]:annotated?[480,800]:[480,920]).fil
 const sizes=thumbnail?'(max-width: 760px) calc(100vw - 48px), 280px':annotated?'(max-width: 767px) 100vw, (max-width: 828px) calc(54vw - 25.92px), 422px':'(max-width: 700px) 100vw, (max-width: 968px) calc(100vw - 48px), 920px';
 const filename=image.src.split('/').at(-1);
 ---
-<figure class:list={['essay-figure',{'essay-thumbnail':thumbnail,'essay-annotated':annotated}]}>
+<figure class:list={['essay-figure',{'essay-monochrome':image.monochrome,'essay-thumbnail':thumbnail,'essay-annotated':annotated}]}>
  <div class="essay-image-media" data-essay-image-frame>
   {asset&&<Image src={asset} alt={image.alt} width={maxWidth} widths={widths} sizes={sizes} format="webp" quality={82} loading="lazy" decoding="async" data-essay-image/>}
   <div class="essay-image-fallback" hidden={Boolean(asset)} role="img" aria-label={`${image.alt}，图片待补充：${filename}`}><span>{filename}</span></div>

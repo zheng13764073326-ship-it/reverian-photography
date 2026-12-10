@@ -25,7 +25,7 @@ const innerStyle=(cover?`object-position:${cover.focusX*100}% ${cover.focusY*100
  .image-frame{position:relative}
  .photo-story-mark{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:3px;padding:3px 6px 3px 5px;border:1px solid rgba(218,196,154,.52);border-radius:999px;background:rgba(30,29,24,.74);color:#ead8b7;font-family:var(--serif-zh);font-size:10px;line-height:1;letter-spacing:.05em;white-space:nowrap;pointer-events:none;transition:background .2s,border-color .2s}
  .photo-story-mark svg{width:14px;height:14px;flex-shrink:0}
- .image-frame:hover .photo-story-mark,.image-frame:focus-visible .photo-story-mark{background:rgba(30,29,24,.94);border-color:#ead8b7}
+ .image-frame:hover .photo-story-mark,.image-frame:focus-visible .photo-story-mark{background:rgba(30,29,24,.94);border-color:var(--action-light)}
  @media(max-width:600px){.photo-story-mark{right:6px;bottom:6px;padding:2px 5px 2px 4px;gap:2px;font-size:9.5px}.photo-story-mark svg{width:12px;height:12px}}
  @media(prefers-reduced-motion:reduce){.photo-story-mark{transition:none}}
 </style>

@@ -40,7 +40,7 @@ const rows=[[35,9,22,11,34,28],[10,36,19,23,33,12]].map(ids=>ids.map(id=>issue.p
  /* The perforations and the photographs travel together under the pointer. */
  [data-reel-scroll]{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none}
  [data-reel-scroll]::-webkit-scrollbar{display:none}
- [data-reel-scroll]:focus-visible{outline:2px solid #aa7d42;outline-offset:3px}
+ [data-reel-scroll]:focus-visible{outline:2px solid var(--action-focus);outline-offset:3px}
  [data-reel-scroll] .reel-copy{padding-inline:var(--reel-gap) 0}
  [data-reel-scroll]:not([data-loop]) .reel-copy:nth-child(2){display:none}
  [data-reel-scroll][data-loop]{overflow:clip;touch-action:pan-y pinch-zoom}
@@ -62,7 +62,7 @@ const rows=[[35,9,22,11,34,28],[10,36,19,23,33,12]].map(ids=>ids.map(id=>issue.p
  .reel-toggle{position:absolute;right:12px;bottom:40px;z-index:2;display:grid;place-items:center;width:36px;height:36px;border:1px solid #c7a06580;border-radius:50%;background:#1c1b18e8;color:#e8d6b4;cursor:pointer}
  .reel-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}.reel-toggle .reel-play{display:none}
  [data-paused="true"] .reel-toggle .reel-play{display:block}[data-paused="true"] .reel-toggle .reel-pause{display:none}
- .drift-card:focus-visible,.reel-toggle:focus-visible{outline:2px solid #aa7d42;outline-offset:4px}
+ .drift-card:focus-visible,.reel-toggle:focus-visible{outline:2px solid var(--action-focus);outline-offset:4px}
  @media(hover:hover){.drift-card:hover .reel-moving{animation-play-state:paused}}
  @keyframes film-travel{to{transform:translateX(-50%)}}
  @media(max-width:600px){.film-reel{--reel-height:154px;--reel-gap:10px}.reel-row+.reel-row{margin-top:10px}.reel-frame figcaption{font-size:8px;letter-spacing:.07em}.reel-toggle{right:8px;width:34px;height:34px}}

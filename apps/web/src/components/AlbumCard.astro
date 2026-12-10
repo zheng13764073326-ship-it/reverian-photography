@@ -72,8 +72,8 @@ const sizes=Astro.props.sizes ?? (lead
   transition:color .2s,background-color .2s,border-color .2s;
  }
  .album-card-arrow svg{width:43%;height:auto}
- .album-card-link:focus-visible .album-card-arrow{color:#28251c;background:#dac28c;border-color:#dac28c}
- @media(hover:hover){.album-card-link:hover .album-card-arrow{color:#28251c;background:#dac28c;border-color:#dac28c}}
+ .album-card-link:focus-visible .album-card-arrow{color:var(--action-on);background:var(--action);border-color:var(--action)}
+ @media(hover:hover){.album-card-link:hover .album-card-arrow{color:var(--action-on);background:var(--action);border-color:var(--action)}}
  @media(min-width:761px){.album-card-lead :global(.image-frame){aspect-ratio:2!important}}
  .album-card-compact .album-card-caption{padding:12px;gap:8px}
  .album-card-compact h3{font-size:clamp(16px,calc(5.6 * var(--card-unit)),22px)}

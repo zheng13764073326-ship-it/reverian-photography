@@ -1,5 +1,11 @@
 :root {
   --viewport-height: 100vh;
+  --action: #1e4d54;
+  --action-hover: #163a40;
+  --action-soft: #e1ebe9;
+  --action-on: #fff;
+  --action-light: #b7dcd9;
+  --action-focus: var(--action);
   --paper: #f4f1e9;
   --section-title-size: 46px;
 }

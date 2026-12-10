@@ -18,6 +18,7 @@ const share=cover?await getImage({src:cover,width:Math.max(1,Math.min(cover.widt
   <EssayReadingProgress/>
   <article class="essay-reader" aria-labelledby="essay-title">
    <header class="essay-article-head">
+    <p class="essay-issue-number">{essay.issueNumber}</p>
     <h1 id="essay-title" tabindex="-1">{essay.title}</h1>
     <p class="essay-subtitle">{essay.subtitle}</p>
    </header>

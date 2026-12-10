@@ -28,7 +28,7 @@ const displayName=(label:string)=>/instagram/i.test(label)?'@reverian':/小红�
  .social-name{min-width:0;font:600 20px/1.5 var(--serif-zh);color:#1A1A1A;font-synthesis:none;transition:color .2s ease}
  .social-destination{display:flex;align-items:center;gap:8px;flex:none;font:400 15px/1.5 var(--typewriter);color:#555555;white-space:nowrap;transition:color .2s ease}
  .social-arrow{display:inline-block;transition:transform .35s var(--press-spring)}
- .social-row:focus-visible{outline:2px solid #1E4D54;outline-offset:3px}
- @media(hover:hover){.social-row:hover{background-color:rgba(34,34,34,.035);color:#1E4D54}.social-row:hover .social-name,.social-row:hover .social-number,.social-row:hover .social-destination{color:#1E4D54}.social-row:hover .social-arrow{transform:translate(3px,-3px)}}
+ .social-row:focus-visible{outline:2px solid var(--action);outline-offset:3px}
+ @media(hover:hover){.social-row:hover{background-color:rgba(34,34,34,.035);color:var(--action)}.social-row:hover .social-name,.social-row:hover .social-number,.social-row:hover .social-destination{color:var(--action)}.social-row:hover .social-arrow{transform:translate(3px,-3px)}}
  .social-compact{margin:12px 0 0}
 </style>

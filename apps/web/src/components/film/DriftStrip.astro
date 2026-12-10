@@ -18,7 +18,7 @@ const lost=!ending&&[3,6].includes(index);
  .drift-filmstrip::before,.drift-filmstrip::after{content:'';position:absolute;left:22px;right:22px;height:6px;background:repeating-linear-gradient(90deg,#eee9dd 0 9px,transparent 9px 23px);opacity:.65}
  .drift-filmstrip::before{top:8px}.drift-filmstrip::after{bottom:8px}
  .drift-strip-track{display:flex;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#76664e #161615;padding:4px 0 10px}
- .drift-strip-track:focus-visible{outline:1px solid #d2a365;outline-offset:6px}
+ .drift-strip-track:focus-visible{outline:1px solid var(--action-light);outline-offset:6px}
  .drift-strip-cell{flex:0 0 auto;min-width:0;scroll-snap-align:start}
  .lost-frame{display:flex;flex-direction:column;width:220px;color:#a59a88}
  .lost-frame>div{height:var(--drift-frame-height);border:1px dashed #74634b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:16px;background:radial-gradient(ellipse at top right,#7c44241c,transparent 70%),repeating-linear-gradient(115deg,#ffffff02 0 1px,transparent 1px 4px);text-align:center;font:11px/1.8 var(--typewriter)}

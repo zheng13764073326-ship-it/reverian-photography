@@ -69,10 +69,10 @@ const introduction=settings.introduction||firstParagraph?.children.map(span=>spa
   .about-lead{font:600 clamp(20px,1.8vw,24px)/1.65 var(--serif-zh);letter-spacing:.015em;color:#2C2B29;font-synthesis:none;margin:0 0 18px;text-wrap:balance}
   .about-excerpt{font:400 16px/1.95 var(--sans);color:#2C2B29;margin:0;max-width:34em;font-synthesis:none}
   .about-btn{--press-depth:0px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;background:transparent;color:#F4F3EE;border:none;border-radius:999px;font-family:var(--serif-zh);font-size:16px;font-weight:500;font-synthesis:none;letter-spacing:.08em;margin-top:24px}
-  .about-btn .elastic-button-face{padding:12px 32px;background-color:var(--elastic-face-bg,#1E4D54)}
+  .about-btn .elastic-button-face{padding:12px 32px;background-color:var(--elastic-face-bg,var(--action))}
   .about-arrow{display:inline-block;letter-spacing:0;transition:transform .35s var(--press-spring)}
-  .about-btn:focus-visible{outline:2px solid #1E4D54;outline-offset:4px}
-  @media(hover:hover){.about-btn:hover .elastic-button-face{background-color:var(--elastic-face-bg,#163A40)}}
+  .about-btn:focus-visible{outline:2px solid var(--action);outline-offset:4px}
+  @media(hover:hover){.about-btn:hover .elastic-button-face{background-color:var(--elastic-face-bg,var(--action-hover))}}
   .quiz-fallback{display:block;margin-top:16px;color:#237489;font-size:16px}
   .without-portrait{grid-template-columns:1fr;max-width:700px}
   @media(max-width:760px){

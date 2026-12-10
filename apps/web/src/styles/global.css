@@ -93,8 +93,11 @@ h3 {
 }
 a:focus-visible,
 button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
 summary:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--action-focus);
   outline-offset: 5px;
 }
 ::selection {
@@ -134,7 +137,7 @@ summary::-webkit-details-marker {
 }
 .text-link {
   display: inline-block;
-  border-bottom: 1px solid var(--accent);
+  border-bottom: 1px solid var(--action);
   padding: 8px 0;
   font-size: 16px;
 }
@@ -195,6 +198,7 @@ summary::-webkit-details-marker {
   letter-spacing: 2px;
 }
 .site-header nav > a[aria-current] {
+  color: var(--action-focus);
   border-bottom: 1px solid currentColor;
 }
 .portfolio-nav {
@@ -226,7 +230,8 @@ summary::-webkit-details-marker {
   border-radius: 7px;
 }
 :is(.portfolio-panel, .language-options) a:is(:hover, :focus-visible),
-.portfolio-panel a[aria-current="page"] {
+.portfolio-panel a[aria-current="page"], .language-options a[aria-current] {
+  color: var(--action-focus);
   background: color-mix(in srgb, currentColor 7%, transparent);
 }
 .portfolio-panel {
@@ -250,6 +255,7 @@ summary::-webkit-details-marker {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
+.site-header.over-cover:not(.menu-open), .memory-tree-page, .home-cover, .book-scene { --action-focus: var(--action-light); }
 .site-header.over-cover {
   background: transparent;
   color: #f6edda;
@@ -288,7 +294,7 @@ summary::-webkit-details-marker {
 }
 .photo-hotspots a:hover polygon,
 .photo-hotspots a:focus polygon {
-  stroke: #f7e6b99c;
+  stroke: var(--action-light);
   fill: #fff4d708;
 }
 .home-identity {

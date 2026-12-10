@@ -69,7 +69,7 @@ const tools = [
 </div>
 <style>
   .tools-heading { display:flex; justify-content:space-between; align-items:end; gap:1.5rem; margin-bottom:clamp(2.1rem,4.5vw,4rem); }
-  .tools-kicker { margin:0 0 .65rem; font:500 .76rem/1.5 var(--mono); letter-spacing:.22em; color:var(--accent); }
+  .tools-kicker { margin:0 0 .65rem; font:500 .76rem/1.5 var(--mono); letter-spacing:.22em; color:var(--action); }
   :global(html[lang="en"]) .tools-kicker { display:none; }
   .tools-title { margin:0; color:var(--ink); font:500 clamp(2.8rem,5.6vw,5.25rem)/1.12 var(--serif-zh); letter-spacing:-.035em; }
   .home-heading { border-bottom:1px solid var(--line); padding-bottom:22px; margin-bottom:32px; }
@@ -82,14 +82,14 @@ const tools = [
   .tool-copy { display:flex; flex-direction:column; align-self:stretch; min-width:0; }
   .tool-copy :is(h2,h3) { font:600 clamp(1.38rem,2.05vw,2rem)/1.4 var(--serif-zh); margin:0 0 .5em; overflow-wrap:break-word; }
   .tool-copy p { margin:0; font:400 1rem/1.78 var(--sans); color:var(--muted); }
-  .tool-detail { margin-top:auto; padding-top:1.1rem; color:var(--accent); font:400 .78rem/1.55 var(--mono),var(--sans); letter-spacing:.045em; }
+  .tool-detail { margin-top:auto; padding-top:1.1rem; color:var(--action); font:400 .78rem/1.55 var(--mono),var(--sans); letter-spacing:.045em; }
   .camera-card { grid-column:1/-1; align-items:center; }
   .camera-actions { display:flex; flex-wrap:wrap; gap:4px 22px; }
-  .camera-actions a { display:inline-flex; align-items:center; gap:.5em; min-height:44px; color:var(--accent); font:500 1rem/1.4 var(--serif-zh); }
+  .camera-actions a { display:inline-flex; align-items:center; gap:.5em; min-height:44px; color:var(--action); font:500 1rem/1.4 var(--serif-zh); }
   .camera-actions a span:first-child { text-decoration:underline; text-underline-offset:.35em; }
   .tool-arrow { width:22px; margin-top:.55em; color:var(--muted); transition:transform .2s ease,color .2s ease; }
-  .tool-card:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-  @media (hover:hover) { .tool-card:hover { border-color:color-mix(in srgb,var(--accent) 48%,var(--paper)); } .tool-card:hover .tool-arrow { transform:translateX(3px); color:var(--accent); } }
+  .tool-card:focus-visible { outline:2px solid var(--action); outline-offset:3px; }
+  @media (hover:hover) { .tool-card:hover { border-color:color-mix(in srgb,var(--action) 48%,var(--paper)); } .tool-card:hover .tool-arrow { transform:translateX(3px); color:var(--action); } }
   @media (max-width:760px) { .tools-heading { display:block; } .tools-topics { margin:.9rem 0 0; } .tool-grid { grid-template-columns:1fr; } .tool-detail { padding-top:.8rem; } }
   @media (max-width:900px) { .camera-card { grid-template-columns:auto minmax(0,1fr); align-items:start; } .camera-actions { grid-column:2; } }
   @media (max-width:400px) { .tool-card { padding:18px 15px; gap:12px; } .tool-icon { width:37px; } .tool-arrow { width:17px; } }
@@ -138,7 +138,7 @@ const tools = [
   .home-tool-grid .camera-actions a {min-height:40px;gap:.25em;font:500 .8rem/1.4 var(--sans)}
   .home-tool-grid .camera-actions a:first-child::after {content:"";position:absolute;inset:0;border-radius:7px}
   .home-tool-grid .camera-actions a:last-child {position:relative}
-  .home-tool-grid .camera-actions a:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+  .home-tool-grid .camera-actions a:focus-visible {outline:2px solid var(--action);outline-offset:3px}
   @media (max-width:1023px) {
     .home-tool-grid {grid-template-columns:repeat(6,minmax(0,1fr))}
     .home-tool-grid .tool-card:nth-child(4) {grid-column:2 / span 2}
@@ -158,6 +158,6 @@ const tools = [
     .home-tool-grid .tool-card:hover .tool-artwork {transform:translateY(-4px)}
   }
   @media (hover:hover) {
-    .home-tool-grid .tool-card:hover h3 {color:var(--accent)}
+    .home-tool-grid .tool-card:hover h3 {color:var(--action)}
   }
 </style>

@@ -114,7 +114,7 @@ if(location.hash in legacy)location.replace(currentPath(legacy[location.hash]));
 
 <style>
  .tools-nav-group{display:grid;grid-template-columns:auto auto;align-items:center;position:relative}
- .tools-nav-group>a[aria-current]{text-decoration:underline;text-underline-offset:.35em}
+ .tools-nav-group>a[aria-current]{color:var(--action-focus);text-decoration:underline;text-underline-offset:.35em}
  .tools-nav-group .lab-nav{position:static}
  .tools-nav-group summary{display:grid;place-items:center;min-width:26px;min-height:32px;cursor:pointer;list-style:none}
  .tools-nav-group summary::-webkit-details-marker{display:none}

@@ -341,5 +341,10 @@
   "挽风 · 摄影作品集": "Reverian Photography",
   "请开启 JavaScript，以使用天气观测、AI 评片和提示词筛选。": "Enable JavaScript to see the forecast, use AI Photo Critique or filter the prompts.",
   "本地示例 · 非 AI 分析": "Local demo · No AI critique",
-  "本地示例，仅用于预览版式。": "Local demo for previewing the layout."
+  "本地示例，仅用于预览版式。": "Local demo for previewing the layout.",
+  "常用底栏样式": "Favourite frame styles",
+  "展开或收起预览": "Expand or collapse preview",
+  "导入自己的照片后即可保存。": "Import your own photo to save a JPG.",
+  "自动": "Auto",
+  "填入型号或署名后即可保存。": "Add a camera model or a credit to save your photo."
 }

@@ -8,7 +8,7 @@
 .photobooks :is(p,h3),.book-scene p{margin:0}
 .photobooks svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
 .photobooks button,.book-scene button{padding:0;min-height:44px;background:none;color:inherit}
-.photobooks :is(a,button):focus-visible,.book-scene button:focus-visible{outline:2px solid #8a672f;outline-offset:4px}
+.photobooks :is(a,button):focus-visible,.book-scene button:focus-visible{outline:2px solid var(--action-focus);outline-offset:4px}
 .book-controls,.book-counter,.book-enter{display:flex;align-items:center}
 .book-stage{position:relative;isolation:isolate}
 .book-stage::before{content:"";position:absolute;inset:0 0 0;z-index:-1;background:linear-gradient(transparent 25%,#e3dfd243 78%,#d0caba59 92%,#f7f3e900);mask-image:linear-gradient(to right,transparent,#000 6%,#000 93%,transparent)}
@@ -66,7 +66,7 @@
  .book-rail:not(.is-dragging) .shelf-book:is(:hover,:focus-visible) .book-object{transform:perspective(1250px) translate3d(0,-15px,35px) scale(1.008)}
  .book-rail:not(.is-dragging) .shelf-book:is(:hover,:focus-visible) .book-block{box-shadow:2px 4px 3px #140e052f,10px 20px 16px -6px #3d32214d,14px 24px 22px -12px #3d322137}
  .shelf-book:hover::before{transform:scale(1.06,1.4);opacity:.65}
- .book-enter:hover{color:#866334}
+ .book-enter:hover{color:var(--action)}
 }
 .shelf-caption{display:flex;align-items:center;gap:clamp(26px,4vw,78px);padding:clamp(14px,2.4vh,30px) 0 0}
 .shelf-notes{min-width:0;flex:1;display:grid}

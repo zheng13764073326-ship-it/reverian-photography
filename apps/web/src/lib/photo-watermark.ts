@@ -2,7 +2,7 @@ import {frameStyles, typedFrame, displayModel, makerLabel, type FrameId, type Wa
 import {readMetadata} from './watermark-metadata';
 import {templateFor, prepareFrame, paintFrame, referenceHeight} from './watermark-frame';
 
-type Source = {device:FrameId; metadata:Metadata; image:HTMLImageElement; name:string; url:string};
+type Source = {device:FrameId; image:HTMLImageElement; name:string; url:string};
 const demo:Metadata = {
   brand:'SONY', camera:'ILCE-7CM2', lens:'E 28-200mm F2.8-5.6 A071',
   focal:'80', aperture:'11', shutter:'1/500', iso:'100', captured:''
@@ -33,6 +33,26 @@ export function startWatermarkStudio(){
   const preview=get<HTMLCanvasElement>('preview'),height=get<HTMLInputElement>('height');
   const percent=get<HTMLOutputElement>('percent'),caption=get('caption'),status=get('status');
   const frame=get<HTMLSelectElement>('frame');
+  const shortcuts=[...root.querySelectorAll<HTMLButtonElement>('[data-wm-frame]')];
+  const hint=get('save-hint'),missingMeta=get('meta-hint'),fold=get<HTMLButtonElement>('fold');
+  const pane=root.querySelector<HTMLElement>('.wm-preview')!;
+  const compact=matchMedia('(max-width: 720px)');
+  const header=document.querySelector<HTMLElement>('.site-header');
+  function fitPreview(){
+    const top=header?.getBoundingClientRect().height??0;
+    root.style.setProperty('--wm-top',top+'px');
+    root.style.setProperty('--wm-height',(window.visualViewport?.height??window.innerHeight)+'px');
+    if(!compact.matches)fold.setAttribute('aria-expanded','true');
+    pane.classList.toggle('wm-folded',compact.matches&&fold.getAttribute('aria-expanded')==='false');
+  }
+  fold.addEventListener('click',()=>{
+    fold.setAttribute('aria-expanded',fold.getAttribute('aria-expanded')==='true'?'false':'true');
+    fitPreview();
+  });
+  if(header)new ResizeObserver(fitPreview).observe(header);
+  window.addEventListener('resize',fitPreview);
+  window.visualViewport?.addEventListener('resize',fitPreview);
+  fitPreview();
   const dateField=get('date-field'),lensField=get('lens-field');
   const inputs=[...fields.querySelectorAll<HTMLInputElement>('[data-meta]')];
   const example=new Image();
@@ -48,7 +68,17 @@ export function startWatermarkStudio(){
   };
   function sync(){
     fields.disabled=frame.disabled=loading||exporting;
-    save.disabled=!source||!ready||fields.disabled||!inputs.some(i=>!i.closest('[hidden]')&&i.value.trim());
+    const hasText=inputs.some(input=>!input.closest('[hidden]')&&input.value.trim());
+    save.disabled=!source||!ready||fields.disabled||!hasText;
+    hint.hidden=Boolean(source);
+    missingMeta.hidden=!source||hasText;
+    if(!hint.hidden)save.setAttribute('aria-describedby',hint.id);
+    else if(!missingMeta.hidden)save.setAttribute('aria-describedby',missingMeta.id);
+    else save.removeAttribute('aria-describedby');
+    for(const button of shortcuts){
+      button.disabled=frame.disabled;
+      button.setAttribute('aria-pressed',String(button.dataset.wmFrame===frame.value));
+    }
     pick.disabled=exporting;
     pick.textContent=source?'更换照片':'选择照片';
   }
@@ -80,22 +110,22 @@ export function startWatermarkStudio(){
   example.src='/images/ai-creations/coastal-atlas-original_thumb.webp';
   void draw();
 
-  function changeDevice(id:FrameId){
-    if(id===activeFrame())return;
-    const original=source?.metadata??demo;
-    const restore=id===(source?.device??'sony');
-    metadata.brand=restore?original.brand:id==='neutral'?'':frameStyles[id].label;
-    metadata.camera=restore?original.camera:source?'':frameStyles[id].sample;
-    metadata.lens=restore?original.lens:'';
-  }
-  frame.addEventListener('change',()=>{
-    const id=activeFrame(), original=source?.metadata??demo, same=id===(source?.device??'sony');
-    if(frame.value==='auto')metadata={...original};
-    else Object.assign(metadata,{
-      brand:same?original.brand:id==='neutral'?'':frameStyles[id].label,
-      camera:same?original.camera:source?'':frameStyles[id].sample,lens:same?original.lens:''
-    });
+  // Template selection is independent of the photographer's entered metadata.
+  const demoDrafts=new Map<FrameId,Metadata>();
+  let demoFrame:FrameId='sony';
+  function selectFrame(){
+    if(!source){
+      demoDrafts.set(demoFrame,{...metadata});
+      const id=activeFrame();
+      metadata={...(demoDrafts.get(id)??{...demo,brand:frameStyles[id].label,camera:frameStyles[id].sample,lens:''})};
+      demoFrame=id;
+    }
     status.textContent='';fill();void draw();
+  }
+  frame.addEventListener('change',selectFrame);
+  for(const button of shortcuts)button.addEventListener('click',()=>{
+    frame.value=button.dataset.wmFrame!;
+    selectFrame();
   });
   async function open(file:File){
     if(exporting)return;
@@ -110,7 +140,7 @@ export function startWatermarkStudio(){
       const [,tags]=await Promise.all([image.decode(),readMetadata(file)]);
       if(rev!==importRevision)return;
       if(source)URL.revokeObjectURL(source.url);
-      source={image,url,name:file.name,device:tags.device,metadata:{...tags.metadata}};
+      source={image,url,name:file.name,device:tags.device};
       metadata={...tags.metadata};frame.value='auto';
       frame.options[0].text='自动匹配 · '+frameStyles[tags.device].label;
       fill();caption.textContent=file.name;
@@ -132,7 +162,7 @@ export function startWatermarkStudio(){
       const key=input.dataset.meta as keyof Metadata,value=input.value.trim();
       if(key==='brand'){
         const id=typedFrame(value);
-        changeDevice(id);frame.value=id;
+        frame.value=id;
         metadata.brand=value;
         // A complete device name can be pasted in the brand field as well.
         if(id!=='neutral'&&/\d/.test(value)){
@@ -142,11 +172,12 @@ export function startWatermarkStudio(){
       }else if(key==='camera'){
         const id=typedFrame(value);
         if(id!=='neutral'){
-          changeDevice(id);frame.value=id;metadata.brand=makerLabel(value,value,id);
+          frame.value=id;metadata.brand=makerLabel(value,value,id);
         }
         if(frame.value==='auto')frame.value=activeFrame();
         metadata.camera=value;
       }else metadata[key]=value;
+      if(!source)demoFrame=activeFrame();
       fill(input);status.textContent='';void draw();
     };
     input.addEventListener('input',e=>{if(!(e as InputEvent).isComposing)edit();});

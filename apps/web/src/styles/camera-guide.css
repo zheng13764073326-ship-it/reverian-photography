@@ -1,5 +1,5 @@
 .camera-guide{
-  --accent:#1e4d54; --card:#faf8f3; --line:rgba(38,39,34,.12); --wash:#e5ece8;
+  --accent:var(--action); --card:#faf8f3; --line:rgba(38,39,34,.12); --wash:#e5ece8;
   max-width:1160px; margin-inline:auto; padding-block:clamp(30px,5vw,72px) 72px;
   color:var(--ink); font:400 1rem/1.7 var(--sans);
 }

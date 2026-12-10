@@ -15,17 +15,25 @@ const exposure = [['focal','焦距','mm'],['aperture','光圈','f/'],['shutter',
   <div class="wm-layout">
    <section class="wm-import" aria-label="导入照片">
     <input id="wm-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic,.heif,image/heic,image/heif" hidden />
-    <div class="wm-actions"><button type="button" id="wm-pick">选择照片</button><button type="button" id="wm-save" disabled>保存 JPG</button></div>
+    <button type="button" id="wm-pick">选择照片</button>
     <span>JPG、PNG、WebP · HEIC 取决于浏览器支持 · 在本机处理</span>
     <p id="wm-status" role="status" aria-live="polite"></p>
    </section>
    <figure class="wm-preview">
-    <figcaption><h2>水印预览</h2><span id="wm-caption">示例 · 海岸弧线</span></figcaption>
-    <div class="wm-mat">
+    <figcaption>
+     <div class="wm-preview-bar"><h2>水印预览</h2><button type="button" class="wm-fold" id="wm-fold" aria-expanded="true" aria-controls="wm-mat" aria-label="展开或收起预览"><span aria-hidden="true"></span></button><button type="button" id="wm-save" aria-describedby="wm-save-hint" disabled>保存 JPG</button></div>
+     <span id="wm-caption">示例 · 海岸弧线</span>
+     <small id="wm-meta-hint" hidden>填入型号或署名后即可保存。</small>
+     <small id="wm-save-hint">导入自己的照片后即可保存。</small>
+    </figcaption>
+    <div class="wm-mat" id="wm-mat">
      <canvas id="wm-preview" width="1000" height="787" aria-label="照片及下方水印的合成预览"></canvas>
     </div>
    </figure>
    <section class="wm-settings" aria-label="水印设置">
+    <div class="wm-shortcuts" role="group" aria-label="常用底栏样式">
+     {Object.entries({auto:"自动",sony:"Sony",fuji:"Fujifilm",leica:"Leica",hasselblad:"Hasselblad"}).map(([id,label])=><button type="button" data-wm-frame={id} aria-pressed={id==="auto"?"true":"false"}>{label}</button>)}
+    </div>
     <label class="wm-field"><span>底栏样式</span><select id="wm-frame">
      <option value="auto">自动匹配照片（EXIF）</option>
      {Object.entries(frameStyles).map(([id,profile])=><option value={id}>{profile.label}</option>)}

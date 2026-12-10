@@ -32,10 +32,10 @@ const { href, label, icon, ariaLabel } = Astro.props;
   gap: 8px;
   height: 37px;
   padding-inline: 16px;
-  border: 1px solid rgba(45, 74, 62, .28);
+  border: 1px solid color-mix(in srgb, var(--action) 28%, transparent);
   border-radius: 9999px;
   background: rgba(255, 255, 255, .45);
-  color: #2d4a3e;
+  color: var(--action);
   font: 400 14px/1 var(--serif-zh);
   letter-spacing: .12em;
   transition: background-color .3s ease, border-color .3s ease, transform .3s ease, box-shadow .3s ease;
@@ -45,15 +45,15 @@ const { href, label, icon, ariaLabel } = Astro.props;
 @keyframes selected-starlight { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 @media (hover: hover) {
   .home-pill:hover {
-    background: rgba(45, 74, 62, .08);
-    border-color: rgba(45, 74, 62, .65);
+    background: var(--action-soft);
+    border-color: var(--action);
     transform: translateY(-1.5px);
     box-shadow: 0 4px 12px rgba(45, 74, 62, .075);
   }
   .home-pill:hover .exhibit-star { filter: brightness(1.15); }
 }
 .home-pill:active { transform: scale(.97); }
-.home-pill:focus-visible { outline: 2px solid #a4834a; outline-offset: 3px; }
+.home-pill:focus-visible { outline: 2px solid var(--action-focus); outline-offset: 3px; }
 @media (max-width: 760px) {
   .home-pill { height: 32px; font-size: 13px; }
 }

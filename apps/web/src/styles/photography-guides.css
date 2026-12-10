@@ -1,7 +1,7 @@
 /* Every rule is confined to this landing page; other lab panels keep their styles. */
 .photography-guides{--pg-dark:#162024;--pg-gold:#a58b51;--pg-light-gold:#c5b27d;--pg-light:#edece4;--pg-dark-muted:#a4b0af;font:400 16px/1.9 var(--sans);color:var(--ink)}
 .lab-page[data-active-tab='guides']{padding-bottom:0}
-.photography-guides a:focus-visible{outline:2px solid var(--pg-gold);outline-offset:5px}
+.photography-guides a:focus-visible{outline:2px solid var(--action-focus);outline-offset:5px}
 
 .photography-guides .pg-feature{
   display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);

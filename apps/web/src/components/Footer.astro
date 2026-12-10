@@ -35,8 +35,8 @@ const {demo=false}=Astro.props;
  .footer-links .back-to-top{--press-scale:.95;position:relative;display:grid;place-items:center;width:56px;height:56px;min-height:56px;padding:0;border:0;border-radius:50%;color:#4A4A4A;background:transparent;text-decoration:none}
  .back-to-top .elastic-button-face{width:100%;height:100%;border:1px solid var(--elastic-face-border,rgba(34,34,34,.28));box-sizing:border-box}
  .back-to-top svg{display:block}
- .footer-links .back-to-top.is-activated .elastic-button-face{background-color:#BFA462;border-color:#BFA462;color:#111111}
- .footer-links a:focus-visible{outline:2px solid #1E4D54;outline-offset:4px}
+ .footer-links .back-to-top.is-activated .elastic-button-face{background-color:var(--action-hover);border-color:var(--action-hover);color:var(--action-on)}
+ .footer-links a:focus-visible{outline:2px solid var(--action);outline-offset:4px}
  @media(hover:hover){.footer-links .back-to-top:hover:not(:active):not([data-pressing]):not(.is-activated) .elastic-button-face{border-color:var(--elastic-face-border,#4A4A4A)}}
  @media(max-width:760px){.site-footer{column-gap:16px;padding:20px 0}}
  @media(max-width:480px){.site-footer{column-gap:12px}.footer-motto{font-size:18px}.footer-copyright{font-size:11px;letter-spacing:0}}

@@ -1,5 +1,5 @@
 body.is-lab {
-  --paper:#F4F3EE; --ink:#222222; --accent:#1E4D54;
+  --paper:#F4F3EE; --ink:#222222; --accent:var(--action);
   --lab-soft:#EAE8E0; --lab-orange:#B86B35; --lab-line:rgba(34,34,34,.12);
   --lab-serif:var(--serif-zh);
   --lab-mono:var(--mono);

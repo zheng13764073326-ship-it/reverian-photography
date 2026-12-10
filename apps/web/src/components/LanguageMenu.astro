@@ -14,9 +14,10 @@ const languages=[['zh-Hans','简体中文',''],['zh-Hant','繁體中文','/zh-ha
   .language-menu{position:relative;flex:none;margin-left:clamp(12px,2vw,30px);font:500 13px/1.2 var(--sans);letter-spacing:.025em;color:inherit}
   summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;cursor:pointer;list-style:none;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 40%,transparent);border-radius:99px;background:transparent}
   summary::-webkit-details-marker{display:none}
-  summary:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+  summary:focus-visible,a:focus-visible{outline:2px solid var(--action-focus);outline-offset:3px}
   .language-options{min-width:132px}
   .language-options a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 9px;white-space:nowrap;color:inherit;text-decoration:none}
+  .language-options a:is([aria-current],:hover,:focus-visible){color:var(--action-focus)}
   .language-options a:not([aria-current]) span{visibility:hidden}
   @media(max-width:800px){.language-menu{order:1;margin-left:auto;margin-right:8px}summary{min-height:38px}.language-options a{min-height:42px}:global(.site-header .menu-toggle){order:2}}
   @media(min-width:801px){:global(.site-header #main-nav){margin-left:auto}}
