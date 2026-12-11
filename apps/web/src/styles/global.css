@@ -579,13 +579,25 @@ summary::-webkit-details-marker {
   max-height: none;
   background: #191915;
   color: #eee9df;
-  padding: 80px 80px 110px;
-  padding-bottom: max(110px, var(--viewer-footer-space, 0px));
+  --viewer-gutter: clamp(20px, 4vw, 64px);
+  padding: max(12px, env(safe-area-inset-top)) max(var(--viewer-gutter), env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(var(--viewer-gutter), env(safe-area-inset-left));
 }
 #lightbox[open] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(8px, 1.6vh, 16px);
+}
+#lightbox .viewer-canvas {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  min-height: 0;
+  width: min(100%, 1120px);
+  justify-self: center;
+  touch-action: pan-y pinch-zoom;
 }
 #lightbox::backdrop {
   background: #191915;
@@ -598,23 +610,24 @@ summary::-webkit-details-marker {
   object-fit: contain;
   touch-action: pan-y pinch-zoom;
 }
-#lightbox header,
-#lightbox footer {
-  position: absolute;
-  left: 32px;
-  right: 32px;
+#lightbox header {
   display: flex;
   justify-content: space-between;
-  gap: 24px;
+  gap: clamp(12px, 2vw, 24px);
   font-size: 15px;
-}
-#lightbox header {
-  top: 24px;
   align-items: center;
 }
 #lightbox footer {
-  bottom: 28px;
-  color: #bebbb1;
+  width: min(100%, 1120px);
+  justify-self: center;
+}
+#lightbox .viewer-caption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#lightbox .viewer-caption > :not(:empty, [hidden]) {
+  margin-bottom: 8px;
 }
 #viewer-info { min-width: 0; font-size: 17px; line-height: 1.8; }
 /* Keep all stories readable without covering the photograph. */
@@ -626,24 +639,56 @@ summary::-webkit-details-marker {
   overscroll-behavior: contain;
 }
 
-#viewer-count { flex-shrink: 0; white-space: nowrap; }
+#lightbox .viewer-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  border-top: 1px solid rgba(86, 83, 75, .18);
+  padding-top: 10px;
+  color: #56534b;
+}
+#viewer-count {
+  white-space: nowrap;
+  font: 400 14px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
 #viewer-close {
   min-height: 44px;
   padding: 10px 0 10px 20px;
 }
 #viewer-prev,
 #viewer-next {
-  position: absolute;
-  top: 45%;
-  font-size: 30px;
-  width: 52px;
-  height: 60px;
+  --feedback-press-scale: .94;
+  --press-depth: 0px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #b5b0a4;
+  border-radius: 50%;
+  background: transparent;
+  transition: background-color 200ms ease, transform 200ms ease;
 }
-#viewer-prev {
-  left: 10px;
+.viewer-pagination svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-#viewer-next {
-  right: 10px;
+@media (hover: hover) {
+  #lightbox .viewer-pagination button:enabled:hover { background-color: rgba(86, 83, 75, .07); }
+}
+.viewer-pagination button:disabled { opacity: .45; cursor: default; }
+@media (max-height: 500px) {
+  #lightbox[open] { row-gap: 4px; }
+  #lightbox .viewer-caption > :not(:empty, [hidden]) { margin-bottom: 2px; }
+  #lightbox .viewer-pagination { padding-top: 4px; }
 }
 @media (max-width: 1000px) {
   .container {
@@ -889,31 +934,7 @@ summary::-webkit-details-marker {
     font-size: 15px;
     margin-top: 45px;
   }
-  #lightbox {
-    padding: 85px 16px 140px;
-    padding-bottom: max(140px, var(--viewer-footer-space, 0px));
-  }
-  #lightbox header,
-  #lightbox footer {
-    left: 20px;
-    right: 20px;
-    font-size: 14px;
-  }
-  #lightbox footer {
-    bottom: 88px;
-  }
-  #viewer-prev,
-  #viewer-next {
-    top: auto;
-    bottom: 14px;
-    height: 50px;
-  }
-  #viewer-prev {
-    left: calc(50% - 75px);
-  }
-  #viewer-next {
-    right: calc(50% - 75px);
-  }
+  #lightbox header { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *,

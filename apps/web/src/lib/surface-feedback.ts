@@ -55,7 +55,7 @@ export function setupSurfaceFeedback(){
   element.removeAttribute('data-feedback-positioned');
  }
  function flash(element:HTMLElement,x?:number,y?:number){
-  if(reduced.matches||!Element.prototype.animate)return;
+  if(reduced.matches||!Element.prototype.animate||element.closest('.viewer-pagination'))return;
   clearFlash(element);
   const surface=element.querySelector<HTMLElement>('.elastic-button-face')??element;
   const rect=surface.getBoundingClientRect();if(!rect.width||!rect.height)return;
