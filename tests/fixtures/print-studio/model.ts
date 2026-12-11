@@ -9,9 +9,6 @@ export const templates = [
   {id:'essay', name:'图文扉页', kind:'文字与留白', width:1440, height:1080, count:1},
 ] as const;
 export type TemplateId = typeof templates[number]['id'];
-export const W = '/lab/print-studio/';
-export const editor = W+'editor/';
-export const templateProof=(id:TemplateId)=>'/images/print-studio/'+(id==='finder'?'finder-a7c-ii':id==='note'?'note-settings':id)+'.webp';
 export const templateFor = (id: string) => templates.find(t=>t.id===id) ?? templates[0];
 export const papers = [
  ['瓷白','#ffffff'],['画册纸','#f4f1e9'],['砂岩','#d8cbb9'],['雾蓝','#d4dfe1'],['鼠尾草','#c4c9ba'],['浅灰','#e5e5e1'],['炭灰','#424348'],['墨黑','#24282b']

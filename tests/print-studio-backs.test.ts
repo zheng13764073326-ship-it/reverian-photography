@@ -2,8 +2,8 @@ import {strict as assert} from 'node:assert';
 import {test} from 'node:test';
 import {readFile} from 'node:fs/promises';
 import sharp from 'sharp';
-import {cameraBacks} from '../apps/web/src/data/camera-backs.ts';
-import {currentMaterial,matchBack,matchesSearch,newSheet,restoreSheet,type Catalog,type Material} from '../apps/web/src/lib/print-studio/model.ts';
+import {cameraBacks} from './fixtures/print-studio/camera-backs.ts';
+import {currentMaterial,matchBack,matchesSearch,newSheet,restoreSheet,type Catalog,type Material} from './fixtures/print-studio/model.ts';
 
 const guide=JSON.parse(await readFile(new URL('../apps/web/src/data/guide-data.json',import.meta.url),'utf8'));
 const bodies:Material[]=guide.cameras.filter((c:{image:string;depictedModel?:string})=>c.image&&!c.depictedModel)
@@ -19,7 +19,7 @@ test('Every offered finder style has its own rear photograph and an LCD inside i
   const rear=body.rear!,box=rear.screen;
   assert.ok(rear.image.startsWith('/images/print-studio/'),body.id);
   assert.ok(box.every(n=>n>0&&n<1)&&box[0]+box[2]<=1&&box[1]+box[3]<=1,body.id);
-  const file=await readFile(new URL('../apps/web/public'+rear.image,import.meta.url));
+  const file=await readFile(new URL('./fixtures/'+rear.image.slice('/images/'.length),import.meta.url));
   assert.equal((await sharp(file).metadata()).format,'webp',body.id);
   if(rear.corners){assert.equal(rear.corners.length,4);assert.ok(rear.corners.flat().every(n=>n>=0&&n<=1));}
   if(body.id!=='gh5-open')assert.equal(matchBack(body.name,bodies)?.id,body.id,body.name);

@@ -1,4 +1,4 @@
-import type {CameraBack} from '../lib/print-studio/model';
+import type {CameraBack} from './model';
 
 // LCD bounds are normalized to each finished rear photograph, excluding its bezel.
 export const cameraBacks:Record<string,CameraBack>={

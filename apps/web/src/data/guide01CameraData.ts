@@ -6,7 +6,6 @@ export type {BudgetTier};
 export interface CameraPlacement {budgetTier:BudgetTier;condition:'new'|'used';edition?:string;summary:string;caution:string}
 export interface CameraItem {id:string;brand:BrandName;name:string;alias?:string;sensor:SensorFormat;lensType:'fixed'|'interchangeable';bodyType:'mirrorless'|'dslr'|'compact'|'gimbal'|'action';hasEVF:boolean;hasMechanicalShutter?:boolean;image:string;depictedModel?:string;placements:CameraPlacement[]}
 export const guide=data;
-// The print studio consumes only the original bodies with matching rear photographs.
 export const cameras=data.cameras as CameraItem[];
 export const guideCameras=[...data.recorders,...cameras] as CameraItem[];
 export const sensorNames:Record<SensorFormat,string>={'1/1.3-inch':'1/1.3 英寸','1/1.9-inch':'1/1.9 英寸','1-inch':'1 英寸',M43:'M4/3','APS-C':'APS-C',FullFrame:'全画幅',MediumFormat:'中画幅'};
