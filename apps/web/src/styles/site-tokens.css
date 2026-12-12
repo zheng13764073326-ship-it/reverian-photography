@@ -25,6 +25,29 @@
   --type-kicker: .75rem;
   --weight-heading: 500;
   --weight-action: 500;
+
+  /* Unitless leading follows font size. Keep running text at its native spacing. */
+  --leading-title: 1.35;
+  --leading-heading: 1.5;
+  --leading-body: 1.8;
+  --leading-reading: 1.95;
+  --leading-action: 1.5;
+  --leading-kicker: 1.6;
+  --tracking-title: .05em;
+  --tracking-heading: .02em;
+  --tracking-action: .025em;
+  --tracking-kicker: .16em;
+  --gap-kicker: .625rem;
+  --gap-title: 1rem;
+  --gap-chapter: 1.5rem;
+  --gap-card: .625rem;
+  --gap-paragraph: 1.25em;
+}
+
+:root:lang(en) {
+  --tracking-title: normal;
+  --tracking-heading: normal;
+  --tracking-action: normal;
 }
 
 @supports (height: 100dvh) {
@@ -35,5 +58,11 @@
   :root {
     --type-reading: 1rem;
     --type-description: .9375rem;
+    --leading-reading: 1.85;
+    --gap-kicker: .5rem;
+    --gap-title: .75rem;
+    --gap-chapter: 1rem;
+    --gap-card: .5rem;
+    --gap-paragraph: 1em;
   }
 }

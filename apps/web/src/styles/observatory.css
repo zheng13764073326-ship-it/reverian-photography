@@ -1,16 +1,16 @@
 body.is-lab:has(.lab-page[data-active-tab="sunset"]) {background:#f5f3ee}
 .lab-page[data-active-tab="sunset"] {padding-top:calc(var(--header) + clamp(18px,3vw,39px))}
-.lab-page[data-active-tab="sunset"] .lab-heading {display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:6px 24px;margin:0;padding:0 0 19px;border:0}
+.lab-page[data-active-tab="sunset"] .lab-heading {display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:var(--gap-kicker) 24px;margin:0;padding:0 0 19px;border:0}
 .lab-page[data-active-tab="sunset"] .lab-eyebrow {grid-column:1/-1;margin:0}
-.lab-page[data-active-tab="sunset"] .lab-heading h1 {margin:0;line-height:1.24}
-.lab-page[data-active-tab="sunset"] .lab-subtitle {color:#626966;line-height:1.6}
+.lab-page[data-active-tab="sunset"] .lab-heading h1 {margin:0}
+.lab-page[data-active-tab="sunset"] .lab-subtitle {color:#626966}
 .observatory {--line:rgba(28,35,36,.10);--faint:#6e7574;--clay:#c86d44;--blue:#5b768c;--card:#faf9f5;--ease:cubic-bezier(.22,1,.36,1);color:#1c2324;font-variant-numeric:tabular-nums}
 .observatory [hidden] {display:none!important}
 .observatory :is(p,h2,dl,dd) {margin:0}
-.observatory button {background:transparent;color:inherit;line-height:1.4}
+.observatory button {background:transparent;color:inherit;line-height:var(--leading-action)}
 .observatory :is(button,input,summary,[role=slider]):focus-visible {outline:2px solid var(--action);outline-offset:3px}
 .obs-controls,.obs-presets,.obs-days,.obs-actions,.obs-events,.obs-title,.obs-summary-top,.obs-windows,.obs-chart-top,.obs-legend,.obs-quick {display:flex;align-items:center}
-.obs-controls {position:relative;z-index:3;justify-content:space-between;gap:12px;min-height:56px;border-block:1px solid var(--line);font:var(--weight-action) var(--type-control)/1.4 var(--sans)}
+.obs-controls {position:relative;z-index:3;justify-content:space-between;gap:12px;min-height:56px;border-block:1px solid var(--line);font:var(--weight-action) var(--type-control)/var(--leading-action) var(--sans)}
 .obs-city-picker {position:relative;min-width:0}
 .obs-controls button {min-height:34px}
 .obs-location {display:flex;align-items:center;gap:9px;max-width:min(100%,25vw);padding:4px 2px}
@@ -60,15 +60,15 @@ body.is-lab:has(.lab-page[data-active-tab="sunset"]) {background:#f5f3ee}
 .obs-score-line {display:flex;align-items:flex-start;gap:9px;margin-block:12px 4px}
 .obs-score-line strong {font:500 clamp(83px,8vw,126px)/1 var(--serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.055em}
 .obs-score-line sup {font:12px/1.4 var(--lab-mono);margin-top:10px;color:#46514e}
-.obs-summary h2 {font:var(--weight-heading) var(--type-subheading)/1.45 var(--lab-serif)}
-.obs-advice {font:400 var(--type-description)/1.85 var(--lab-serif);max-width:37em;padding-top:6px;color:#2c3633}
+.obs-summary h2 {font:var(--weight-heading) var(--type-subheading)/var(--leading-heading) var(--lab-serif)}
+.obs-advice {font:400 var(--type-description)/var(--leading-body) var(--lab-serif);max-width:37em;padding-top:6px;color:#2c3633}
 .obs-quick {flex-wrap:wrap;gap:5px 20px;padding:14px 0 12px;font:12px/1.6 var(--sans)}
 .obs-quick b {font:500 var(--type-caption) var(--lab-mono);margin-left:3px}
 .obs-meter {position:relative;width:100%;margin-top:auto;height:13px;background:repeating-linear-gradient(90deg,#47544e88 0 1px,transparent 1px 2%) left bottom / 100% 5px no-repeat,repeating-linear-gradient(90deg,#414e4999 0 1px,transparent 1px 10%) left bottom / 100% 10px no-repeat;border-bottom:1px solid #414e4940}
 .obs-meter i {position:absolute;bottom:-1px;height:13px;border-left:2px solid #763d26;transition:left .48s var(--ease)}
 .obs-meter i::before {content:"";position:absolute;left:-5px;top:-4px;border:4px solid transparent;border-top-color:#763d26}
 .obs-title {gap:12px;align-items:baseline}
-.obs-title h2 {font:var(--weight-heading) var(--type-panel)/1.5 var(--lab-serif)}
+.obs-title h2 {font:var(--weight-heading) var(--type-panel)/var(--leading-heading) var(--lab-serif)}
 .obs-title small,.obs-status,.obs-hint,.obs-now {font:11px/1.7 var(--lab-mono);color:var(--faint)}
 .obs-title small {font-size:10px;letter-spacing:.13em}
 .obs-direction {display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;padding:10px 0 4px}
@@ -140,7 +140,8 @@ body.is-lab:has(.lab-page[data-active-tab="sunset"]) {background:#f5f3ee}
  .obs-compass {width:165px}
 }
 @media(max-width:680px){
- .lab-page[data-active-tab="sunset"] .lab-heading {grid-template-columns:1fr;gap:5px;padding-bottom:11px}
+ .lab-page[data-active-tab="sunset"] .lab-heading {grid-template-columns:minmax(0,1fr);padding-bottom:11px}
+ .lab-page[data-active-tab="sunset"] .lab-heading h1 {margin-bottom:calc(var(--gap-title) - var(--gap-kicker))}
  .obs-controls {display:grid;grid-template-columns:1fr auto;gap:0;padding-block:4px}
  .obs-actions {grid-row:1;grid-column:2}
  .obs-days {grid-row:2;grid-column:1/-1;justify-content:space-between}

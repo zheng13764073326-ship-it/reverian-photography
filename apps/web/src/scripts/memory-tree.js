@@ -45,7 +45,13 @@ function fillPhoto(i) {
   $("photoTitle").textContent=p.title;$("backTitle").textContent=p.title;
   $("cityline").textContent=p.city+"  /  "+p.album;$("voice").textContent=passage(p);
   $("noteLabel").textContent=p.note?"拍摄手记":"作品说明";
-  $("note").textContent=p.note||p.alt;$("albumLine").textContent=p.city+" · "+p.album;
+  const paragraphs=(p.note||p.alt||"").trim().split(/\r?\n\s*\r?\n/);
+  $("note").replaceChildren(...paragraphs.map(text=>{
+    const paragraph=document.createElement("p");
+    paragraph.textContent=text;
+    return paragraph;
+  }));
+  $("albumLine").textContent=p.city+" · "+p.album;
   const albumLabel="看{0}这一辑 ↗";
   $("albumLink").href=p.url;$("albumLink").textContent=(window.reverianText?.(albumLabel)||albumLabel).replace("{0}",()=>p.city);
   setSide(false);viewer.scrollTop=0;

@@ -117,12 +117,12 @@ const splitTitle=titleParts.length===2 && titleParts[0]===album.city;
  .album-detail{padding-top:calc(var(--header) + 28px)}
  .album-topline,.album-edition,.album-cover-note,.album-colophon>span{font-size:14px;color:var(--muted)}
  .album-topline{display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:16px;letter-spacing:.08em;margin-bottom:28px}
- .album-topline a{font-size:var(--type-control);font-weight:var(--weight-action);padding-block:8px}
+ .album-topline a{font-size:var(--type-control);font-weight:var(--weight-action);line-height:var(--leading-action);letter-spacing:var(--tracking-action);padding-block:8px}
  .album-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:34px}
  .album-heading:has(+.album-story-hint){margin-bottom:18px}
  .album-story-hint{margin:0 0 24px;font:14px/1.8 var(--serif-zh);letter-spacing:.035em;color:var(--muted);text-wrap:pretty}
  .album-story-hint span{color:#91754f;margin-right:.45em}
- .album-heading h1{margin:0;font-size:var(--type-page);letter-spacing:.04em}
+ .album-heading h1{margin:0;font-size:var(--type-page)}
  .album-title-block{min-width:0}.album-english{font:15px/1.7 var(--sans);letter-spacing:.12em;color:var(--muted);margin:18px 0 0}
  .album-subtitle-zh{font-family:var(--serif-zh);font-size:19px;font-style:italic;letter-spacing:.06em}
  .album-city{display:block;font-size:clamp(54px,6vw,86px);line-height:1.1;letter-spacing:.16em}
@@ -137,15 +137,15 @@ const splitTitle=titleParts.length===2 && titleParts[0]===album.city;
  .album-excerpt-lead{font-family:var(--serif);font-size:26px;line-height:1.85;max-width:320px;margin:0}
  .album-preface :global(.prose){color:var(--muted)}
  .album-preface :global(.prose p){margin-block:0}
- .album-preface :global(.prose p + p){margin-top:1lh}
+ .album-preface :global(.prose p + p){margin-top:var(--gap-paragraph)}
  .album-sequence{display:grid;gap:clamp(24px,4vw,52px)}
  .album-sequence :global(.prose){width:min(100%,680px);margin-inline:auto}
  .album-colophon{text-align:center;margin:96px auto 80px}
  .album-colophon p{margin:20px 0}
  .album-next{border-top:1px solid var(--line);padding-top:36px}
  .related-album{max-width:580px}
- .related-heading{margin:0 0 16px;font:var(--weight-heading) var(--type-panel)/1.5 var(--serif-zh);color:var(--ink)}
- .related-excerpt{margin:14px 0 0;font:400 var(--type-description)/1.9 var(--serif-zh);color:var(--muted)}
+ .related-heading{margin:0 0 16px;font:var(--weight-heading) var(--type-panel)/var(--leading-heading) var(--serif-zh);color:var(--ink)}
+ .related-excerpt{margin:var(--gap-card) 0 0;font:400 var(--type-description)/var(--leading-body) var(--serif-zh);color:var(--muted)}
  .return-stories{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0}.return-stories>span:last-child{font-family:var(--serif);font-size:var(--type-card)}
  @media(max-width:800px){.album-preface{gap:36px;margin-block:64px}}
  @media(max-width:600px){

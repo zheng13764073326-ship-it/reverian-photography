@@ -36,8 +36,8 @@ const { href, label, icon, ariaLabel } = Astro.props;
   border-radius: 9999px;
   background: rgba(255, 255, 255, .45);
   color: var(--action);
-  font: var(--weight-action) var(--type-control)/1 var(--serif-zh);
-  letter-spacing: .12em;
+  font: var(--weight-action) var(--type-control)/var(--leading-action) var(--serif-zh);
+  letter-spacing: var(--tracking-action);
   transition: background-color .3s ease, border-color .3s ease, transform .3s ease, box-shadow .3s ease;
 }
 .home-pill svg { flex: none; }

@@ -11,7 +11,7 @@ const languages=[['zh-Hans','简体中文',''],['zh-Hant','繁體中文','/zh-ha
 </details>
 <script is:inline src="/i18n/navigation.js" defer></script>
 <style>
-  .language-menu{position:relative;flex:none;margin-left:clamp(12px,2vw,30px);font:500 13px/1.2 var(--sans);letter-spacing:.025em;color:inherit}
+  .language-menu{position:relative;flex:none;margin-left:clamp(12px,2vw,30px);font:500 13px/var(--leading-action) var(--sans);letter-spacing:var(--tracking-action);color:inherit}
   summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;cursor:pointer;list-style:none;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 40%,transparent);border-radius:99px;background:transparent}
   summary::-webkit-details-marker{display:none}
   summary:focus-visible,a:focus-visible{outline:2px solid var(--action-focus);outline-offset:3px}

@@ -5,7 +5,7 @@
   color: var(--ink);
 }
 .wm-heading { margin: 0 0 28px; }
-.wm-heading h1 { margin: 0 0 6px; font: var(--weight-heading) var(--type-page)/1.35 var(--serif-zh); }
+.wm-heading h1 { margin: 0 0 var(--gap-title); font: var(--weight-heading) var(--type-page)/var(--leading-title) var(--serif-zh); }
 .wm-heading p { margin: 0; font-size: var(--type-body); color: #626459; }
 .wm-layout {
   display: grid;
@@ -17,21 +17,21 @@
 }
 .wm-import { grid-area: upload; display: grid; gap: 8px; }
 .wm-preview figcaption span, #wm-status { color: #66685f; font: 13px/1.55 var(--sans); }
-.wm button { min-height: 44px; padding: 8px 16px; border-radius: 5px; font: var(--weight-action) var(--type-button)/1.5 var(--sans); }
+.wm button { min-height: 44px; padding: 8px 16px; border-radius: 5px; font: var(--weight-action) var(--type-button)/var(--leading-action) var(--sans); }
 #wm-pick { justify-self: start; color: var(--action); border: 1px solid currentColor; }
 #wm-save { margin-inline-start: auto; white-space: nowrap; color: var(--action-on); background: var(--action); }
 #wm-save:disabled { opacity: .46; cursor: default; }
 #wm-pick:hover, #wm-save:enabled:hover { color: #fff; background: var(--action-hover); }
 .wm-settings { grid-area: settings; min-width: 0; }
 .wm fieldset { margin: 0; min-width: 0; padding: 0; border: none; }
-.wm legend, .wm-preview h2 { margin: 0; padding: 0; font: var(--weight-heading) var(--type-panel)/1.55 var(--serif-zh); }
+.wm legend, .wm-preview h2 { letter-spacing: var(--tracking-heading); margin: 0; padding: 0; font: var(--weight-heading) var(--type-panel)/var(--leading-heading) var(--serif-zh); }
 .wm legend { margin-bottom: 12px; }
 .wm-field { display: grid; gap: 4px; margin-bottom: 10px; }
 .wm-field span, .wm-height, .wm-exposure summary { font: var(--type-caption)/1.55 var(--sans); }
-.wm-exposure summary { font-weight: var(--weight-action); }
+.wm-exposure summary { font-weight: var(--weight-action); line-height: var(--leading-action); letter-spacing: var(--tracking-action); }
 .wm-field input, .wm-field select {
   width: 100%; min-width: 0; padding: 8px 11px; color: #262b26; border: 1px solid #d3d3c8;
-  background: #fcfbf6; border-radius: 4px; font: var(--type-body)/1.5 var(--sans);
+  background: #fcfbf6; border-radius: 4px; font: var(--type-body)/var(--leading-action) var(--sans);
 }
 .wm-field[hidden] { display: none; }
 #wm-date-field { grid-column: 1 / -1; }

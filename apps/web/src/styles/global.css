@@ -28,6 +28,11 @@
   --cjk-serif: "Noto Serif HK Variable";
   --cjk-sans: "Noto Sans HK Variable";
 }
+/* Noto CJK uses full-width curly quotes. Preserve proportional punctuation
+   in English even when component font shorthands reset OpenType features. */
+:where(:lang(en)) {
+  font-feature-settings: "palt" !important;
+}
 * {
   box-sizing: border-box;
 }
@@ -42,7 +47,7 @@ body {
   color: var(--ink);
   font-family: var(--sans);
   font-size: var(--type-body);
-  line-height: 1.8;
+  line-height: var(--leading-body);
 }
 a {
   color: inherit;
@@ -55,6 +60,8 @@ input, select, textarea {
 input::placeholder, textarea::placeholder { font: inherit; }
 button {
   font: inherit;
+  line-height: var(--leading-action);
+  letter-spacing: var(--tracking-action);
   color: inherit;
   cursor: pointer;
   border: 0;
@@ -79,10 +86,13 @@ h2,
 h3 {
   font-family: var(--serif);
   font-weight: var(--weight-heading);
-  line-height: 1.35;
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
 }
 h1 {
   font-size: var(--type-page);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
   text-wrap: balance;
 }
 h2 {
@@ -132,8 +142,13 @@ summary::-webkit-details-marker {
   font-family: var(--sans);
   font-size: var(--type-kicker);
   font-weight: 400;
-  letter-spacing: 0.22em;
+  line-height: var(--leading-kicker);
+  letter-spacing: var(--tracking-kicker);
   color: var(--muted);
+}
+.text-link, .back-link, .section-heading > a, #lightbox header {
+  line-height: var(--leading-action);
+  letter-spacing: var(--tracking-action);
 }
 .text-link {
   display: inline-block;
@@ -197,7 +212,8 @@ summary::-webkit-details-marker {
   gap: 42px;
   font-family: var(--serif);
   font-size: var(--type-nav);
-  letter-spacing: 2px;
+  line-height: var(--leading-action);
+  letter-spacing: var(--tracking-title);
 }
 .site-header nav > a[aria-current] {
   color: var(--action-focus);
@@ -246,7 +262,7 @@ summary::-webkit-details-marker {
   padding: 8px 12px;
   font-size: var(--type-button);
   font-weight: var(--weight-action);
-  letter-spacing: 1px;
+  letter-spacing: var(--tracking-action);
 }
 .lab-nav .portfolio-panel [data-lab-link="critique"] small {font:400 .55em/1.5 var(--mono);margin-right:6px}
 .lab-nav .portfolio-panel a {
@@ -348,12 +364,13 @@ summary::-webkit-details-marker {
   margin-bottom: 40px;
 }
 .section-heading .eyebrow {
-  margin-bottom: 14px;
+  margin-bottom: var(--gap-kicker);
 }
 .section-heading h1,
 .section-heading h2 {
   margin: 0;
-  letter-spacing: 0.06em;
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
 }
 .section-heading h2 {
   font-size: var(--type-section);
@@ -469,19 +486,20 @@ summary::-webkit-details-marker {
 }
 .prose {
   font-size: var(--type-reading);
-  line-height: 2.1;
+  line-height: var(--leading-reading);
   overflow-wrap: anywhere;
 }
 .prose p {
-  margin-bottom: 1.6em;
+  margin-bottom: var(--gap-paragraph);
 }
+.prose p:last-child { margin-bottom: 0; }
 .prose a {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .prose h2 {
   font-size: var(--type-subheading);
-  margin-top: 1.6em;
+  margin-block: 1.6em var(--gap-chapter);
 }
 .prose blockquote {
   border-left: 1px solid var(--accent);
@@ -633,7 +651,7 @@ summary::-webkit-details-marker {
 #lightbox .viewer-caption > :not(:empty, [hidden]) {
   margin-bottom: 8px;
 }
-#viewer-info { min-width: 0; font-size: var(--type-reading); line-height: 1.8; }
+#viewer-info { min-width: 0; font-size: var(--type-reading); line-height: var(--leading-body); }
 /* Keep all stories readable without covering the photograph. */
 #viewer-info {
   white-space: normal;
@@ -825,10 +843,6 @@ summary::-webkit-details-marker {
     margin-bottom: 28px;
     gap: 14px;
   }
-  .section-heading .eyebrow {
-    letter-spacing: 0.16em;
-    margin-bottom: 10px;
-  }
   .hero-photo {
     object-position: var(--focus-mobile, center);
   }
@@ -886,9 +900,6 @@ summary::-webkit-details-marker {
   }
   .preface {
     margin-bottom: 40px;
-  }
-  .prose {
-    line-height: 2;
   }
   .spreads {
     gap: 28px;
