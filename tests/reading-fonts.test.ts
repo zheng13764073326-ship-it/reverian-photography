@@ -23,6 +23,24 @@ test('reading subsets share weight descriptors with their full Unicode families'
  }
 });
 
+test('Hong Kong prompt subsets cover the heading and intro at the original variable weights',async()=>{
+ const {subsets}=await import('../scripts/home-fonts.mjs');
+ for(const [family,text] of [['serif','AI 提示詞庫'],['sans','這裏的提示詞，複製後試試。']]){
+  const sheet='@fontsource-variable/noto-'+family+'-hk/wght.css';
+  const [source]=faces(await readFile(require.resolve(sheet),'utf8'));
+  const {css,missing}=await subsets(sheet,text,source.family,'normal');
+  assert.equal(missing,'');
+  const rules=css.match(/@font-face\{[^}]+\}/g)??[];
+  assert.ok(rules.length);
+  for(const rule of rules){
+   assert.ok(rule.includes('font-weight:'+source.weights+';'));
+   assert.ok(rule.includes('src:url(data:font/woff2;base64,'));
+  }
+  const points=new Set([...css.matchAll(/U\+([a-f\d]+)/gi)].map(([,cp])=>parseInt(cp,16)));
+  for(const c of text)assert.ok(points.has(c.codePointAt(0)!),'missing '+c);
+ }
+});
+
 test('the photo-note supplement covers Hong Kong text and flip controls without duplicating album glyphs',async()=>{
  const css=await Promise.all(['reading.css','album-extra.css'].map(file=>readFile(new URL(file,assets),'utf8')));
  const serif=faces(css.join('\n')).filter(face=>face.family.includes('Serif'));

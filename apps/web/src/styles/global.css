@@ -22,7 +22,6 @@
   --serif: "Cormorant Garamond", var(--serif-zh);
   --sans: var(--cjk-sans), sans-serif;
   --mono: "JetBrains Mono", var(--cjk-serif), monospace;
-  --typewriter: "Courier Prime", var(--cjk-serif), monospace;
   --header: 96px;
 }
 :root:lang(zh-Hant) {
@@ -205,8 +204,8 @@ summary::-webkit-details-marker {
   position: relative;
 }
 .portfolio-nav summary span {
-  font-family: var(--sans);
-  font-size: 15px;
+  display: inline-flex;
+  vertical-align: middle;
   padding-left: 6px;
 }
 .portfolio-panel,

@@ -28,7 +28,7 @@ function coverText(html){
 
 // Fontsource distributes large scripts as separate WOFF2 files. Follow their
 // unicode ranges to take each glyph from the original face for this edition.
-async function subsets(sheet,text,family,style,weight){
+export async function subsets(sheet,text,family,style,weight){
   if(!text)return {css:'',missing:''};
   if(!faceLists.has(sheet)){
     const path=resolveFont(sheet);
@@ -36,7 +36,8 @@ async function subsets(sheet,text,family,style,weight){
     const faces=Array.from(contents.matchAll(/@font-face\s*\{([^}]+)\}/g),([,rule])=>{
       const source=rule.match(/url\(([^)]+\.woff2)\)/)[1];
       const ranges=Array.from(rule.matchAll(/U\+([\da-f]+)(?:-([\da-f]+))?/gi),([,start,end])=>[parseInt(start,16),parseInt(end||start,16)]);
-      return {file:resolve(dirname(path),source),ranges};
+      const weights=rule.match(/font-weight:\s*([^;]+)/)[1];
+      return {file:resolve(dirname(path),source),ranges,weights};
     });
     faceLists.set(sheet,faces.reverse());
   }
@@ -46,14 +47,14 @@ async function subsets(sheet,text,family,style,weight){
     const cp=char.codePointAt(0);
     const face=faceLists.get(sheet).find(f=>f.ranges.some(([a,b])=>a<=cp&&cp<=b));
     if(!face){missing+=char;continue;}
-    groups.set(face.file,(groups.get(face.file)||'')+char);
+    groups.set(face,(groups.get(face)||'')+char);
   }
-  for(const [file,chars] of groups){
+  for(const [{file,weights},chars] of groups){
     const options={targetFormat:'woff2'};
-    if(sheet.includes('-variable/'))options.variationAxes={wght:weight==='400'?400:{min:400,max:500}};
+    if(weight && sheet.includes('-variable/'))options.variationAxes={wght:weight==='400'?400:{min:400,max:500}};
     const data=await subsetFont(await readFile(file),chars,options);
     const range=Array.from(chars,c=>'U+'+c.codePointAt(0).toString(16)).join(',');
-    css+=`@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};font-display:block;src:url(data:font/woff2;base64,${data.toString('base64')}) format("woff2");unicode-range:${range}}`;
+    css+=`@font-face{font-family:"${family}";font-style:${style};font-weight:${weight||weights};font-display:block;src:url(data:font/woff2;base64,${data.toString('base64')}) format("woff2");unicode-range:${range}}`;
   }
   return {css,missing};
 }

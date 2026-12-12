@@ -4,9 +4,9 @@ import {join,dirname,relative} from 'node:path';
 import {createHash} from 'node:crypto';
 import {collect} from './collect.mjs';
 import {renderPage,prefixPath} from './static.mjs';
-import {locales,languageTags} from './messages.mjs';
+import {get,htmlTree,locales,languageTags,walk} from './messages.mjs';
 import {translate} from './translate.mjs';
-import {inlineHomeFonts} from '../home-fonts.mjs';
+import {inlineHomeFonts,subsets} from '../home-fonts.mjs';
 
 function relevant(file,path){
   if(file.startsWith('i18n/'))return false;
@@ -32,10 +32,64 @@ async function writeHongKongFonts(dist){
     const css=await readFile(join(source,'wght.css'),'utf8');
     styles.push(css.replaceAll('url(./files/','url(./'+folder+'/files/'));
   }
-  const css=styles.join('\n');
+  return writeFontSheet(dist,styles.join('\n'));
+}
+async function writeFontSheet(dist,css){
   const filename=createHash('sha256').update(css).digest('hex').slice(0,16)+'.css';
   await writeFile(join(dist,'fonts','hk',filename),css);
   return '/fonts/hk/'+filename;
+}
+
+async function labFontSheet(dist,{serif,sans}){
+  const titles=await subsets('@fontsource-variable/noto-serif-hk/wght.css',serif,'Noto Serif HK Variable','normal');
+  const labels=await subsets('@fontsource-variable/noto-sans-hk/wght.css',sans,'Noto Sans HK Variable','normal');
+  return writeFontSheet(dist,titles.css+labels.css);
+}
+
+// Both lab routes can open the grid without navigating. Deliver its translated
+// glyphs together so individual Unicode ranges never swap mid-sentence.
+async function addPromptFonts(dist){
+  const lab=join(dist,'zh-hant','lab');
+  const prompts=join(lab,'ai-prompts','index.html');
+  const html=await readFile(prompts,'utf8');
+  const textOf=node=>node.nodeName==='#text'?node.value:(node.childNodes||[]).map(textOf).join('');
+  const grid={serif:'',sans:''},drawer={serif:'',sans:''};
+  const serifClasses=['tools-title','camera-actions','tool-detail','lab-prompt-copy'];
+  const sansClasses=['skip-link','brand','footer-copyright','lab-subtitle','lab-filter-toolbar',
+    'lab-prompt-search-panel','lab-prompt-empty','tools-topics'];
+  walk(htmlTree(html),node=>{
+    if(!node.tagName)return;
+    const id=get(node,'id');
+    const classes=(get(node,'class')||'').split(' ');
+    if(['main-nav','lab-page-title','lab-prompt-grid'].includes(id)||classes.some(c=>serifClasses.includes(c))){
+      grid.serif+=textOf(node);
+    }
+    if(classes.includes('tool-copy')){
+      for(const child of node.childNodes){
+        if(child.tagName==='h2')grid.serif+=textOf(child);
+        if(child.tagName==='p')grid.sans+=textOf(child);
+      }
+    }
+    if(get(node,'data-language-menu')!==undefined||get(node,'data-lab-count')!==undefined||classes.some(c=>sansClasses.includes(c))){
+      grid.sans+=textOf(node);
+    }
+    if(get(node,'data-prompt-search')!==undefined)grid.sans+=get(node,'placeholder')||'';
+    if(get(node,'data-prompt-text')!==undefined)drawer.serif+=textOf(node);
+    if(classes.includes('lab-prompt-meta')||classes.includes('lab-prompt-close'))drawer.sans+=textOf(node);
+  });
+  // The JS-only drawer can load in the background. Avoid downloading its
+  // shared characters twice or delaying the first view for the prompt text.
+  for(const face of ['serif','sans']){
+    const used=new Set(grid[face]);
+    drawer[face]=[...new Set(drawer[face])].filter(c=>!used.has(c)).join('');
+  }
+  const gridSheet=await labFontSheet(dist,grid);
+  const drawerSheet=await labFontSheet(dist,drawer);
+  const links=`<link rel="stylesheet" href="${gridSheet}"><link rel="stylesheet" href="${drawerSheet}" media="print" onload="this.onload=null;this.media='all'">`;
+  const insert=source=>source.replace('</head>',links+'</head>');
+  const landing=join(lab,'index.html');
+  await writeFile(prompts,insert(html));
+  await writeFile(landing,insert(await readFile(landing,'utf8')));
 }
 export async function buildLanguages(dist){
   const corpus=await collect(dist);
@@ -76,6 +130,7 @@ export async function buildLanguages(dist){
       await writeFile(output,path==='/'?await inlineHomeFonts(html,locale):html);
     }
   }
+  if(manifest.has('/lab/ai-prompts/'))await addPromptFonts(dist);
   const urls=seoPaths.filter(u=>manifest.has(u.pathname));
   const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;');
   const entries=urls.flatMap(u=>locales.map(l=>{

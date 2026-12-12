@@ -10,7 +10,7 @@ const portfolios=[['/albums/','光影存档'],['/memory-tree/','记忆之树'],[
  <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="打开导航"><span></span><span></span><span></span></button>
  <nav id="main-nav" aria-label="主导航">
   <a href="/" aria-current={path==='/'?'page':undefined}>首页</a>
-  <details class="portfolio-nav"><summary>作品集 <span aria-hidden="true">⌄</span></summary><div class="portfolio-panel">
+  <details class="portfolio-nav"><summary>作品集 <span aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><path d="m3 6 5 5 5-5"/></svg></span></summary><div class="portfolio-panel">
    {portfolios.map(([href,label])=><a href={href} aria-current={path.startsWith(href)?'page':undefined}>{label}</a>)}
   </div></details>
   <div class="tools-nav-group">

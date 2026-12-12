@@ -26,6 +26,7 @@ function passage(p) {
 }
 function setSide(back) {
   reverse=back;$("front").hidden=back;$("back").hidden=!back;
+  paper.scrollTop=0;
   $("flip").querySelector("span").textContent=back?"翻回照片":photos[selected].note?"翻阅手记":"翻到背面";
   viewer.setAttribute("aria-labelledby",back?"backTitle":"photoTitle");
 }
@@ -542,6 +543,7 @@ function createWinterSky(canvas) {
   }
   const positions=[[.43,-.76],[.61,.91],[.24,.35],[.79,-1.04],[.9,.42],[.62,-.33],[.39,-2.72],[.55,2.57],[.72,-2.23],[.78,1.85],[.93,3.02],[.96,-1.89]];
   const constellation=[[-.50,-.31],[.39,-.34],[-.12,-.68],[-.70,.14],[.68,.11],[-.16,.03],[.21,.26],[-.34,.51],[.49,.48],[-.86,-.47],[.83,-.47],[.05,.73]];
+  const cardFont = '9px ' + getComputedStyle(stage).getPropertyValue('--mono');
   for(let i=0;i<photos.length;i++){
     const [t,a]=positions[i],p=add("card",t,a,treeRadius(t)*1.055,3,0,0);
     stars.pop();p.cloudX=constellation[i][0];p.cloudY=constellation[i][1];p.cloudZ=between(-.23,.34);p.i=i;p.tilt=between(-.15,.15);
@@ -551,7 +553,7 @@ function createWinterSky(canvas) {
       g.fillStyle="#e8d8c0";g.fillRect(0,0,208,166);g.fillStyle="#ffeaca";g.fillRect(0,0,208,2);
       const sw=p.img.naturalWidth,sh=p.img.naturalHeight,sc=max(194/sw,137/sh);
       g.drawImage(p.img,(sw-194/sc)/2,(sh-137/sc)/2,194/sc,137/sc,7,7,194,137);
-      g.fillStyle="#534b40";g.font="9px Georgia";g.fillText("REVERIAN",8,158);g.textAlign="right";g.fillText(pad(i+1),200,158);p.card=c;
+      g.fillStyle="#534b40";g.font=cardFont;g.fillText("REVERIAN",8,158);g.textAlign="right";g.fillText(pad(i+1),200,158);p.card=c;
       dirty=true;
     };
     if(p.img.complete&&p.img.naturalWidth)queueMicrotask(ready);else p.img.addEventListener("load",ready,{once:true});

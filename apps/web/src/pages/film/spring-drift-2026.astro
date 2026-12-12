@@ -30,7 +30,7 @@ const portraitGroup=(ids:number[])=>ids.every(id=>{const p=issue.photos.find(p=>
  </article>
 </Base>
 <style>
- .drift-issue{color:#1c1c1a;--drift-line:#e2dfd7;--drift-gray:#8c8881;--drift-mono:var(--typewriter)}
+ .drift-issue{color:#1c1c1a;--drift-line:#e2dfd7;--drift-gray:#8c8881;--drift-mono:var(--mono)}
  .drift-issue::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
  .drift-topline{display:flex;justify-content:space-between;gap:20px;color:var(--drift-gray);font:13px/1.8 var(--drift-mono);letter-spacing:.08em;margin-bottom:46px}.drift-topline a{font:16px/1.8 var(--serif-zh)}
  .drift-eyebrow{font:13px/1.8 var(--sans);letter-spacing:.15em;color:var(--drift-gray)}
