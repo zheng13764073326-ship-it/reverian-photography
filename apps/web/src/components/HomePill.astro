@@ -36,7 +36,7 @@ const { href, label, icon, ariaLabel } = Astro.props;
   border-radius: 9999px;
   background: rgba(255, 255, 255, .45);
   color: var(--action);
-  font: 400 14px/1 var(--serif-zh);
+  font: var(--weight-action) var(--type-control)/1 var(--serif-zh);
   letter-spacing: .12em;
   transition: background-color .3s ease, border-color .3s ease, transform .3s ease, box-shadow .3s ease;
 }
@@ -55,7 +55,7 @@ const { href, label, icon, ariaLabel } = Astro.props;
 .home-pill:active { transform: scale(.97); }
 .home-pill:focus-visible { outline: 2px solid var(--action-focus); outline-offset: 3px; }
 @media (max-width: 760px) {
-  .home-pill { height: 32px; font-size: 13px; }
+  .home-pill { height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-pill { transition: none; }

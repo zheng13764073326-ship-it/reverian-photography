@@ -7,7 +7,24 @@
   --action-light: #b7dcd9;
   --action-focus: var(--action);
   --paper: #f4f1e9;
-  --section-title-size: 46px;
+
+  /* Match the role of the text across templates, regardless of its heading tag.
+     Book covers and lettering inside illustrations scale with their artwork. */
+  --type-page: clamp(2.125rem, 4vw, 3rem);
+  --type-section: clamp(1.875rem, 3vw, 2.5rem);
+  --type-subheading: clamp(1.5rem, 2.25vw, 1.875rem);
+  --type-card: clamp(1.25rem, 1.8vw, 1.5rem);
+  --type-panel: clamp(1.125rem, 1.5vw, 1.25rem);
+  --type-nav: clamp(1rem, 1.5vw, 1.25rem);
+  --type-reading: 1.0625rem;
+  --type-body: 1rem;
+  --type-description: 1rem;
+  --type-button: 1rem;
+  --type-control: .875rem;
+  --type-caption: .875rem;
+  --type-kicker: .75rem;
+  --weight-heading: 500;
+  --weight-action: 500;
 }
 
 @supports (height: 100dvh) {
@@ -16,6 +33,7 @@
 
 @media (max-width: 600px) {
   :root {
-    --section-title-size: 34px;
+    --type-reading: 1rem;
+    --type-description: .9375rem;
   }
 }

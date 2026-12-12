@@ -62,7 +62,7 @@ const sizes=Astro.props.sizes ?? (lead
  }
  .album-card-copy{min-width:0}
  .album-card h3{
-  margin:0;color:#fffaf2;font:600 clamp(23px,calc(5.6 * var(--card-unit)),40px)/1.28 var(--serif-zh);
+  margin:0;color:#fffaf2;font:var(--weight-heading) var(--type-subheading)/1.28 var(--serif-zh);
   letter-spacing:.025em;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 8px rgb(0 0 0 / .28);
  }
  .album-card-count{margin:8px 0 0;color:#f0d390;font:500 clamp(12px,calc(2.5 * var(--card-unit)),15px)/1.5 var(--sans);letter-spacing:.09em}
@@ -79,7 +79,7 @@ const sizes=Astro.props.sizes ?? (lead
  .album-card-compact h3{font-size:clamp(16px,calc(5.6 * var(--card-unit)),22px)}
  .album-card-compact .album-card-count{margin-top:4px;font-size:11px}
  .album-card-compact .album-card-arrow{width:28px}
- .album-archive-note{margin:12px 2px 0;color:var(--muted);font:400 14px/1.7 var(--serif-zh)}
+ .album-archive-note{margin:12px 2px 0;color:var(--muted);font:400 var(--type-description)/1.7 var(--serif-zh)}
  .album-archive-note p{margin:0}
  .album-archive-note .album-origin{margin-bottom:4px;font:400 12px/1.6 var(--sans);letter-spacing:.06em}
  @media(prefers-reduced-motion:reduce){.album-card-arrow{transition:none}}

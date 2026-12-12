@@ -14,8 +14,8 @@
     position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     box-sizing: border-box; min-height: 32px; padding: 0 12px; border: 1px solid currentColor;
     border-color: color-mix(in srgb, currentColor 34%, transparent); border-radius: 999px;
-    color: inherit; background: transparent; font-family: inherit; font-weight: 400;
-    font-size: 12px; line-height: 1.2; letter-spacing: .06em; white-space: nowrap; cursor: pointer;
+    color: inherit; background: transparent; font-family: inherit; font-weight: var(--weight-action);
+    font-size: var(--type-control); line-height: 1.2; letter-spacing: .03em; white-space: nowrap; cursor: pointer;
   }
   .download-button::after { content: ''; position: absolute; inset: -6px 0; }
   .download-button:hover, .download-button:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); }

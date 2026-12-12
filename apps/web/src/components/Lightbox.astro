@@ -248,22 +248,21 @@ paper.addEventListener('touchend',event=>{
  #paper-stamp text{fill:currentColor;font-family:var(--serif);font-weight:400;font-style:normal}
  #paper-stamp .stamp-name{font-size:12px}
  #paper-stamp .stamp-caption{font-size:10px}
- #paper-story{font-family:var(--serif-zh);font-size:clamp(17px,1.35vw,20px);font-weight:400;line-height:1.85;letter-spacing:.025em;max-width:36em;width:100%;margin:auto;min-height:0;overflow-y:auto;overflow-wrap:anywhere;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bfb39e transparent;touch-action:pan-y;cursor:text}
+ #paper-story{font-family:var(--serif-zh);font-size:var(--type-reading);font-weight:400;line-height:1.85;letter-spacing:.025em;max-width:36em;width:100%;margin:auto;min-height:0;overflow-y:auto;overflow-wrap:anywhere;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bfb39e transparent;touch-action:pan-y;cursor:text}
  #paper-story p{font:inherit;white-space:pre-line;margin:0 0 1em}
  #paper-story p:last-child{margin-bottom:0}
  #paper-story .story-opening{margin-bottom:1.3em}
  #paper-story strong{font-weight:600}
  #paper-story:focus-visible{outline:1px solid var(--action-focus);outline-offset:5px}
- #paper-flip{font-family:var(--serif-zh);font-size:16px;letter-spacing:.08em;min-height:44px;padding:8px 0;border-bottom:1px solid #9c8c70}
+ #paper-flip{font-family:var(--serif-zh);font-size:var(--type-control);font-weight:var(--weight-action);letter-spacing:.08em;min-height:44px;padding:8px 0;border-bottom:1px solid #9c8c70}
  #lightbox.paper-view .paper-reset,#lightbox.paper-view .paper-reset #photo-paper{transition:none}
  @media(max-width:600px){
   #lightbox.paper-view #paper-back{gap:16px}
-  #paper-flip{font-size:15px}
  }
  @media(max-height:500px){
   #lightbox.paper-view #paper-back{padding-block:12px;padding-inline:clamp(20px,7%,56px);gap:8px}
   #paper-stamp{display:none}
-  #paper-story{font-size:16px;line-height:1.7}
+  #paper-story{line-height:1.7}
  }
  @media(prefers-reduced-motion:reduce){
   #lightbox.paper-view #paper-stage,#lightbox.paper-view #photo-paper{transition:none}
