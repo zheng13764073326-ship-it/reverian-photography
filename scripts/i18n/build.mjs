@@ -10,6 +10,7 @@ import {inlineHomeFonts,subsets} from '../home-fonts.mjs';
 
 function relevant(file,path){
   if(file.startsWith('i18n/'))return false;
+  if(file==='components/hk-field.js')return path==='/albums/hong-kong-victoria/neon-reverie/';
   if(/lab|camera|guide|critique|watermark|observatory|afterglow|sunset|print-studio|ai-creations|ai-prompt/i.test(file))return path.startsWith('/lab');
   if(/tacit|quiz|footprint|report|surface-feedback/i.test(file))return path==='/about/';
   if(/memory-tree|selected-works/i.test(file))return path==='/memory-tree/';
