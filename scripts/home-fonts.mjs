@@ -20,7 +20,7 @@ function coverText(html){
     else if(hasClass(node,'cover-note-en') || (node.tagName==='h1' && hasClass(parent,'cover-title-focus')))copy.italic+=value();
     else if(hasClass(parent,'home-identity') && ['h1','p'].includes(node.tagName))copy.normal+=value();
     else if(hasClass(node,'cover-eyebrow') || hasClass(node,'cover-browse') || get(node,'data-language-short')!==undefined)copy.sans+=value();
-    else if((node.tagName==='a' && (get(parent,'id')==='main-nav'||hasClass(parent,'tools-nav-group'))) ||
+    else if((node.tagName==='a' && get(parent,'id')==='main-nav') ||
       (node.tagName==='summary' && hasClass(parent,'portfolio-nav')))copy.normal+=value();
   });
   return copy;

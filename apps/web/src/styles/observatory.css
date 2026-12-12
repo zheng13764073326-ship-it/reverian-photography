@@ -1,6 +1,5 @@
 body.is-lab:has(.lab-page[data-active-tab="sunset"]) {background:#f5f3ee}
-.lab-page[data-active-tab="sunset"] {padding-top:calc(var(--header) + clamp(18px,3vw,39px))}
-.lab-page[data-active-tab="sunset"] .lab-heading {display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:var(--gap-kicker) 24px;margin:0;padding:0 0 19px;border:0}
+.lab-page[data-active-tab="sunset"] .lab-heading {display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:var(--gap-kicker) 24px;margin-bottom:var(--gap-block)}
 .lab-page[data-active-tab="sunset"] .lab-eyebrow {grid-column:1/-1;margin:0}
 .lab-page[data-active-tab="sunset"] .lab-heading h1 {margin:0}
 .lab-page[data-active-tab="sunset"] .lab-subtitle {color:#626966}
@@ -140,7 +139,7 @@ body.is-lab:has(.lab-page[data-active-tab="sunset"]) {background:#f5f3ee}
  .obs-compass {width:165px}
 }
 @media(max-width:680px){
- .lab-page[data-active-tab="sunset"] .lab-heading {grid-template-columns:minmax(0,1fr);padding-bottom:11px}
+ .lab-page[data-active-tab="sunset"] .lab-heading {grid-template-columns:minmax(0,1fr)}
  .lab-page[data-active-tab="sunset"] .lab-heading h1 {margin-bottom:calc(var(--gap-title) - var(--gap-kicker))}
  .obs-controls {display:grid;grid-template-columns:1fr auto;gap:0;padding-block:4px}
  .obs-actions {grid-row:1;grid-column:2}

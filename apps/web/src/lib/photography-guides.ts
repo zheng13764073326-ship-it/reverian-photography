@@ -1,11 +1,16 @@
-// Old bookmarks opened a drawer or scrolled to a now-retired card.
-import {sourcePath} from './locale-route.ts';
-export function guideLandingUrl(url:URL):URL | undefined {
+import {languagePrefix,sourcePath} from './locale-route.ts';
+import {AI_PROMPTS_PATH} from './ai-prompt-catalog.ts';
+
+// Only old bookmarks and shared reports still use the former tool directory.
+export function legacyLabUrl(url:URL):URL | undefined {
   if(sourcePath(url.pathname)!=='/lab/')return;
-  const next=new URL(url);
-  next.searchParams.delete('guide');
-  if(/^#(?:guide-card-(?:lens|focal-length|exposure)|guide-reading-path|guide-catalog)$/.test(next.hash)){
-    next.hash='';
-  }
-  if(next.href!==url.href)return next;
+  const target=new URL(url);
+  const tab=url.searchParams.get('tab');
+  const camera=url.searchParams.has('guide') || url.hash.startsWith('#guide-') || url.hash==='#finder';
+  const path=tab==='ai'?AI_PROMPTS_PATH:tab==='sunset'||tab==='critique'?'/lab/'+tab+'/':camera?'/lab/guides/camera/':'/';
+  target.pathname=languagePrefix(url.pathname)+path;
+  target.hash=path==='/'?'tools':camera && url.hash==='#finder'?'finder':'';
+  target.searchParams.delete('tab');
+  target.searchParams.delete('guide');
+  return target;
 }

@@ -1,4 +1,4 @@
-import {guideLandingUrl} from '../apps/web/src/lib/photography-guides.ts';
+import {legacyLabUrl} from '../apps/web/src/lib/photography-guides.ts';
 import {dateAt} from '../apps/web/src/lib/local-time.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -69,12 +69,21 @@ test('legacy guide bookmarks land on the single guide without losing unrelated U
   const url=(path:string)=>new URL(path,'https://reverian.cc');
   for(const id of ['lens','focal-length','exposure']){
     const old=url('/lab/?guide='+id+'&via=archive#guide-card-'+id);
-    assert.equal(guideLandingUrl(old)?.href,url('/lab/?via=archive').href);
+    assert.equal(legacyLabUrl(old)?.href,url('/lab/guides/camera/?via=archive').href);
   }
-  assert.equal(guideLandingUrl(url('/lab/#guide-reading-path'))?.href,url('/lab/').href);
-  assert.equal(guideLandingUrl(url('/lab/#guide-card-camera')),undefined);
-  assert.equal(guideLandingUrl(url('/lab/guides/camera/#finder')),undefined);
-  assert.equal(guideLandingUrl(url('/lab/ai-prompts/?q=night')),undefined);
+  assert.equal(legacyLabUrl(url('/lab/#guide-reading-path'))?.href,url('/lab/guides/camera/').href);
+  assert.equal(legacyLabUrl(url('/lab/#guide-card-camera'))?.pathname,'/lab/guides/camera/');
+  assert.equal(legacyLabUrl(url('/lab/guides/camera/#finder')),undefined);
+  assert.equal(legacyLabUrl(url('/lab/ai-prompts/?q=night')),undefined);
+});
+
+test('old tool links bypass the directory and preserve the language and prompt filters',()=>{
+  for(const prefix of ['', '/en', '/zh-hant']){
+    const resolve=(query:string)=>legacyLabUrl(new URL(prefix+'/lab/'+query,'https://reverian.cc'))!;
+    assert.equal(resolve('').href,'https://reverian.cc'+prefix+'/#tools');
+    for(const tab of ['sunset','critique'])assert.equal(resolve('?tab='+tab).pathname,prefix+'/lab/'+tab+'/');
+    assert.equal(resolve('?tab=ai&use=art&q=night').href,'https://reverian.cc'+prefix+'/lab/ai-prompts/?use=art&q=night');
+  }
 });
 
 test('AI studies include real source/artwork pairs',async()=>{

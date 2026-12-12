@@ -103,7 +103,6 @@ html:has(.book-scene[open]){overflow:hidden;scrollbar-gutter:stable}
 @media(max-width:670px){
  .photobooks{--interval:20px;--book-width:calc((100% - var(--interval) * 2) / 2.24)}
  .book-rail{padding:40px 17px 33px 9px;scroll-padding-inline:9px;scroll-snap-type:x mandatory}
- .book-stage{margin-inline:-6px}
  .book-plinth{bottom:14px;height:20px}
  .book-object{transition:none}.book-block{box-shadow:3px 4px 4px #372f214d,6px 10px 11px -6px #372f2159}
  .shelf-caption{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px 8px;padding-top:12px}

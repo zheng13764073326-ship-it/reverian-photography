@@ -1,0 +1,11 @@
+---
+import OpticalLab from '../../components/OpticalLab.astro';
+import DarkroomCritique from '../../components/DarkroomCritique.astro';
+---
+<OpticalLab tool="critique" title="AI 评片">
+  <DarkroomCritique/>
+</OpticalLab>
+<script>
+  import {setupLabCritique} from '../../lib/lab-critique';
+  setupLabCritique(document.querySelector<HTMLElement>('[data-darkroom]')!);
+</script>

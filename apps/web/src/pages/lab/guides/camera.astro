@@ -17,7 +17,6 @@ const views = [['finder','选机助手'],['budget','按预算挑'],['basics','�
 ---
 <Base title="相机选购 · 摄影指南" description={guide.intro} lab>
  <article class="camera-guide container" data-camera-guide>
-  <a class="cg-back" href="/lab/">← 摄影工具</a>
   <header class="cg-hero"><h1>相机选购</h1><p>{guide.opening[1]}</p></header>
   <nav class="cg-views" aria-label="相机选购">{views.map(([id,label],i)=><a href={'#'+id} data-view-link={id} aria-current={i===0?'page':undefined}>{label}</a>)}</nav>
 

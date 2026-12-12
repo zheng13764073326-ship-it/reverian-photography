@@ -8,6 +8,17 @@
   --action-focus: var(--action);
   --paper: #f4f1e9;
 
+  /* Page edges and vertical spaces. Keep reading measures and photo grids local. */
+  --page-max: 1200px;
+  --page-gutter: clamp(20px, 3.125vw, 40px);
+  --page-width: min(var(--page-max), calc(100% - 2 * var(--page-gutter)));
+  --page-inset: max(var(--page-gutter), calc((100% - var(--page-max)) / 2));
+  --page-start: 40px;
+  --gap-section: 72px;
+  --gap-block: 32px;
+  --gap-rule: 24px;
+  --gap-footer: 48px;
+
   /* Match the role of the text across templates, regardless of its heading tag.
      Book covers and lettering inside illustrations scale with their artwork. */
   --type-page: clamp(2.125rem, 4vw, 3rem);
@@ -52,6 +63,16 @@
 
 @supports (height: 100dvh) {
   :root { --viewport-height: 100dvh; }
+}
+
+@media (max-width: 800px) {
+  :root {
+    --page-start: 24px;
+    --gap-section: 48px;
+    --gap-block: 24px;
+    --gap-rule: 16px;
+    --gap-footer: 36px;
+  }
 }
 
 @media (max-width: 600px) {

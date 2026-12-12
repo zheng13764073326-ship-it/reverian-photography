@@ -264,7 +264,11 @@ try {
       "/memory-tree/",
       "/wild/",
       "/above/",
-      "/lab/",
+      "/lab/sunset/",
+      "/lab/critique/",
+      "/lab/ai-prompts/",
+      "/lab/guides/camera/",
+      "/lab/print-studio/",
       "/film/",
       "/about/",
     ]) {

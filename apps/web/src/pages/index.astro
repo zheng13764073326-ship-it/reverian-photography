@@ -33,7 +33,7 @@ const {albums}=content;
    {filmPhotos.length>0&&<div class="film-home-grid">{filmPhotos.slice(0,2).map((photo,index)=><FilmFrame photo={photo} index={index} preview/>)}</div>}
   </section>
   <section class="container home-tools" id="tools" aria-labelledby="home-tools-title">
-   <PhotographyTools home/>
+   <PhotographyTools/>
   </section>
   <HomeAbout settings={content.settings}/>
  </div>
@@ -49,8 +49,7 @@ const {albums}=content;
  .home-opening{--night:#141a17;position:relative;isolation:isolate;background:var(--night);color:#eeeae0}
  .home-opening[data-archive-transition]{view-timeline:--cover-exit block;view-timeline-inset:0}
  .home-editorial{position:relative}
- .home-editorial .section{padding-block:80px}
- #albums{position:relative;scroll-margin-top:-64px}
+ #albums{position:relative;scroll-margin-top:calc(var(--page-start) - var(--gap-section) - 20px)}
  #albums::before,.archive-sheet{border-radius:var(--archive-radius) var(--archive-radius) 0 0}
  /* Cast the shadow from the curved top edge alone. */
  #albums::before{
@@ -66,21 +65,14 @@ const {albums}=content;
   background:var(--archive-grain) repeat;opacity:.04;
   mask-image:var(--archive-grain-mask);
  }
- .home-editorial :global(.section-heading){margin-bottom:32px;padding-bottom:22px}
- .home-editorial .home-archive{width:min(1640px,90%);padding-top:clamp(62px,5vw,84px);color:#29382f}
+ .home-editorial .home-archive{color:#29382f}
  .home-editorial :global(.section-heading h2){color:var(--ink);font-family:var(--serif-zh)}
- .home-editorial .home-film{padding-top:0;padding-bottom:64px}
- .home-tools{--accent:var(--action);padding-bottom:clamp(40px,5vw,80px)}
- .film-home-intro{max-width:640px;margin:0 0 26px;font:400 var(--type-body)/var(--leading-body) var(--sans);color:var(--muted)}
+ .home-editorial .home-film{padding-top:0}
+ .home-tools{--accent:var(--action);padding-bottom:var(--gap-section)}
+ .film-home-intro{max-width:640px;margin:0 0 var(--gap-block);font:400 var(--type-body)/var(--leading-body) var(--sans);color:var(--muted)}
  .film-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
  .home-film :global(.film-reel){--reel-height:clamp(154px,14vw,192px);margin-bottom:0}
  @media(max-width:760px){
-  .home-editorial .section{padding-block:48px}
-  #albums{scroll-margin-top:-44px}
-  .home-editorial .home-archive{width:calc(100% - 40px);padding-top:62px}
-  .home-editorial :global(.section-heading){margin-bottom:24px;padding-bottom:20px;gap:12px}
-  .home-editorial .home-film{padding-top:8px;padding-bottom:40px}
-  .film-home-intro{margin-bottom:22px}
   .film-home-grid{grid-template-columns:1fr;gap:32px}
   .home-film :global(.film-reel){--reel-height:154px}
  }

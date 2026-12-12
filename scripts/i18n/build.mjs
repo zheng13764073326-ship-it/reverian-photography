@@ -46,29 +46,22 @@ async function labFontSheet(dist,{serif,sans}){
   return writeFontSheet(dist,titles.css+labels.css);
 }
 
-// Both lab routes can open the grid without navigating. Deliver its translated
-// glyphs together so individual Unicode ranges never swap mid-sentence.
+// Load the prompt grid glyphs together to prevent mid-sentence font swaps.
 async function addPromptFonts(dist){
   const lab=join(dist,'zh-hant','lab');
   const prompts=join(lab,'ai-prompts','index.html');
   const html=await readFile(prompts,'utf8');
   const textOf=node=>node.nodeName==='#text'?node.value:(node.childNodes||[]).map(textOf).join('');
   const grid={serif:'',sans:''},drawer={serif:'',sans:''};
-  const serifClasses=['tools-title','camera-actions','tool-detail','lab-prompt-copy'];
+  const serifClasses=['lab-prompt-copy'];
   const sansClasses=['skip-link','brand','footer-copyright','lab-subtitle','lab-filter-toolbar',
-    'lab-prompt-search-panel','lab-prompt-empty','tools-topics'];
+    'lab-prompt-search-panel','lab-prompt-empty'];
   walk(htmlTree(html),node=>{
     if(!node.tagName)return;
     const id=get(node,'id');
     const classes=(get(node,'class')||'').split(' ');
     if(['main-nav','lab-page-title','lab-prompt-grid'].includes(id)||classes.some(c=>serifClasses.includes(c))){
       grid.serif+=textOf(node);
-    }
-    if(classes.includes('tool-copy')){
-      for(const child of node.childNodes){
-        if(child.tagName==='h2')grid.serif+=textOf(child);
-        if(child.tagName==='p')grid.sans+=textOf(child);
-      }
     }
     if(get(node,'data-language-menu')!==undefined||get(node,'data-lab-count')!==undefined||classes.some(c=>sansClasses.includes(c))){
       grid.sans+=textOf(node);
@@ -87,9 +80,7 @@ async function addPromptFonts(dist){
   const drawerSheet=await labFontSheet(dist,drawer);
   const links=`<link rel="stylesheet" href="${gridSheet}"><link rel="stylesheet" href="${drawerSheet}" media="print" onload="this.onload=null;this.media='all'">`;
   const insert=source=>source.replace('</head>',links+'</head>');
-  const landing=join(lab,'index.html');
   await writeFile(prompts,insert(html));
-  await writeFile(landing,insert(await readFile(landing,'utf8')));
 }
 export async function buildLanguages(dist){
   const corpus=await collect(dist);

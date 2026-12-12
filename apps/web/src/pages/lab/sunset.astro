@@ -1,0 +1,11 @@
+---
+import OpticalLab from '../../components/OpticalLab.astro';
+import SunsetObservatory from '../../components/SunsetObservatory.astro';
+---
+<OpticalLab tool="sunset" title="火烧云预测">
+  <SunsetObservatory/>
+</OpticalLab>
+<script>
+  import {setupLabWeather} from '../../lib/lab-weather';
+  setupLabWeather(document.querySelector<HTMLElement>('#lab-panel-sunset')!).ensure();
+</script>

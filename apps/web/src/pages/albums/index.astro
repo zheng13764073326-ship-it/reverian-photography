@@ -21,7 +21,7 @@ const {albums}=await getContent();
    align-items: center;
    gap: .5em;
    min-height: 44px;
-   margin-bottom: clamp(12px, 2vw, 24px);
+   margin-bottom: var(--gap-rule);
  }
  .back-link:is(:hover, :focus-visible) { color: var(--ink); }
 </style>

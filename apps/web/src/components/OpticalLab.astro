@@ -1,41 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
-import PhotographyTools from './PhotographyTools.astro';
-import AICreations from '../components/AICreations.astro';
-import DarkroomCritique from '../components/DarkroomCritique.astro';
-import SunsetObservatory from '../components/SunsetObservatory.astro';
 import introductions from '../data/lab/introductions.json';
-import creations from '../data/lab/prompts.json';
-interface Props {initialTab?:'guides'|'ai'}
-const {initialTab='guides'}=Astro.props;
-const isAI=initialTab==='ai';
 import '../styles/lab.css';
-import '../styles/ai-creations.css';
+interface Props { tool:keyof typeof introductions; title:string }
+const {tool,title}=Astro.props;
 ---
-<Base title={isAI?'AI 提示词库':'摄影工具'} description={introductions[initialTab]} lab>
-  <div class="lab-page container" data-optical-lab data-active-tab={initialTab}>
-    <header class="lab-heading" hidden={!isAI}>
-      <p class="lab-eyebrow">PHOTOGRAPHY TOOLS<span data-lab-count hidden={!isAI}>· {creations.length} 条提示词 · {creations.reduce((total,work)=>total+work.examples.length,0)} 组成片</span></p>
-      <h1 id="lab-page-title" data-lab-title>{isAI?'AI 提示词库':'摄影工具'}</h1>
-      <p class="lab-subtitle" data-lab-subtitle>{introductions[initialTab]}</p>
+<Base title={title} description={introductions[tool]} lab>
+  <div class="lab-page container" data-optical-lab data-active-tab={tool}>
+    <header class="lab-heading">
+      <p class="lab-eyebrow">PHOTOGRAPHY TOOLS<slot name="count"/></p>
+      <h1 id="lab-page-title">{title}</h1>
+      <p class="lab-subtitle">{introductions[tool]}</p>
     </header>
-    <section id="lab-panel-guides" class="lab-panel" aria-labelledby="lab-section-guides" data-lab-panel="guides" hidden={isAI}>
-      <PhotographyTools/>
+    <section id={'lab-panel-'+tool} class="lab-panel" aria-labelledby="lab-page-title" data-lab-panel={tool}>
+      <slot/>
     </section>
-
-    <section id="lab-panel-ai" class="lab-panel" aria-labelledby="lab-section-ai" data-lab-panel="ai" hidden={!isAI}>
-      <AICreations/>
-    </section>
-
-    <section id="lab-panel-sunset" class="lab-panel" aria-labelledby="lab-page-title" data-lab-panel="sunset" hidden>
-      <SunsetObservatory/>
-    </section>
-    <section id="lab-panel-critique" class="lab-panel" aria-labelledby="lab-section-critique" data-lab-panel="critique" hidden><DarkroomCritique/></section>
     <noscript><p class="lab-noscript">请开启 JavaScript，以使用天气观测、AI 评片和提示词筛选。</p></noscript>
   </div>
 </Base>
-<script>
-  import {setupOpticalLab} from '../lib/optical-lab';
-  const root=document.querySelector<HTMLElement>('[data-optical-lab]');
-  if(root)setupOpticalLab(root);
-</script>

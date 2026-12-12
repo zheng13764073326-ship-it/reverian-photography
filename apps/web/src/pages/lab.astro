@@ -1,4 +1,20 @@
 ---
-import OpticalLab from '../components/OpticalLab.astro';
+import {getContent} from '../lib/content';
+const {mode}=await getContent();
 ---
-<OpticalLab/>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="robots" content={mode==='demo'?'noindex, nofollow':'noindex'}/>
+    <title>Reverian Photography</title>
+    <link rel="canonical" href={new URL('/',Astro.site)}/>
+    <script>
+      import {legacyLabUrl} from '../lib/photography-guides';
+      const target=legacyLabUrl(new URL(location.href));
+      if(target)location.replace(target.href);
+    </script>
+    <noscript><meta http-equiv="refresh" content="0;url=../#tools"/></noscript>
+  </head>
+  <body></body>
+</html>

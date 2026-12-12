@@ -1,4 +1,14 @@
 ---
 import OpticalLab from '../../components/OpticalLab.astro';
+import AICreations from '../../components/AICreations.astro';
+import creations from '../../data/lab/prompts.json';
+import '../../styles/ai-creations.css';
 ---
-<OpticalLab initialTab="ai"/>
+<OpticalLab tool="ai" title="AI 提示词库">
+  <span slot="count" data-lab-count>· {creations.length} 条提示词 · {creations.reduce((total,work)=>total+work.examples.length,0)} 组成片</span>
+  <AICreations/>
+</OpticalLab>
+<script>
+  import {setupPromptLibrary} from '../../lib/optical-lab';
+  setupPromptLibrary(document.querySelector<HTMLElement>('[data-optical-lab]')!);
+</script>

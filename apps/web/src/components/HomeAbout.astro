@@ -37,8 +37,7 @@ const introduction=settings.introduction||firstParagraph?.children.map(span=>spa
 </section>
 </PlasterRelief>
 <style>
-  .home-about{padding-block:32px 0}
-  .about-rule{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding-top:22px;margin-bottom:38px;color:var(--muted)}
+  .about-rule{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding-top:var(--gap-rule);margin-bottom:var(--gap-block);color:var(--muted)}
   .about-rule .eyebrow{margin:0}
   .about-rule>span{font:15px var(--serif-zh);letter-spacing:.16em;white-space:nowrap}
   .about-spread{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:min(5vw,72px);align-items:center}
@@ -76,8 +75,6 @@ const introduction=settings.introduction||firstParagraph?.children.map(span=>spa
   .quiz-fallback{display:block;margin-top:16px;color:#237489;font-size:16px}
   .without-portrait{grid-template-columns:1fr;max-width:700px}
   @media(max-width:760px){
-    .home-about{padding-block:24px 0}
-    .about-rule{margin-bottom:24px;padding-top:18px}
     .about-spread{grid-template-columns:1fr;gap:26px}
     .about-note{padding:0}
     .about-note h2{font-size:clamp(34px,9vw,48px);margin-bottom:18px}

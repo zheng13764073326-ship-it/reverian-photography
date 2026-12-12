@@ -80,7 +80,7 @@ export function setupLabCritique(root:HTMLElement){
  drop.addEventListener('drop',e=>{const file=e.dataTransfer?.files[0];if(file)void analyze(file);});
  copy.addEventListener('click',async()=>{
   if(!snapshot||root.dataset.state!=='ready')return;const current=snapshot,serial=version;copy.disabled=true;
-  try{await navigator.clipboard.writeText(formatCritiqueText(current.report,current.tone,current.mock,localizedText,location.origin+location.pathname+'?tab=critique'));if(serial!==version)return;copy.textContent='已复制 ✓';copyStatus.textContent='完整评片结果已复制。';}
+  try{await navigator.clipboard.writeText(formatCritiqueText(current.report,current.tone,current.mock,localizedText,location.origin+location.pathname));if(serial!==version)return;copy.textContent='已复制 ✓';copyStatus.textContent='完整评片结果已复制。';}
   catch{if(serial!==version)return;const range=document.createRange();range.selectNodeContents(report);getSelection()?.removeAllRanges();getSelection()?.addRange(range);report.focus({preventScroll:true});copyStatus.textContent='无法自动复制，已选中报告，请手动复制。';}
   finally{if(serial===version){copy.disabled=false;copyStatus.hidden=false;copyTimer=setTimeout(clearCopy,2500);}}
  });
@@ -110,6 +110,5 @@ export function setupLabCritique(root:HTMLElement){
   try{await navigator.share({files:[shareFile],title:localizedText('AI 评片 · Reverian')});}catch(error){if(!(error instanceof DOMException&&error.name==='AbortError'))shareHint.textContent='系统分享暂不可用，可长按保存或下载图片。';}finally{shareButton.disabled=false;}
  });
 
- window.addEventListener('popstate',()=>{if(root.closest<HTMLElement>('[data-lab-panel]')?.hidden&&shareDialog.open)shareDialog.close();});
  window.addEventListener('pagehide',()=>{cancelExport();clearCopy();clearTimeout(phaseTimer);version++;request?.abort();if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=undefined;selected=undefined;img.removeAttribute('src');status.textContent='';state('empty');});
 }

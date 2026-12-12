@@ -1,10 +1,10 @@
 .wm {
-  width: min(1240px, 92%);
+  width: var(--page-width);
   margin: 0 auto;
-  padding: calc(var(--header) + 32px) 0 64px;
+  padding-top: calc(var(--header) + var(--page-start));
   color: var(--ink);
 }
-.wm-heading { margin: 0 0 28px; }
+.wm-heading { margin: 0 0 var(--gap-block); }
 .wm-heading h1 { margin: 0 0 var(--gap-title); font: var(--weight-heading) var(--type-page)/var(--leading-title) var(--serif-zh); }
 .wm-heading p { margin: 0; font-size: var(--type-body); color: #626459; }
 .wm-layout {
@@ -68,13 +68,7 @@
 .wm-shortcuts button[aria-pressed="true"] { color: var(--action-on); background: var(--action); border-color: var(--action); }
 .wm-shortcuts button:enabled:hover { border-color: var(--action); }
 .wm :is(button,input,select,summary):focus-visible { outline: 2px solid var(--action-focus); outline-offset: 3px; }
-@media (min-width: 721px) {
-  .wm { padding-bottom: 0; }
-  .wm-settings { padding-bottom: 64px; }
-}
 @media (max-width: 720px) {
-  .wm { width: calc(100% - 36px); padding-top: calc(var(--header) + 20px); }
-  .wm-heading { margin-bottom: 16px; }
   .wm-layout { display: flex; flex-direction: column; gap: 18px; align-items: stretch; }
   .wm-preview { --pad: 6px; z-index: 4; top: var(--wm-top, var(--header)); padding-bottom: 6px; border-bottom: 1px solid var(--line); }
   .wm-preview figcaption { padding-block: 2px; }
