@@ -28,7 +28,8 @@ function coverText(html){
 
 // Fontsource distributes large scripts as separate WOFF2 files. Follow their
 // unicode ranges to take each glyph from the original face for this edition.
-async function fontFaces(sheet){
+export async function subsets(sheet,text,family,style,weight){
+  if(!text)return {css:'',missing:''};
   if(!faceLists.has(sheet)){
     const path=resolveFont(sheet);
     const contents=await readFile(path,'utf8');
@@ -40,24 +41,11 @@ async function fontFaces(sheet){
     });
     faceLists.set(sheet,faces.reverse());
   }
-  return faceLists.get(sheet);
-}
-
-// HK centers these stops. Use the lower full-width forms from the matching
-// Noto SC face without changing the HK letters, weight or advance widths.
-export const lowStops='，。、；：';
-
-export async function subsets(sheet,text,family,style,weight){
-  if(!text)return {css:'',missing:''};
-  const faces=await fontFaces(sheet);
-  const stops=sheet.endsWith('-hk/wght.css')
-    ? await fontFaces(sheet.replace('-hk/wght.css','-sc/wght.css'))
-    : faces;
   const groups=new Map();
   let missing='',css='';
   for(const char of new Set(text)){
     const cp=char.codePointAt(0);
-    const face=(lowStops.includes(char)?stops:faces).find(f=>f.ranges.some(([a,b])=>a<=cp&&cp<=b));
+    const face=faceLists.get(sheet).find(f=>f.ranges.some(([a,b])=>a<=cp&&cp<=b));
     if(!face){missing+=char;continue;}
     groups.set(face,(groups.get(face)||'')+char);
   }

@@ -41,23 +41,6 @@ test('Hong Kong prompt subsets cover the heading and intro at the original varia
  }
 });
 
-test('HK uses lower full-width stops for both page and cover fonts without replacing other glyphs',async()=>{
- const {subsets}=await import('../scripts/home-fonts.mjs');
- for(const face of ['serif','sans']){
-  const sheet=(region:string)=>'@fontsource-variable/noto-'+face+'-'+region+'/wght.css';
-  const stops='，。、；：',rest='風海「」！？…';
-  for(const weight of [undefined,'400']){
-   const make=(region:string,text:string)=>subsets(sheet(region),text,'Sample','normal',weight);
-   const hk=await make('hk',rest+stops);
-   const sc=await make('sc',stops);
-   assert.equal(hk.missing,'');
-   assert.equal(sc.missing,'');
-   assert.ok(sc.css.length>0 && hk.css.includes(sc.css));
-   assert.notEqual((await make('hk',rest)).css,(await make('sc',rest)).css);
-  }
- }
-});
-
 test('the photo-note supplement covers Hong Kong text and flip controls without duplicating album glyphs',async()=>{
  const css=await Promise.all(['reading.css','album-extra.css'].map(file=>readFile(new URL(file,assets),'utf8')));
  const serif=faces(css.join('\n')).filter(face=>face.family.includes('Serif'));

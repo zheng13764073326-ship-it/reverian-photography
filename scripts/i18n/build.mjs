@@ -6,7 +6,7 @@ import {collect} from './collect.mjs';
 import {renderPage,prefixPath} from './static.mjs';
 import {get,htmlTree,locales,languageTags,walk} from './messages.mjs';
 import {translate} from './translate.mjs';
-import {inlineHomeFonts,lowStops,subsets} from '../home-fonts.mjs';
+import {inlineHomeFonts,subsets} from '../home-fonts.mjs';
 
 function relevant(file,path){
   if(file.startsWith('i18n/'))return false;
@@ -32,8 +32,6 @@ async function writeHongKongFonts(dist){
     const css=await readFile(join(source,'wght.css'),'utf8');
     styles.push(css.replaceAll('url(./files/','url(./'+folder+'/files/'));
   }
-  // Later unicode ranges take priority, including for dynamically added text.
-  styles.push(await hongKongSubsets({serif:lowStops,sans:lowStops}));
   return writeFontSheet(dist,styles.join('\n'));
 }
 async function writeFontSheet(dist,css){
@@ -42,10 +40,10 @@ async function writeFontSheet(dist,css){
   return '/fonts/hk/'+filename;
 }
 
-async function hongKongSubsets({serif,sans}){
+async function labFontSheet(dist,{serif,sans}){
   const titles=await subsets('@fontsource-variable/noto-serif-hk/wght.css',serif,'Noto Serif HK Variable','normal');
   const labels=await subsets('@fontsource-variable/noto-sans-hk/wght.css',sans,'Noto Sans HK Variable','normal');
-  return titles.css+labels.css;
+  return writeFontSheet(dist,titles.css+labels.css);
 }
 
 // Load the prompt grid glyphs together to prevent mid-sentence font swaps.
@@ -78,8 +76,8 @@ async function addPromptFonts(dist){
     const used=new Set(grid[face]);
     drawer[face]=[...new Set(drawer[face])].filter(c=>!used.has(c)).join('');
   }
-  const gridSheet=await writeFontSheet(dist,await hongKongSubsets(grid));
-  const drawerSheet=await writeFontSheet(dist,await hongKongSubsets(drawer));
+  const gridSheet=await labFontSheet(dist,grid);
+  const drawerSheet=await labFontSheet(dist,drawer);
   const links=`<link rel="stylesheet" href="${gridSheet}"><link rel="stylesheet" href="${drawerSheet}" media="print" onload="this.onload=null;this.media='all'">`;
   const insert=source=>source.replace('</head>',links+'</head>');
   await writeFile(prompts,insert(html));
