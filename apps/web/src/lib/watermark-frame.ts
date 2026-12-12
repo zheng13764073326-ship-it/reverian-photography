@@ -1,6 +1,6 @@
-import {frameStyles, opticalPartner, type FrameId, type WatermarkMetadata as Metadata} from './watermark-brands';
+import {frameStyles, cameraTitle, opticalPartner, type FrameId, type WatermarkMetadata as Metadata} from './watermark-brands.ts';
 
-type Style = 'sony'|'camera'|'xmage'|'leica-phone'|'zeiss'|'hasselblad-phone'|'magic'|'strip';
+type Style = 'sony'|'lumix'|'hasselblad'|'camera'|'xmage'|'leica-phone'|'zeiss'|'hasselblad-phone'|'magic'|'strip';
 type Template = {style:Style; mark:string; ratio:number; showDate:boolean; showLens:boolean};
 
 export function templateFor(id:FrameId, meta:Metadata):Template {
@@ -8,6 +8,8 @@ export function templateFor(id:FrameId, meta:Metadata):Template {
     style, mark, ratio:pixels/700, showDate:false, showLens:false
   });
   if(id==='sony')return {style:'sony',mark:'sony',ratio:.12,showDate:false,showLens:true};
+  if(id==='lumix')return {style:'lumix',mark:'lumix',ratio:65/400,showDate:false,showLens:true};
+  if(id==='hasselblad')return {style:'hasselblad',mark:'hasselblad-h',ratio:.186,showDate:false,showLens:true};
   if(frameStyles[id].cameraFrame){
     const mark=id==='om'&&/olympus|奥林巴斯/i.test(meta.brand+' '+meta.camera)?'olympus':id;
     return {style:'camera',mark,ratio:.09,showDate:true,showLens:true};
@@ -39,21 +41,23 @@ async function fetchLogo(key:string){
   let pending=logos.get(key);
   if(!pending){
     const img=new Image();
-    img.src='/watermark/'+key+'.webp';
+    const vector=key==='sony-alpha'||key==='hasselblad-h';
+    img.src='/watermark/'+key+(vector?'.svg':'.webp');
     pending=img.decode().then(()=>img).catch(error=>{logos.delete(key);throw error;});
     logos.set(key,pending);
   }
   return pending;
 }
 
-const isPhonePrint=(style:Style)=>!['camera','strip','sony'].includes(style);
+const isCamera=(style:Style)=>['camera','sony','lumix','hasselblad'].includes(style);
 export async function prepareFrame(template:Template){
-  if(template.style==='camera'){
+  if(isCamera(template.style)){
     fonts??=Promise.all([document.fonts.load('400 20px WatermarkAileron'),document.fonts.load('700 20px WatermarkAileron')])
       .catch(error=>{fonts=undefined;throw error;});
     await fonts;
   }
-  const [mark,lettering]=await Promise.all([fetchLogo(template.mark), isPhonePrint(template.style)?fetchLogo("phone-lettering"):undefined]);
+  const secondary=template.style==='sony'?'sony-alpha':!isCamera(template.style)&&template.style!=='strip'?'phone-lettering':'';
+  const [mark,lettering]=await Promise.all([fetchLogo(template.mark),fetchLogo(secondary)]);
   return {mark,lettering};
 }
 
@@ -62,18 +66,26 @@ function parameters(m:Metadata,style:Style){
   const aperture=m.aperture.replace(/^[fƒ]\s*\/?\s*/i,'');
   const speed=m.shutter.replace(/s$/i,'');
   const iso=m.iso.replace(/^ISO\s*/i,'');
+  if(style==='lumix')return [focal,aperture&&'F'+aperture,speed&&speed+'s',iso&&'ISO'+iso].filter(Boolean).join('  ');
   const camera=style==='camera';
   const f=camera&&/^\d+$/.test(aperture)?aperture+'.0':aperture;
-  const seconds=camera||!speed.includes('/')||['strip','leica-phone','hasselblad-phone'].includes(style);
+  const seconds=camera||!speed.includes('/')||['strip','leica-phone','hasselblad-phone','hasselblad','magic'].includes(style);
   const shutter=speed&&(style==='zeiss'?'S'+speed:speed+(seconds?'s':''));
   return [focal, f&&'f/'+f,shutter,iso&&(camera?'ISO ':'ISO')+iso].filter(Boolean).join(style==='sony'?'  ':' ');
 }
+
+// Bounds in units of the default landscape strip. The wordmarks have
+// different aspect ratios and some files include transparent clear space.
+const cameraMarks:Record<string,[width:number,height:number]>={
+  canon:[1.76,.42],nikon:[.62,.62],fuji:[2,.38],leica:[.64,.64],
+  ricoh:[1.72,.36],pentax:[1.85,.41],om:[.69,.69],olympus:[2.08,.50],dji:[1.02,.54]
+};
 
 export function paintFrame(ctx:CanvasRenderingContext2D,meta:Metadata,template:Template,assets:Awaited<ReturnType<typeof prepareFrame>>,h:number,sourceWidth:number){
   const {mark:logo,lettering}=assets;
   const style=template.style, mid=h/2;
   const calibrated=style==='camera'?Math.min(1,h/75):h/(1000*template.ratio);
-  const family=style==='camera'?'WatermarkAileron, Arial, sans-serif':style==='strip'?'"Microsoft YaHei", Arial, sans-serif':'Arial, sans-serif';
+  const family=isCamera(style)?'WatermarkAileron, Arial, sans-serif':style==='strip'?'"Microsoft YaHei", Arial, sans-serif':'Arial, sans-serif';
   const font=(size:number,bold=false)=>{ctx.font=(bold?'700 ':'400 ')+size+'px '+family;};
   function write(value:string,x:number,y:number,room:number,color='#101010',align:CanvasTextAlign='left'){
     if(!value||room<=0)return;
@@ -91,26 +103,55 @@ export function paintFrame(ctx:CanvasRenderingContext2D,meta:Metadata,template:T
   }
   const params=parameters(meta,style);
   const date=meta.captured.replace(/^(\d{4})[.:](\d\d)[.:](\d\d)\s+/, '$1-$2-$3 ');
-  const model=meta.camera||meta.brand;
+  const model=style==='sony'||style==='lumix'||style==='hasselblad'
+    ?cameraTitle(style,meta.camera||meta.brand):meta.camera||meta.brand;
   const name=!meta.brand||model.toLowerCase().startsWith(meta.brand.toLowerCase())?model:meta.brand+' '+model;
   ctx.fillStyle=style==='sony'?'#dedede':'#fff';ctx.fillRect(0,0,1000,h);
   ctx.textBaseline='middle';
 
+  // White print in the LUMIX Lab example: 65 px of information below a 400 px photograph.
+  if(style==='lumix'){
+    const k=Math.min(1,h/162.5),left=26;
+    const right=badge(958,148*k,34*k,mid+19*k);
+    const title=[model,meta.lens].filter(Boolean).join('  /  ');
+    const details=[params,meta.photoStyle??''].filter(Boolean);
+    const room=right-left-24;
+    ctx.save();
+    ctx.letterSpacing=k+'px';
+    font(30*k,true);
+    write(title,left,mid+(4-16*details.length)*k,room,'#111');
+    font(22*k);
+    details.forEach((line,i)=>write(line,left,mid+(4-16*details.length+34+i*32)*k,room,'#858585'));
+    ctx.restore();
+    return;
+  }
+  if(style==='hasselblad'){
+    // Phocus Mobile 2 art frame with the standalone H above the caption.
+    const k=Math.min(1,h/186), rows=[meta.lens,params].filter(Boolean);
+    const offset=(2-rows.length)*12*k;
+    badge(500+22*k,44*k,36*k,mid-51*k+offset);
+    font(19*k,true);
+    write(model,500,mid-5*k+offset,860,'#111','center');
+    font(16*k);
+    rows.forEach((line,i)=>write(line,500,mid+(21+24*i)*k+offset,860,'#545454','center'));
+    return;
+  }
   if(style==='camera'){
     const k=calibrated, gap=14, left=25;
+    const [badgeW,badgeH]=cameraMarks[template.mark];
     font(21*k,true);const pWidth=ctx.measureText(params).width;
     font(20*k);const rightWidth=Math.min(485,Math.max(pWidth,ctx.measureText(date).width));
     const textX=975-rightWidth;
     const divider=textX-gap-h*.015;
     if(rightWidth)rule(divider,h*.60,'#c8c8c8',h*.015);
-    const logoX=badge(rightWidth?divider-gap:975,h*2,h*.62);
+    const logoX=badge(rightWidth?divider-gap:975,h*badgeW,h*badgeH);
     const leftRoom=logoX-gap-left;
     const line1=mid-h*.18+3*k,line2=mid+h*.22+3*k;
     font((meta.lens?28:32.2)*k,true);
     write(model,left,meta.lens?line1:mid+3*k,leftRoom,'#000');
     font(20*k);write(meta.lens,left,model?line2:mid,leftRoom,'#000');
-    font(21*k,true);write(params,textX,date&&meta.lens?line1:mid-(date?2*k:0),rightWidth,'#000');
-    font(20*k);write(date,textX,params?line2+(meta.lens?0:3*k):mid,rightWidth,'#5a6068');
+    font(21*k,true);write(params,textX,date?line1:mid+2*k,rightWidth,'#000');
+    font(20*k);write(date,textX,params?line2:mid,rightWidth,'#5a6068');
     return;
   }
   if(style==='strip'){
@@ -135,13 +176,12 @@ export function paintFrame(ctx:CanvasRenderingContext2D,meta:Metadata,template:T
     if(pw)rule(967-pw-16,38*k,'#c5c5c5');
     const room=left-61,two=!!(model&&meta.lens), y=two?mid-13*k:mid;
     font(22*k,true);
-    const m=model.match(/^(ILCE-)α?(\d.*)$/i);
-    if(m){
-      ctx.save();ctx.translate(33,y);
-      ctx.scale(Math.min(1,room/ctx.measureText(m[1]+'α'+m[2]).width),1);
-      let x=0;
-      for(const [v,c] of [[m[1],'#171717'],['α','#c85824'],[m[2],'#171717']]){write(v,x,0,room,c);x+=ctx.measureText(v).width;}
-      ctx.restore();
+    const alpha=model.match(/^α\s*(.+)$/i);
+    if(alpha&&assets.lettering){
+      const sign=assets.lettering, size=15*k;
+      const width=size*sign.naturalWidth/sign.naturalHeight;
+      ctx.drawImage(sign,33,y-size*.46,width,size);
+      write(alpha[1],33+width+2*k,y,room-width-2*k);
     }else write(model,33,y,room);
     font(16*k);write(meta.lens,33,two?mid+15*k:mid,room);
     return;
@@ -163,7 +203,7 @@ export function paintFrame(ctx:CanvasRenderingContext2D,meta:Metadata,template:T
   // reuse the manufacturer's lettering, then typeset the actual editable model.
   function deviceLabel(textSize:number, maxRight:number){
     if(!lettering)return label.left;
-    const exact=device.toLowerCase().replace(/s+/g,'')===label.model.replace(/s+/g,'');
+    const exact=device.toLowerCase().replace(/\s+/g,'')===label.model.replace(/\s+/g,'');
     const crop=exact?label.width:label.prefix;
     const w=Math.min(crop*k,maxRight-label.left);
     const y=center+(label.y-12)*k;
@@ -202,7 +242,7 @@ export function paintFrame(ctx:CanvasRenderingContext2D,meta:Metadata,template:T
   }else{
     const magic=style==='magic',pad=magic?18:25;
     font((magic?12:15)*k,true);
-    const rw=magic?exposureRight(700-pad,center+1.5*k,'27mm f/1.9 1/100 ISO100',150,'#111'):
+    const rw=magic?exposureRight(700-pad,center+1.5*k,'27mm f/1.9 1/100s ISO100',150,'#111'):
       exposureRight(700-pad,center+1.5*k,'23mm f/1.8 1/100s ISO64',191,'#111');
     const split=700-pad-rw-10*k;
     if(params){ctx.fillStyle='#d6d6d6';ctx.fillRect(split,center-12*k,1,24*k);}

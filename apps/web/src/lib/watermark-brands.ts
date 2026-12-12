@@ -1,5 +1,5 @@
 export type WatermarkMetadata = {
-  brand:string; camera:string; lens:string; focal:string; aperture:string; shutter:string; iso:string; captured:string;
+  brand:string; camera:string; lens:string; focal:string; aperture:string; shutter:string; iso:string; captured:string; photoStyle?:string;
 };
 
 export const frameStyles = {
@@ -7,7 +7,7 @@ export const frameStyles = {
   canon: { label: "Canon", sample: "EOS R5", cameraFrame: true },
   nikon: { label: "Nikon", sample: "NIKON Z 6_2", cameraFrame: true },
   fuji: { label: "FUJIFILM", sample: "X100F", cameraFrame: true },
-  lumix: { label: "LUMIX", sample: "DC-S5M2", cameraFrame: true },
+  lumix: { label: "LUMIX", sample: "DC-S9", cameraFrame: true },
   leica: { label: "Leica", sample: "Leica Q3", cameraFrame: true },
   ricoh: { label: "RICOH", sample: "GR III", cameraFrame: true },
   om: { label: "OM SYSTEM", sample: "OM-1", cameraFrame: true },
@@ -28,6 +28,47 @@ export const frameStyles = {
 } as const;
 export type FrameId = keyof typeof frameStyles;
 
+// Each example belongs only to the built-in preview. Imported images never inherit these values.
+const examples:Partial<Record<FrameId,Partial<WatermarkMetadata>>>={
+  sony:{lens:'E 28-200mm F2.8-5.6 A071',focal:'80',aperture:'11',shutter:'1/500'},
+  nikon:{lens:'NIKKOR Z 24-200mm f/4-6.3 VR',focal:'200',aperture:'9',shutter:'1/1250',iso:'125',captured:'2024.08.16  14:11'},
+  fuji:{focal:'23',aperture:'8',shutter:'1/1900',iso:'200',captured:'2022.02.11  12:37'},
+  canon:{lens:'RF24-70mm F2.8 L IS USM',focal:'35',aperture:'2.8'},
+  lumix:{lens:'LUMIX S 50/F1.4',aperture:'1.6',shutter:'1/6400',iso:'125',photoStyle:'Standard'},
+  leica:{lens:'Summilux 28 f/1.7 ASPH.',focal:'28',aperture:'1.7'},
+  ricoh:{lens:'GR LENS 18.3mm F2.8',focal:'18.3',aperture:'2.8'},
+  om:{lens:'M.Zuiko Digital ED 12-40mm F2.8 PRO',focal:'25',iso:'200'},
+  pentax:{lens:'HD PENTAX-D FA 24-70mm F2.8ED SDM WR',focal:'70'},
+  hasselblad:{lens:'XCD 2,5/55V',focal:'55',aperture:'2.5',iso:'64'},
+  dji:{focal:'6.72',aperture:'1.7',shutter:'1/1600'},
+  xiaomi:{focal:'23',aperture:'1.8',shutter:'1/100',iso:'64'},
+  vivo:{focal:'23',aperture:'1.75',shutter:'1/100',iso:'122'},
+  oppo:{focal:'24',aperture:'1.8',shutter:'1/111',iso:'50'},
+  oneplus:{focal:'24',aperture:'1.8',shutter:'1/134',iso:'50'},
+  honor:{focal:'27',aperture:'1.9',shutter:'1/100'}
+};
+export function frameExample(id:FrameId):WatermarkMetadata{
+  const {label,sample}=frameStyles[id];
+  return {brand:id==='neutral'?'':label,camera:sample,lens:'',focal:'50',aperture:'4',
+    shutter:'1/250',iso:'100',captured:'',...examples[id]};
+}
+
+// Use product names only for known codes. Keep the original EXIF string in the editor.
+const productNames:Partial<Record<FrameId,Record<string,string>>>={
+  sony:{'ILCE-7CM2':'α7C II','ILCE-7C':'α7C','ILCE-7CR':'α7CR','ILCE-7M3':'α7 III','ILCE-7M4':'α7 IV',
+    'ILCE-7RM4':'α7R IV','ILCE-7RM5':'α7R V','ILCE-7SM3':'α7S III','ILCE-9M3':'α9 III','ILCE-1':'α1','ILCE-1M2':'α1 II'},
+  lumix:{'DC-S9':'LUMIX S9','DC-S5':'LUMIX S5','DC-S5M2':'LUMIX S5II','DC-S5M2X':'LUMIX S5IIX','DC-GH7':'LUMIX GH7'}
+};
+export function cameraTitle(id:FrameId,model:string){
+  const key=model.trim().toUpperCase().replace(/^(?:SONY|PANASONIC)\s+/,'');
+  const title=productNames[id]?.[key];
+  if(title)return title;
+  if(id==='sony'&&/^SONY\s+α\s*\d/i.test(model))return model.replace(/^SONY\s+/i,'');
+  if(id==='sony'&&/^ILCE-6\d{3}$/.test(key))return 'α'+key.slice(5);
+  if(id==='hasselblad')return ('HASSELBLAD '+model.replace(/^hasselblad\s*/i,'')).trim();
+  return model;
+}
+
 // Published model codes are matched exactly, including the regional suffix.
 const modelCodes=new Map<string,[FrameId,string]>([
   ['lna-al00',['huawei','HUAWEI P60']],['hbp-al00',['huawei','HUAWEI Pura 70 Ultra']],
@@ -42,9 +83,9 @@ export function displayModel(id:FrameId,model:string):string{
   const match=modelCodes.get(clean(model));
   if(match?.[0]===id)return match[1];
   const aliases:Partial<Record<FrameId,[RegExp,string]>>={
-    huawei:[/^华为s*/, 'HUAWEI '], honor:[/^荣耀s*/, 'HONOR '], xiaomi:[/^小米s*/, 'Xiaomi '],
-    oneplus:[/^一加s*/, 'OnePlus '], nikon:[/^尼康s*/, 'NIKON '], fuji:[/^富士s*/, ''],
-    canon:[/^佳能s*/, 'Canon '], sony:[/^索尼s*/, '']
+    huawei:[/^华为\s*/, 'HUAWEI '], honor:[/^荣耀\s*/, 'HONOR '], xiaomi:[/^小米\s*/, 'Xiaomi '],
+    oneplus:[/^一加\s*/, 'OnePlus '], nikon:[/^尼康\s*/, 'NIKON '], fuji:[/^富士\s*/, ''],
+    canon:[/^佳能\s*/, 'Canon '], sony:[/^索尼\s*/, '']
   };
   const alias=aliases[id];
   return alias?model.replace(alias[0],alias[1]).trim():model;
@@ -61,7 +102,7 @@ const manufacturers:[RegExp,FrameId][]=[
 ];
 const modelFamilies:[RegExp,FrameId][]=[
   [/^(?:sony )?(?:xperia\b|xq-[a-z]{2}\d{2})/,'xperia'],
-  [/^(?:(?:sony )?(?:ilce-|ilme-|dsc-|slt-|nex-|zv-))/,'sony'],[/^(?:canon )?(?:eos\b|powershot\b)/,'canon'],
+  [/^(?:(?:sony )?(?:α\s*\d|ilce-|ilme-|dsc-|slt-|nex-|zv-))/,'sony'],[/^(?:canon )?(?:eos\b|powershot\b)/,'canon'],
   [/^(?:nikon\b|coolpix\b|z\s?(?:[5-9]|30|50|fc|f)(?:[\s_-]*(?:[123]|ii{0,2}))?\b)/,'nikon'],
   [/^(?:x90s|x100\s+pro)\b/,'vivo'],
   [/^(?:fujifilm\b|x-?(?:t|h|pro|e|s|m|a)\d|x100(?:vi|v|f|t|s)?\b|gfx\s?\d)/,'fuji'],

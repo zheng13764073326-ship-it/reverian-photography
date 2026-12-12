@@ -40,11 +40,12 @@ const exposure = [['focal','焦距','mm'],['aperture','光圈','f/'],['shutter',
     <fieldset id="wm-fields">
      <legend>水印内容</legend>
      {fields.map(([key,label,hint])=><label class="wm-field" id={key==='lens'?'wm-lens-field':undefined}><span>{label}</span><input type="text" data-meta={key} maxlength="100" placeholder={hint} autocomplete="off" /></label>)}
+     <label class="wm-field" id="wm-style-field" hidden><span>照片风格</span><input type="text" data-meta="photoStyle" maxlength="60" autocomplete="off" /></label>
      <details class="wm-exposure"><summary>拍摄参数</summary><div>
       {exposure.map(([key,label,hint])=><label class="wm-field"><span>{label}</span><input type="text" data-meta={key} maxlength="32" placeholder={hint} autocomplete="off" /></label>)}
       <label class="wm-field" id="wm-date-field" hidden><span>拍摄时间</span><input type="text" data-meta="captured" maxlength="32" autocomplete="off" /></label>
      </div></details>
-     <label class="wm-height"><span>水印高度 <output id="wm-percent" for="wm-height">原版比例</output></span><input id="wm-height" type="range" min="70" max="150" step="5" value="100" /></label>
+     <label class="wm-height"><span>水印高度 <output id="wm-percent" for="wm-height">默认比例</output></span><input id="wm-height" type="range" min="70" max="150" step="5" value="100" /></label>
     </fieldset>
    </section>
   </div>

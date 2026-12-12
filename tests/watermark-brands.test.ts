@@ -1,6 +1,35 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {identifyFrame,typedFrame,displayModel,makerLabel,opticalPartner} from '../apps/web/src/lib/watermark-brands.ts';
+import {templateFor,referenceHeight} from '../apps/web/src/lib/watermark-frame.ts';
+import {identifyFrame,typedFrame,displayModel,makerLabel,opticalPartner,frameExample,cameraTitle} from '../apps/web/src/lib/watermark-brands.ts';
+
+test('equipment labels retain EXIF in the editor and use product names in the print',()=>{
+  const alpha=frameExample('sony');
+  assert.equal(cameraTitle('sony',alpha.camera),'α7C II');
+  assert.equal(alpha.camera,'ILCE-7CM2');
+  assert.equal(cameraTitle('sony','ILCE-UNKNOWN'),'ILCE-UNKNOWN');
+  assert.equal(cameraTitle('lumix','DC-S5M2X'),'LUMIX S5IIX');
+  assert.equal(cameraTitle('hasselblad','Hasselblad X2D 100C'),'HASSELBLAD X2D 100C');
+  assert.equal(typedFrame('α7C II'),'sony');
+  assert.equal(displayModel('xiaomi','小米  13'),'Xiaomi 13');
+  assert.equal(displayModel('nikon','尼康  Z 8'),'NIKON Z 8');
+});
+
+test('the intended example, mark and band dimensions are selected per frame',()=>{
+  for(const [id,mark,width,height,band] of [
+    ['sony','sony',700,526,84],['lumix','lumix',400,599,65],['hasselblad','hasselblad-h',1000,750,186],
+    ['nikon','nikon',960,639,86],['fuji','fuji',960,640,86],['canon','canon',1000,1500,100],
+    ['xiaomi','leica',700,526,66],['oneplus','hasselblad-mobile',700,526,74]
+  ] as const){
+    const meta=frameExample(id);
+    const template=templateFor(id,meta);
+    assert.equal(template.mark,mark);
+    assert.equal(referenceHeight(template,width,height),band);
+    assert.equal(identifyFrame(meta.brand,meta.camera),id);
+    assert.notEqual(meta,frameExample(id));
+  }
+  assert.equal(templateFor('om',{...frameExample('om'),brand:'OLYMPUS'}).mark,'olympus');
+});
 
 test('device family and manufacturer aliases select the intended frame',()=>{
   for(const [make,model,expected] of [

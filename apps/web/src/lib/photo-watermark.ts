@@ -1,28 +1,30 @@
-import {frameStyles, typedFrame, displayModel, makerLabel, type FrameId, type WatermarkMetadata as Metadata} from './watermark-brands';
+import {frameStyles, frameExample, typedFrame, displayModel, makerLabel, type FrameId, type WatermarkMetadata as Metadata} from './watermark-brands';
 import {readMetadata} from './watermark-metadata';
 import {templateFor, prepareFrame, paintFrame, referenceHeight} from './watermark-frame';
 
-type Source = {device:FrameId; image:HTMLImageElement; name:string; url:string};
-const demo:Metadata = {
-  brand:'SONY', camera:'ILCE-7CM2', lens:'E 28-200mm F2.8-5.6 A071',
-  focal:'80', aperture:'11', shutter:'1/500', iso:'100', captured:''
-};
+type Source = {device:FrameId; image:HTMLImageElement; name:string; url:string; original:Metadata};
 
 function render(canvas:HTMLCanvasElement,image:HTMLImageElement,meta:Metadata,template:ReturnType<typeof templateFor>,
                 logo:Awaited<ReturnType<typeof prepareFrame>>,percent:number,preview:boolean){
   const w=image.naturalWidth,h=image.naturalHeight;
   const strip=Math.max(1,Math.round(referenceHeight(template,w,h)*percent/100));
   const scale=preview?Math.min(1,1600/Math.max(w,h+strip)):1;
-  canvas.width=Math.max(1,Math.round(w*scale));
+  const width=Math.max(1,Math.round(w*scale));
   const photoH=Math.max(1,Math.round(h*scale));
-  canvas.height=photoH+Math.max(1,Math.round(strip*scale));
+  const height=photoH+Math.max(1,Math.round(strip*scale));
+  // Resizing clears the backing store, even when the size did not change.
+  if(canvas.width!==width)canvas.width=width;
+  if(canvas.height!==height)canvas.height=height;
   const ctx=canvas.getContext('2d',{alpha:false});
   if(!ctx)throw Error('Canvas unavailable');
+  ctx.resetTransform();
   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,photoH);
   ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,canvas.width,photoH);
   const unit=canvas.width/1000;
-  ctx.translate(0,photoH);ctx.scale(unit,unit);
-  paintFrame(ctx,meta,template,logo,(canvas.height-photoH)/unit,w);
+  // Do layout in source units so rounding the small preview cannot move the type.
+  const printHeight=1000*strip/w;
+  ctx.translate(0,photoH);ctx.scale(unit,(canvas.height-photoH)/printHeight);
+  paintFrame(ctx,meta,template,logo,printHeight,w);
 }
 
 export function startWatermarkStudio(){
@@ -53,19 +55,14 @@ export function startWatermarkStudio(){
   window.addEventListener('resize',fitPreview);
   window.visualViewport?.addEventListener('resize',fitPreview);
   fitPreview();
-  const dateField=get('date-field'),lensField=get('lens-field');
+  const dateField=get('date-field'),lensField=get('lens-field'),styleField=get('style-field');
   const inputs=[...fields.querySelectorAll<HTMLInputElement>('[data-meta]')];
   const example=new Image();
-  let metadata={...demo},source:Source|undefined;
+  let metadata=frameExample('sony'),source:Source|undefined;
   let importRevision=0,drawRevision=0,loading=false,exporting=false,ready=false;
   const activeFrame=():FrameId=>frame.value==='auto'?source?.device??'sony':frame.value as FrameId;
   const printMetadata=()=>({...metadata,camera:displayModel(activeFrame(),metadata.camera)});
-  const activeTemplate=()=>{
-    const id=activeFrame();
-    // A manual choice can select a published layout before its model text is filled.
-    const camera=printMetadata().camera||(!source||frame.value!=='auto'?frameStyles[id].sample:'');
-    return templateFor(id,{...metadata,camera});
-  };
+  const activeTemplate=()=>templateFor(activeFrame(),printMetadata());
   function sync(){
     fields.disabled=frame.disabled=loading||exporting;
     const hasText=inputs.some(input=>!input.closest('[hidden]')&&input.value.trim());
@@ -77,19 +74,20 @@ export function startWatermarkStudio(){
     else save.removeAttribute('aria-describedby');
     for(const button of shortcuts){
       button.disabled=frame.disabled;
-      button.setAttribute('aria-pressed',String(button.dataset.wmFrame===frame.value));
+      button.setAttribute('aria-pressed',String(button.dataset.wmFrame===activeFrame()));
     }
     pick.disabled=exporting;
     pick.textContent=source?'更换照片':'选择照片';
   }
   function fill(except?:HTMLInputElement){
-    for(const input of inputs)if(input!==except)input.value=metadata[input.dataset.meta as keyof Metadata];
+    for(const input of inputs)if(input!==except)input.value=metadata[input.dataset.meta as keyof Metadata]??'';
   }
   async function draw(){
     const version=++drawRevision;
     const template=activeTemplate(),image=source?.image??example;
+    styleField.hidden=template.style!=='lumix';
     dateField.hidden=!template.showDate;lensField.hidden=!template.showLens;
-    percent.value=height.value==='100'?'原版比例':height.value+'%';
+    percent.value=height.value==='100'?'默认比例':height.value+'%';
     if(!source)caption.textContent='示例 · '+frameStyles[activeFrame()].label;
     ready=false;sync();
     if(!image.complete||!image.naturalWidth)return;
@@ -97,6 +95,9 @@ export function startWatermarkStudio(){
       const logo=await prepareFrame(template);
       if(version!==drawRevision)return;
       render(preview,image,printMetadata(),template,logo,Number(height.value),true);
+      // Let WebKit finish painting before the preview is treated as ready for export.
+      await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+      if(version!==drawRevision)return;
       ready=true;
     }catch{
       if(version!==drawRevision)return;
@@ -110,16 +111,24 @@ export function startWatermarkStudio(){
   example.src='/images/ai-creations/coastal-atlas-original_thumb.webp';
   void draw();
 
-  // Template selection is independent of the photographer's entered metadata.
-  const demoDrafts=new Map<FrameId,Metadata>();
-  let demoFrame:FrameId='sony';
-  function selectFrame(){
-    if(!source){
-      demoDrafts.set(demoFrame,{...metadata});
-      const id=activeFrame();
-      metadata={...(demoDrafts.get(id)??{...demo,brand:frameStyles[id].label,camera:frameStyles[id].sample,lens:''})};
-      demoFrame=id;
+  // Keep equipment edits separate by frame. Exposure belongs to the photo, not the preset.
+  const drafts=new Map<FrameId,Metadata>();
+  let current:FrameId='sony';
+  function switchEquipment(id:FrameId,previous=metadata){
+    if(current===id)return;
+    drafts.set(current,{...previous});
+    const saved=drafts.get(id);
+    if(!source)metadata={...(saved??frameExample(id))};
+    else {
+      const equipment=saved??(id===source.device?source.original:undefined);
+      metadata={...metadata,
+        brand:equipment?.brand??(id==='neutral'?'':frameStyles[id].label),
+        camera:equipment?.camera??'',lens:equipment?.lens??'',photoStyle:equipment?.photoStyle};
     }
+    current=id;
+  }
+  function selectFrame(){
+    switchEquipment(activeFrame());
     status.textContent='';fill();void draw();
   }
   frame.addEventListener('change',selectFrame);
@@ -140,7 +149,8 @@ export function startWatermarkStudio(){
       const [,tags]=await Promise.all([image.decode(),readMetadata(file)]);
       if(rev!==importRevision)return;
       if(source)URL.revokeObjectURL(source.url);
-      source={image,url,name:file.name,device:tags.device};
+      source={image,url,name:file.name,device:tags.device,original:tags.metadata};
+      drafts.clear();current=tags.device;
       metadata={...tags.metadata};frame.value='auto';
       frame.options[0].text='自动匹配 · '+frameStyles[tags.device].label;
       fill();caption.textContent=file.name;
@@ -158,10 +168,15 @@ export function startWatermarkStudio(){
   });
   pick.addEventListener('click',()=>fileInput.click());
   for(const input of inputs){
+    // Only a change detected while typing a brand or body needs the pre-edit value.
+    let beforeTyping:Metadata|undefined;
+    input.addEventListener('focus',()=>{beforeTyping={...metadata};});
     const edit=()=>{
       const key=input.dataset.meta as keyof Metadata,value=input.value.trim();
       if(key==='brand'){
         const id=typedFrame(value);
+        // While typing, don't discard the current model on the first partial letter.
+        if(id!=='neutral')switchEquipment(id,beforeTyping);
         frame.value=id;
         metadata.brand=value;
         // A complete device name can be pasted in the brand field as well.
@@ -172,17 +187,20 @@ export function startWatermarkStudio(){
       }else if(key==='camera'){
         const id=typedFrame(value);
         if(id!=='neutral'){
+          switchEquipment(id,beforeTyping);
           frame.value=id;metadata.brand=makerLabel(value,value,id);
         }
         if(frame.value==='auto')frame.value=activeFrame();
         metadata.camera=value;
       }else metadata[key]=value;
-      if(!source)demoFrame=activeFrame();
       fill(input);status.textContent='';void draw();
     };
     input.addEventListener('input',e=>{if(!(e as InputEvent).isComposing)edit();});
     input.addEventListener('compositionend',edit);
-    input.addEventListener('blur',()=>{input.value=metadata[input.dataset.meta as keyof Metadata];});
+    input.addEventListener('blur',()=>{
+      beforeTyping=undefined;
+      input.value=metadata[input.dataset.meta as keyof Metadata]??'';
+    });
   }
   height.addEventListener('input',()=>void draw());
   save.addEventListener('click',async()=>{

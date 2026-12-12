@@ -1,5 +1,26 @@
 摄影排版室 · 底栏参考资料
 
+Panasonic LUMIX Lab，Photo Frame，左侧白底示例
+https://www.panasonic.com/global/consumer/lumix/lumix-lab.html
+https://www.panasonic.com/content/dam/common/Global/Learn-More/lumix-lab/Lumix_Lab_16_photoframe.jpg
+以图宽 400、底部 65 的区域为参照，下方依次为机身与镜头、拍摄参数、照片风格。
+保留原片尺寸，不添加样图的上边和侧框。照片风格可选填，导入照片不预设 Standard。
+
+Hasselblad Phocus Mobile 2，相框发布图中的居中 H 款
+https://www.hasselblad.com/phocus/phocus-mobile-2/
+https://www.linkedin.com/posts/hasselblad_have-you-updated-your-phocus-mobile-2-activity-7054801276060012544-7L6q
+根据发布图估算留白与字号，H 图形根据品牌站图标的轮廓绘制。保留可编辑的拍摄参数。
+
+Sony α，Sony Corporation，Wikimedia Commons 收录的矢量标志
+https://commons.wikimedia.org/wiki/File:Sony_Alpha_logo.svg
+https://www.sony.com/electronics/support/compact-cameras-zv-series/ilce-7cm2
+仅保留标志路径。对于可识别的相机代码，排印使用产品名，编辑框保留 EXIF 机型。
+
+Nikon SnapBridge 可选择标志、位置和字体，未规定统一底栏。
+https://nikonimglib.com/snbr/onlinehelp/en/06_master_02.html
+尼康、富士按下列 FrameXT 样张排印。佳能、徕卡、理光、OM SYSTEM、奥林巴斯、宾得和大疆沿用其白底样式，
+按各标志的宽高和图形留白调整尺寸。没有原厂字体文件或导出样片的部分均为近似排版。
+
 FrameXT, freddyy2024, abd5db8bff230bf1a3a23dedc3fdfe8ab0171d8f
 https://github.com/freddyy2024/FrameXT/tree/abd5db8bff230bf1a3a23dedc3fdfe8ab0171d8f
 相机图形来自 resources/logos/camera，以无损 WebP 保存。使用条款见 FrameXT-LICENSE.txt。

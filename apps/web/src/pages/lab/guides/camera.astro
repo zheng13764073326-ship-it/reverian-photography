@@ -13,14 +13,14 @@ const tiers = guide.budgets.map(tier=>({...tier,cards:guideCards(tier.id as Budg
 const defaults = questions.map((q,i)=>q.options[i===1?1:0]) as Answers;
 const initial = recommendCamera(defaults);
 const firstTier = tiers.find(t=>t.id===initial.tier)!;
-const views = [['finder','选机助手'],['budget','按预算挑'],['basics','入门知识']];
+const views = [['basics','入门知识'],['budget','按预算挑'],['finder','选机助手']];
 ---
 <Base title="相机选购 · 摄影指南" description={guide.intro} lab>
  <article class="camera-guide container" data-camera-guide>
   <header class="cg-hero"><h1>相机选购</h1><p>{guide.opening[1]}</p></header>
   <nav class="cg-views" aria-label="相机选购">{views.map(([id,label],i)=><a href={'#'+id} data-view-link={id} aria-current={i===0?'page':undefined}>{label}</a>)}</nav>
 
-  <section id="finder" data-view aria-labelledby="finder-heading">
+  <section id="finder" data-view hidden aria-labelledby="finder-heading">
    <div class="cg-finder">
     <div class="cg-questions">
      <h2 id="finder-heading">寻找你的第一台相机</h2>
@@ -62,7 +62,7 @@ const views = [['finder','选机助手'],['budget','按预算挑'],['basics','�
       </details>}
    </div>)}
   </section>
-  <section id="basics" data-view hidden aria-label="入门知识">
+  <section id="basics" data-view aria-label="入门知识">
    <details class="cg-chapter" id="types"><summary><h2>你需要什么样的相机？</h2></summary><div class="cg-chapter-body">
      <div class="cg-types">
       {guide.deviceTypes.map((item)=><article class="cg-kind">

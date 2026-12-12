@@ -87,7 +87,7 @@ export function setupCameraGuide(root:HTMLElement){
    const target = document.getElementById(id);
    const budgetTier = panels.find(el=>el.id===id)?.dataset.budgetPanel;
    if (budgetTier) tier = budgetTier;
-   const view = target?.closest<HTMLElement>('[data-view]')?.id || (id==='my-camera-story'?'basics':'finder');
+   const view = target?.closest<HTMLElement>('[data-view]')?.id || 'basics';
    views.forEach(el=>el.hidden=el.id!==view);
    for (const link of all<HTMLAnchorElement>('[data-view-link]')) {
      if (link.dataset.viewLink===view) link.setAttribute('aria-current','page');
@@ -121,5 +121,9 @@ export function setupCameraGuide(root:HTMLElement){
  window.addEventListener('pageshow',()=>{updateFinder();renderLocation()});
  updateFinder();
  renderLocation();
- if (location.hash) requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'}));
+ if (location.hash) requestAnimationFrame(()=>{
+   const target=document.getElementById(location.hash.slice(1));
+   const anchor=target?.matches('[data-view]') ? root.querySelector('.cg-views') : target;
+   anchor?.scrollIntoView({block:'start'});
+ });
 }
