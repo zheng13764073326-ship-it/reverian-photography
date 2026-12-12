@@ -148,11 +148,21 @@ try {
       }
     }
     await check(
-      "document.querySelectorAll('#film [data-reel-scroll][data-loop]').length===2 && !!document.querySelector('#film .reel-toggle')",
-      `${width}: film preview has two draggable loops and a pause control`,
+      `(() => {
+        const rows = [...document.querySelectorAll('#film [data-reel-scroll][data-loop]')].filter(row => row.offsetWidth);
+        const button = document.querySelector('#film .section-heading .reel-toggle');
+        const reel = document.querySelector('#film .film-reel');
+        const vw = document.documentElement.clientWidth;
+        return rows.length === (vw <= 768 ? 1 : 2) && rows.every(row => row.clientWidth === vw) &&
+          (rows.length === 1 || rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().bottom >= 24) &&
+          button?.getAttribute('aria-controls') === reel.id &&
+          button.getBoundingClientRect().bottom <= reel.getBoundingClientRect().top &&
+          document.documentElement.scrollWidth === vw;
+      })()`,
+      `${width}: full-width film rows and a separate heading control`,
     );
     await check(
-      "Array.from(document.querySelectorAll('#film [data-reel-scroll]')).every(row=>row.querySelector('.reel-copy').clientWidth>=row.clientWidth && row.querySelectorAll('.reel-copy:first-child .reel-frame').length===6 && row.querySelector('.reel-copy:last-child').getAttribute('aria-hidden')==='true')",
+      "Array.from(document.querySelectorAll('#film [data-reel-scroll]')).every(row=>row.querySelector('.reel-track').clientWidth-row.querySelector('.reel-copy').clientWidth>=row.clientWidth && row.querySelectorAll('.reel-copy:first-child .reel-frame').length===6 && row.querySelector('.reel-copy:last-child').getAttribute('aria-hidden')==='true')",
       `${width}: each film strip fills the viewport with one accessible sequence`,
     );
     const shelfPaths = await evaluate("Array.from(document.querySelectorAll('#albums .shelf-book'),a=>a.pathname)");
@@ -162,13 +172,24 @@ try {
     if (!(await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"))) {
       await evaluate(`
         document.querySelector('#film .film-reel').scrollIntoView({block:'center',behavior:'instant'});
-        window.filmTracks = [...document.querySelectorAll('#film .reel-track')];
+        window.filmTracks = [...document.querySelectorAll('#film .reel-track')].filter(track=>track.offsetWidth);
         window.filmPositions = () => filmTracks.map(t => t.getBoundingClientRect().left);
       `);
       await pause(250);
+      await check(`(() => {
+        const toggle = document.querySelector('#film .section-heading .reel-toggle');
+        const label = toggle.getAttribute('aria-label');
+        const allInState = state => filmTracks.every(t => t.getAnimations()[0]?.playState === state);
+        toggle.click();
+        const paused = toggle.getAttribute('aria-pressed') === 'true' &&
+          toggle.getAttribute('aria-label') !== label && allInState('paused');
+        toggle.click();
+        return paused && toggle.getAttribute('aria-pressed') === 'false' &&
+          toggle.getAttribute('aria-label') === label && allInState('running');
+      })()`, "heading button pauses and resumes all visible film strips");
       const [top, bottom] = await evaluate("filmPositions()");
       await pause(400);
-      await check(`filmPositions()[0] < ${top} && filmPositions()[1] > ${bottom}`, "film strips drift in opposite directions");
+      await check(`filmPositions()[0] < ${top} && (filmTracks.length === 1 || filmPositions()[1] > ${bottom})`, "visible strips drift in their intended directions");
       const [x, y] = await evaluate(`(() => {
         const r = filmTracks[0].parentElement.getBoundingClientRect();
         return [r.left + r.width * .75, r.top + r.height / 2];

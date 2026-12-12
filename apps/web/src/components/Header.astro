@@ -73,8 +73,8 @@ if (opening) {
  let boundary: IntersectionObserver | undefined;
  const size = new ResizeObserver(() => {
   boundary?.disconnect();
-  boundary = new IntersectionObserver(([entry]) => {
-   header.classList.toggle('over-cover', entry.isIntersecting);
+  boundary = new IntersectionObserver(entries => {
+   header.classList.toggle('over-cover', entries[entries.length-1].isIntersecting);
   }, {rootMargin:'-' + header.offsetHeight + 'px 0px 0px'});
   boundary.observe(opening);
  });
@@ -112,6 +112,10 @@ if(location.hash in legacy)location.replace(currentPath(legacy[location.hash]));
 
 <style>
  .home-header{transition:background-color .32s,color .32s}
+ /* A fast jump past the cover must not leave text visible through the mobile bar. */
+ @media(max-width:800px){
+  .home-header:not(.over-cover),.home-header.menu-open{transition:none}
+ }
  /* Sample the same portion of the paper as the page behind the fixed header. */
  .home-header.over-archive:not(.over-cover,.menu-open){
   background:var(--archive-fill) 0 var(--sheet-offset) / 100% var(--sheet-height) no-repeat,var(--paper);
