@@ -19,12 +19,13 @@ const {album,lead=false,compact=false,archive=false}=Astro.props;
 const {frames}=getArchiveStats([album]);
 const [city,...parts]=album.title.split(/\s*·\s*/);
 const title=Astro.props.chapter && city===album.city && parts.length ? parts.join(' · ') : album.title;
+const entry=Astro.props.chapter && album.slug==='hong-kong-victoria/neon-reverie' ? '#album-arrival-cover' : '';
 const sizes=Astro.props.sizes ?? (lead
  ? '(max-width: 600px) calc(100vw - 40px), (max-width: 1000px) calc(100vw - 48px), (max-width: 1280px) calc(100vw - 80px), 1200px'
  : '(max-width: 600px) calc(100vw - 40px), (max-width: 760px) calc(100vw - 48px), (max-width: 1000px) calc((100vw - 72px) / 2), (max-width: 1280px) calc((100vw - 104px) / 2), 588px');
 ---
 <article id={Astro.props.arrivalCover?'album-arrival-cover':undefined} class:list={['album-card',{'album-card-lead':lead,'album-card-compact':compact}]}>
- <a class="album-card-link" href={`/albums/${album.slug}/`} aria-label={`翻开影集：${title}，${frames} 张作品`}>
+ <a class="album-card-link" href={`/albums/${album.slug}/${entry}`} aria-label={`翻开影集：${title}，${frames} 张作品`}>
   {compact ? <img class="album-thumbnail" src={imageUrl(album.cover.photo,480,album.cover,4/3)} width="480" height="360" loading="lazy" decoding="async" alt={album.cover.photo.alt}/>
    : <Photo priority={Astro.props.priority} photo={album.cover.photo} cover={album.cover} ratio={3/2} fit={album.slug==='kunming-2025'?'contain':'cover'} lightbox={false} caption={false} sizes={sizes}/>}
   <div class="album-card-caption">

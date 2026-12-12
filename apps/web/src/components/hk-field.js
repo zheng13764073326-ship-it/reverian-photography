@@ -3,7 +3,6 @@ import {makeLens} from './hk-glass.js';
 import sheets from '../styles/hk-field.css?raw';
 
 const tag = 'hk-field-recording';
-const backgrounds = ['01', '02', '03'].map((n) => '/images/hkg-night/' + n + '.webp');
 // 512 peaks sampled from the original 89.28 s airport recording.
 const values = [
   108, 98, 98, 95, 109, 99, 103, 95, 84, 67, 62, 141, 167, 151, 145, 178, 176, 206, 211, 212, 200, 218, 158,
@@ -40,8 +39,7 @@ class HongKongRecording extends HTMLElement {
     root.replaceChildren(style, this.querySelector('template').content.cloneNode(true));
     const $ = (s) => root.querySelector(s),
       all = (s) => Array.from(root.querySelectorAll(s));
-    const sc = $('.scene'),
-      player = $('.player'),
+    const player = $('.player'),
       a = this.querySelector('audio'),
       play = $('.play'),
       loop = $('.loop'),
@@ -50,23 +48,11 @@ class HongKongRecording extends HTMLElement {
       volume = $('.loudness'),
       speaker = $('.speaker'),
       mute = $('.mutebtn'),
-      popup = $('.volume-pop'),
-      switches = all('.switch'),
-      back = Array.from({length: 2}, () => {
-        const img = new Image();
-        img.className = 'photo';
-        img.alt = '';
-        img.decoding = 'async';
-        img.draggable = false;
-        return $('.stage').appendChild(img);
-      }),
-      hidden = $('.hide'),
-      fs = $('.fullscreen');
-    const reflections = all('.spill div');
+      popup = $('.volume-pop');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)'),
       events = new AbortController();
     const watch = (el, t, f) => el.addEventListener(t, f, {signal: events.signal});
-    const lens = makeLens(root, sc, player, $('.lens'), reduced);
+    const lens = makeLens(root, player, $('.lens'), reduced);
     const label = (el, txt) => {
       const translated = localizedText(txt);
       el.setAttribute('aria-label', translated);
@@ -75,12 +61,6 @@ class HongKongRecording extends HTMLElement {
     const clamp = (v, l = 0, h = 1) => Math.min(Math.max(l, v), h);
     const fmt = (v) => [Math.floor(v / 60), Math.floor(v % 60)].map((t) => ('0' + t).slice(-2)).join(':');
     let toastTimer,
-      now = -1,
-      queued = null,
-      pending = false,
-      sceneStep = 0,
-      prev = 0,
-      imageReq = 0,
       gesture = null,
       volBefore = 1;
     function toast(msg) {
@@ -90,87 +70,17 @@ class HongKongRecording extends HTMLElement {
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => (out.hidden = true), 2300);
     }
-    const photos = backgrounds.map((src, i) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.fetchPriority = i === 1 ? 'high' : 'low';
-      img.src = src;
-      switches[i].style.backgroundImage = 'url("' + src + '")';
-      return img;
-    });
-    const change = async (idx) => {
-      if (pending) {
-        queued = idx;
-        return;
-      }
-      if (idx === now) return;
-      const done = () => {
-        pending = false;
-        const target = queued;
-        queued = null;
-        if (target != null && target !== now) change(target);
+    // Use the album's responsive cover as the only source of reflected light.
+    const cover = this.closest('.album-detail')?.querySelector('#album-arrival-cover img[data-album-cover]');
+    if (cover) {
+      const reflect = () => {
+        if (!cover.naturalWidth || !cover.currentSrc) return;
+        $('.spill').style.backgroundImage = 'url(' + JSON.stringify(cover.currentSrc) + ')';
+        lens.photo(cover);
       };
-      const id = ++imageReq;
-      let original = back[prev],
-        next = back[id === 1 ? prev : 1 - prev];
-      pending = true;
-      try {
-        next.style.zIndex = 2;
-        original.style.zIndex = 1;
-        if (id !== 1) next.style.opacity = 0;
-        const glow = reflections[back.indexOf(next)],
-          oldGlow = reflections[back.indexOf(original)];
-        if (id !== 1) glow.style.opacity = '0';
-        glow.style.backgroundImage = 'url("' + photos[idx].src + '")';
-        next.src = photos[idx].src;
-        await next.decode();
-        if (events.signal.aborted) return;
-        now = idx;
-        switches.forEach((s, j) => s.setAttribute('aria-pressed', j === idx ? 'true' : 'false'));
-        const name = switches[idx].getAttribute('aria-label');
-        $('.index b').textContent = name;
-        $('.stage').setAttribute('aria-label', name);
-        $('.index span').textContent = '0' + (idx + 1) + ' / 03';
-        const finish = () => {
-          if (glow !== oldGlow) oldGlow.style.opacity = '0';
-          glow.style.opacity = '1';
-          next.style.opacity = 1;
-          if (original !== next) {
-            original.style.opacity = 0;
-            prev = 1 - prev;
-          }
-          lens.photos([next]);
-          done();
-        };
-        if (id === 1 || reduced.matches || !original.naturalWidth) {
-          finish();
-        } else {
-          lens.photos([original, next]);
-          const t = performance.now();
-          function roll(u) {
-            const f = clamp((u - t) / 620);
-            if (f >= 1) {
-              finish();
-              return;
-            }
-            const k = f * f * (3 - 2 * f);
-            next.style.opacity = k;
-            glow.style.opacity = k;
-            oldGlow.style.opacity = 1 - k;
-            lens.transition(k);
-            sceneStep = requestAnimationFrame(roll);
-          }
-          sceneStep = requestAnimationFrame(roll);
-        }
-      } catch {
-        if (!events.signal.aborted) {
-          toast('这张照片暂时无法显示');
-          done();
-        }
-      }
-    };
-    change(1);
-    switches.forEach((btn, i) => (btn.onclick = () => change(i)));
+      watch(cover, 'load', reflect);
+      if (cover.complete) reflect();
+    }
     let played = 0,
       drag = false,
       duration = 89.28;
@@ -396,65 +306,15 @@ class HongKongRecording extends HTMLElement {
         r = player.getBoundingClientRect();
       lens.point(box.left + box.width / 2 - r.x, box.top + box.height / 2 - r.y);
     });
-    const hide = (v) => {
-      sc.classList.toggle('clean', v);
-      player.inert = v;
-      label(hidden, v ? '显示播放器' : '隐藏播放器');
-      hidden.setAttribute('aria-pressed', String(v));
-      if (!v) requestAnimationFrame(() => lens.refresh());
-    };
-    hidden.onclick = () => hide(!sc.classList.contains('clean'));
-    const fullChange = () => {
-      let full = !!(root.fullscreenElement || sc.classList.contains('full'));
-      sc.classList.toggle('night', full);
-      label(fs, full ? '退出全屏' : '全屏');
-      requestAnimationFrame(() => lens.refresh());
-    };
-    fs.onclick = async () => {
-      if (sc.classList.contains('full')) {
-        sc.classList.remove('full');
-        fullChange();
-        return;
-      }
-      try {
-        if (root.fullscreenElement) await document.exitFullscreen();
-        else if (sc.requestFullscreen) await sc.requestFullscreen();
-        else throw Error();
-      } catch {
-        if (!document.fullscreenElement) sc.classList.add('full');
-      }
-      fullChange();
-    };
-    watch(document, 'fullscreenchange', fullChange);
-    watch(document, 'keydown', (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented || e.isComposing) return;
-      if (!root.activeElement && !root.fullscreenElement && !sc.classList.contains('full')) return;
-      if (e.key === 'Escape') {
-        if (!popup.hidden) {
-          pop(false);
-          speaker.focus();
-        } else if (sc.classList.contains('clean')) hide(false);
-        else if (sc.classList.contains('full')) {
-          sc.classList.remove('full');
-          fullChange();
-        }
-        return;
-      }
-      if (e.key === ' ' && !root.activeElement) {
-        e.preventDefault();
-        play.click();
-      }
-      if (!root.activeElement && ['ArrowRight', 'ArrowLeft'].includes(e.key)) {
-        e.preventDefault();
-        seekTo(a.currentTime + (e.key === 'ArrowRight' ? 5 : -5));
+    watch(root, 'keydown', (e) => {
+      if (e.key === 'Escape' && !popup.hidden) {
+        pop(false);
+        speaker.focus();
       }
     });
     watch(window, 'pagehide', () => a.pause());
     watch(document, 'visibilitychange', syncPlay);
     watch(reduced, 'change', syncPlay);
-    watch(window, 'resize', () => {
-      lens.refresh();
-    });
     a.preload = 'metadata';
     paint();
     volSync();
@@ -463,7 +323,6 @@ class HongKongRecording extends HTMLElement {
       obs.disconnect();
       a.pause();
       cancelAnimationFrame(played);
-      cancelAnimationFrame(sceneStep);
       clearTimeout(toastTimer);
       lens.destroy();
       this.dispose = null;

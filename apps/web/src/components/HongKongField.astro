@@ -2,31 +2,10 @@
   <audio controls preload="none" aria-label="喜欢你，香港国际机场现场录音" src="/audio/hong-kong-airport.m4a"></audio>
   <!-- Translate this inert template during the site's three-language build. -->
   <template>
-    <section class="scene" aria-label="香港 · 霓虹旧梦 现场录音">
-     <div class="shell">
-      <div class="brand"><svg viewBox="498 840 984 407" class="signature" role="img" aria-label="挽风"><image href="/images/branding/wanfeng-white.webp" width="2000" height="2000"/></svg>
-      <div class="legend"><b>香港<span>·</span>霓虹旧梦</b><div>HONG KONG <em>/</em> NEON REVERIE</div></div>
-      </div>
-      <div class="index"><span>02 / 03</span><i></i><b>维港夜色</b></div>
-      <div class="frames" role="group" aria-label="切换香港夜景">
-       <button class="switch" aria-pressed="false" aria-label="旺角霓虹" title="旺角霓虹"></button>
-       <button class="switch" aria-pressed="true" aria-label="维港夜色" title="维港夜色"></button>
-       <button class="switch" aria-pressed="false" aria-label="中环街市" title="中环街市"></button>
-      </div>
-      <div class="tools">
-       <button class="hide" aria-label="隐藏播放器" title="隐藏播放器" aria-pressed="false">
-        <svg viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3.25"/><path class="cross" d="M3.5 3.5l17 17"/></svg>
-       </button>
-       <button class="fullscreen" aria-label="全屏" title="全屏">
-        <svg class="out" viewBox="0 0 24 24"><path d="M3.5 9V3.5H9m6 0h5.5V9m0 6v5.5H15m-6 0H3.5V15"/></svg>
-        <svg class="in" viewBox="0 0 24 24"><path d="M9 3.5V9H3.5m17 0H15V3.5m0 17V15h5.5m-17 0H9v5.5"/></svg>
-       </button>
-      </div>
-      <div class="stage" role="img" aria-label="维港夜色"></div>
-      <div class="anchor">
-       <div class="spill" aria-hidden="true"><div></div><div></div></div>
-       <section class="player" aria-labelledby="track">
-       <div class="optics" aria-hidden="true"><canvas class="lens"></canvas><div class="fake"></div></div>
+    <div class="scene">
+      <div class="spill" aria-hidden="true"></div>
+      <section class="player" aria-labelledby="track">
+       <div class="optics" aria-hidden="true"><canvas class="lens" hidden></canvas><div class="fake"></div></div>
        <div class="lip" aria-hidden="true"></div>
        <div class="city"><span class="code" aria-hidden="true">HKG <svg viewBox="0 0 24 24" class="jet"><path d="M21.6 2.4c-1-1-2.6-.25-4 1.15l-4.17 4.18-9.97-2.1-1.59 1.6 8 4.07-5.08 5.54-3.03-.3-1.06 1.09 4.2 1.61 1.6 4.02 1.05-1.05-.3-3.03 5.58-5.05 4.04 7.9 1.58-1.58-2.09-9.86 4.11-4.13c1.4-1.4 2.13-3 1.13-4.06Z"/></svg></span>
         <svg viewBox="0 0 154 74" class="skyline" aria-hidden="true">
@@ -70,15 +49,13 @@
        </div>
        <div role="status" class="toast" hidden></div>
       </section>
-     </div>
-     </div>
-    </section>
+    </div>
   </template>
 </hk-field-recording>
 <script>
   import './hk-field.js';
 </script>
 <style>
-  hk-field-recording {display: block; margin-bottom: 32px}
+  hk-field-recording {display: block; max-width: 990px; margin: 0 auto var(--gap-section)}
   audio {max-width: 100%}
 </style>

@@ -1,4 +1,4 @@
-export function makeLens(root, scene, panel, canvas, reduced) {
+export function makeLens(root, panel, canvas, reduced) {
   let gl,
     pr,
     loc = {},
@@ -8,27 +8,25 @@ export function makeLens(root, scene, panel, canvas, reduced) {
     tx = 0.24,
     ty = 0.11;
   let waves = [],
-    layers = [],
+    texture = null,
     w = 0,
     h = 0,
     visible = true,
-    fade = 1,
     ok = false;
   const clock = () => performance.now() * 0.001;
   const F = `#version 300 es
  precision highp float;
- uniform sampler2D srcA,srcB;
- uniform vec4 view,second,ring0,ring1;
+ uniform sampler2D srcA;
+ uniform vec4 view,ring0,ring1;
  uniform vec2 size,light;
- uniform float corner,ratio,mixAmt,paper;
+ uniform float corner,ratio;
+ const float paper=1.;
  out vec4 color;
  // Local light scattered back from the print, sampled in its original colour space.
  vec3 radiance(vec2 px, float width){
    vec2 a=view.xy+px*view.zw;
    float lod=log2(max(1.,width*view.z*float(textureSize(srcA,0).x)));
-   vec3 tex=textureLod(srcA,a,lod).rgb;
-   if(mixAmt>0.)tex=mix(tex,textureLod(srcB,second.xy+px*second.zw,lod).rgb,mixAmt);
-   return tex;
+   return textureLod(srcA,a,lod).rgb;
  }
  // An outgoing crest followed by a shallower, slower wake.
  vec4 ripple(vec2 p,vec4 k){
@@ -67,10 +65,7 @@ export function makeLens(root, scene, panel, canvas, reduced) {
    float luma=dot(lightField,vec3(.25,.61,.14));
    vec3 reflected=lightField+(.31*(lightField-luma));
    vec3 film=vec3(.965,.953,.921);
-   vec3 deep=vec3(.06,.08,.089)+vec3(.048,.05,.054)*sq(1.-uv.y);
-   vec3 smoked=deep+reflected*(.73-.32*smoothstep(.035,.42,luma))*(1.-.28*uv.y);
-   vec3 clear=mix(film,reflected,.25-.12*uv.y)+.042;
-   vec3 col=mix(smoked,clear,paper);
+   vec3 col=mix(film,reflected,.25-.12*uv.y)+.042;
    // Broad overhead reflection, narrow glints and a dark band inside the rolled lip.
    vec2 spot=light*.46+vec2(.11,-.19);
    float gleam=exp(-sq((uv.x-spot.x+.18*uv.y)/.27)-sq((uv.y-spot.y)/.95));
@@ -123,23 +118,9 @@ export function makeLens(root, scene, panel, canvas, reduced) {
     gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pr));
     gl.useProgram(pr);
-    for (const l of [
-      'srcA',
-      'srcB',
-      'view',
-      'second',
-      'ring0',
-      'ring1',
-      'size',
-      'light',
-      'corner',
-      'ratio',
-      'mixAmt',
-      'paper',
-    ])
+    for (const l of ['srcA', 'view', 'ring0', 'ring1', 'size', 'light', 'corner', 'ratio'])
       loc[l] = gl.getUniformLocation(pr, l);
     gl.uniform1i(loc.srcA, 0);
-    gl.uniform1i(loc.srcB, 1);
     ok = true;
   }
   function fallback() {
@@ -148,8 +129,6 @@ export function makeLens(root, scene, panel, canvas, reduced) {
     panel.classList.remove('gpu');
   }
   function use(img) {
-    const old = layers.find((l) => l.url === img.currentSrc);
-    if (old) return old;
     let tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -161,7 +140,7 @@ export function makeLens(root, scene, panel, canvas, reduced) {
       gl.deleteTexture(tex);
       throw Error('Texture unavailable');
     }
-    return {tex, url: img.currentSrc};
+    return tex;
   }
   function offset() {
     // Mirror the lower half of the print onto the supporting surface.
@@ -169,7 +148,7 @@ export function makeLens(root, scene, panel, canvas, reduced) {
     return [0.008, 0.52 + coverage * 0.5, 0.984 / w, -coverage / h];
   }
   function refresh() {
-    if (!ok || !layers.length) return;
+    if (!ok || !texture) return;
     const r = panel.getBoundingClientRect();
     w = r.width;
     h = r.height;
@@ -184,22 +163,17 @@ export function makeLens(root, scene, panel, canvas, reduced) {
     gl.viewport(0, 0, cw, ch);
     gl.uniform1f(loc.ratio, dpi);
     gl.uniform2f(loc.size, w, h);
-    gl.uniform1f(loc.paper, parseFloat(getComputedStyle(scene).getPropertyValue('--paper')));
     gl.uniform1f(loc.corner, parseFloat(getComputedStyle(panel).borderRadius));
-    for (let i = 0; i < 2; i++) {
-      let l = layers[i] || layers[0];
-      gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, l.tex);
-      gl.uniform4fv(i === 0 ? loc.view : loc.second, offset());
-    }
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.uniform4fv(loc.view, offset());
     request();
   }
   function request() {
-    if (!raf && visible && ok && layers.length) raf = requestAnimationFrame(draw);
+    if (!raf && visible && ok && texture) raf = requestAnimationFrame(draw);
   }
   function draw() {
     raf = 0;
-    if (!ok || !w || !visible || !layers.length) return;
+    if (!ok || !w || !visible || !texture) return;
     const t = clock();
     waves = waves.filter((a) => t - a.start < 1.19);
     for (let i = 0; i < 2; i++) {
@@ -209,7 +183,6 @@ export function makeLens(root, scene, panel, canvas, reduced) {
     ox += (tx - ox) * 0.19;
     oy += (ty - oy) * 0.19;
     gl.uniform2f(loc.light, ox, oy);
-    gl.uniform1f(loc.mixAmt, fade);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (!panel.classList.contains('gpu')) {
       canvas.hidden = false;
@@ -219,7 +192,7 @@ export function makeLens(root, scene, panel, canvas, reduced) {
   }
   function point(x, y, strength = 1) {
     if (reduced.matches || !visible) return;
-    if (ok && layers.length) {
+    if (ok && texture) {
       waves.unshift({x, y, start: clock(), power: strength});
       waves.length = Math.min(2, waves.length);
       request();
@@ -231,25 +204,24 @@ export function makeLens(root, scene, panel, canvas, reduced) {
       el.addEventListener('animationend', () => el.remove(), {once: true});
     }
   }
-  let last = [];
-  function photos(imgs) {
-    last = imgs;
-    if (ok)
-      try {
-        const a = imgs.map(use);
-        for (const t of layers) if (!a.includes(t)) gl.deleteTexture(t.tex);
-        layers = a;
-        fade = 0;
-        refresh();
-      } catch {
-        fallback();
-      }
+  let cover;
+  function photo(img) {
+    cover = img;
+    if (!ok) return;
+    try {
+      const next = use(img);
+      if (texture) gl.deleteTexture(texture);
+      texture = next;
+      refresh();
+    } catch {
+      fallback();
+    }
   }
   function setup() {
     try {
       init();
       if (!ok) fallback();
-      else if (last.length) photos(last);
+      else if (cover) photo(cover);
     } catch {
       fallback();
     }
@@ -257,13 +229,12 @@ export function makeLens(root, scene, panel, canvas, reduced) {
   setup();
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
-    layers = [];
+    texture = null;
     fallback();
   });
   canvas.addEventListener('webglcontextrestored', setup);
   let ro = new ResizeObserver(refresh);
   ro.observe(panel);
-  ro.observe(scene);
   let io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     if (visible) refresh();
@@ -287,24 +258,19 @@ export function makeLens(root, scene, panel, canvas, reduced) {
     request();
   });
   return {
-    photos,
-    refresh,
+    photo,
     point,
-    transition(t) {
-      fade = t;
-      request();
-    },
     destroy() {
       io.disconnect();
       ro.disconnect();
       if (raf) cancelAnimationFrame(raf);
       if (gl) {
-        layers.forEach((l) => gl.deleteTexture(l.tex));
+        if (texture) gl.deleteTexture(texture);
         if (pr) gl.deleteProgram(pr);
       }
-      layers = [];
+      texture = null;
       ok = false;
-      last = [];
+      cover = null;
     },
   };
 }
