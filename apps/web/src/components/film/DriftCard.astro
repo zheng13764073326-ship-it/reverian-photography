@@ -1,14 +1,14 @@
 ---
 import issue from '../../data/film/drift-01.json';
 import ReelToggle from './ReelToggle.astro';
-type Props = {interactive: true; id: string} | {interactive?: false; id?: never};
-const {interactive=false,id}=Astro.props;
+interface Props {interactive?: boolean}
+const {interactive=false}=Astro.props;
 const Card=interactive?'div':'a';
 const Row=interactive?'a':'div';
 const href='/film/spring-drift-2026/';
 const rows=[[35,9,22,11,34,28],[10,36,19,23,33,12]].map(ids=>ids.map(id=>issue.photos.find(photo=>photo.id===id)!));
 ---
-<div class:list={['film-reel',{'home-reel':interactive}]} id={id} data-film-reel>
+<div class:list={['film-reel',{'home-reel':interactive}]} data-film-reel>
  <Card class="drift-card" href={interactive?undefined:href} aria-label={interactive?undefined:'进入暗房，翻阅春日胶片漂流'}>
   {rows.map((photos,row)=><Row class:list={['reel-row',{'reel-band':!interactive}]} data-reel-scroll={interactive||undefined}
     href={interactive?href:undefined} draggable={interactive?'false':undefined} aria-hidden={interactive?undefined:'true'}
@@ -188,9 +188,7 @@ const rows=[[35,9,22,11,34,28],[10,36,19,23,33,12]].map(ids=>ids.map(id=>issue.p
  }
 
  document.querySelectorAll<HTMLElement>('[data-film-reel]').forEach(reel=>{
-  const button=(reel.id
-   ? document.querySelector<HTMLButtonElement>(`.reel-toggle[aria-controls="${reel.id}"]`)
-   : reel.querySelector<HTMLButtonElement>('.reel-toggle'))!;
+  const button=reel.querySelector<HTMLButtonElement>('.reel-toggle');
   const rows=[...reel.querySelectorAll<HTMLElement>('[data-reel-scroll]')].map(enableDrag);
   const singleRow=matchMedia('(max-width: 768px)');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -208,7 +206,7 @@ const rows=[[35,9,22,11,34,28],[10,36,19,23,33,12]].map(ids=>ids.map(id=>issue.p
   document.addEventListener('visibilitychange',syncVisibility);
   reduced.addEventListener('change',syncVisibility);
   singleRow.addEventListener('change',syncVisibility);
-  button.addEventListener('click',()=>{
+  button?.addEventListener('click',()=>{
    const paused=reel.dataset.paused!=='true';
    reel.dataset.paused=String(paused);
    button.setAttribute('aria-pressed',String(paused));

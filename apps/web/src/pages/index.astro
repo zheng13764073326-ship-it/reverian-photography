@@ -7,8 +7,6 @@ import PhotobookShelf from '../components/PhotobookShelf.astro';
 import HomeAbout from '../components/HomeAbout.astro';
 import PhotographyTools from '../components/PhotographyTools.astro';
 import FilmFrame from '../components/film/FilmFrame.astro';
-import HomePill from '../components/HomePill.astro';
-import ReelToggle from '../components/film/ReelToggle.astro';
 import DriftCard from '../components/film/DriftCard.astro';
 import {getContent} from '../lib/content';
 const content=await getContent();
@@ -30,15 +28,10 @@ const {albums}=content;
   </section>}
   <section class="section home-film" id="film" aria-labelledby="film-heading">
    <div class="container">
-    <SectionHeading title="胶片来信" titleId="film-heading" english="SILVER HALIDE" href="/film/spring-drift-2026/">
-     <span class="film-actions" slot="action">
-      <HomePill href="/film/spring-drift-2026/" label="翻阅胶片" icon="film"/>
-      <ReelToggle controls="home-film-reel"/>
-     </span>
-    </SectionHeading>
+    <SectionHeading title="胶片来信" titleId="film-heading" english="SILVER HALIDE" href="/film/spring-drift-2026/" label="翻阅胶片" actionIcon="film"/>
     <p class="film-home-intro">脱离数码屏幕的即时预览，把决定权交给塑料镜头、过片齿轮与未知的时间。</p>
    </div>
-   <DriftCard interactive id="home-film-reel"/>
+   <DriftCard interactive/>
    {filmPhotos.length>0&&<div class="container film-home-grid">{filmPhotos.slice(0,2).map((photo,index)=><FilmFrame photo={photo} index={index} preview/>)}</div>}
   </section>
   <section class="container home-tools" id="tools" aria-labelledby="home-tools-title">
@@ -77,22 +70,15 @@ const {albums}=content;
  .home-editorial .home-archive{color:#29382f}
  .home-editorial :global(.section-heading h2){color:var(--ink);font-family:var(--serif-zh)}
  .home-film{padding-top:0;overflow-x:clip}
- .film-actions{display:flex;align-items:center;gap:12px}
- .film-actions :global(.home-pill){height:38px}
  .home-tools{--accent:var(--action);padding-bottom:var(--gap-section)}
  .film-home-intro{max-width:640px;margin:0 0 var(--gap-block);font:400 var(--type-body)/var(--leading-body) var(--sans);color:var(--muted)}
  .film-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
  @media(max-width:768px){
   .film-home-grid{grid-template-columns:1fr;gap:32px}
-  .film-actions{gap:8px}
-  .film-actions :global(.home-pill){height:44px;padding-inline:12px}
+  .home-film :global(.home-pill){height:44px;padding-inline:12px}
  }
  @media(max-width:520px){
-  .home-film:lang(en) .film-actions :global(.home-pill){width:44px;padding:0}
-  .home-film:lang(en) .film-actions :global(.home-pill span){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- }
- @media(max-width:360px){
-  .film-actions :global(.home-pill){width:44px;padding:0}
-  .film-actions :global(.home-pill span){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .home-film:lang(en) :global(.home-pill){width:44px;padding:0}
+  .home-film:lang(en) :global(.home-pill span){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  }
 </style>
