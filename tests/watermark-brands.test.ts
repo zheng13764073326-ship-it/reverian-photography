@@ -1,3 +1,4 @@
+import {huaweiText} from '../apps/web/src/lib/watermark-huawei.ts';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {templateFor,referenceHeight,cameraSettings} from '../apps/web/src/lib/watermark-frame.ts';
@@ -107,4 +108,21 @@ test('exposure values use the selected camera typography and never duplicate uni
   const m={...frameExample('nikon'),focal:'50 mm',aperture:'ƒ/2.8',shutter:'1/60 s',iso:'ISO 640'};
   assert.deepEqual(cameraSettings('nikon',m),['50mm','f/2.8','1/60s','ISO 640']);
   assert.deepEqual(cameraSettings('canon',{...m,shutter:'',aperture:'',iso:''}),['50mm']);
+});
+
+test('Huawei keeps the XMAGE footer beneath the image and uses only the current photo values',()=>{
+  const demo=frameExample('huawei');
+  const strip=templateFor('huawei',demo);
+  assert.equal(strip.style,'xmage');
+  assert.equal(strip.showDate,true);
+  assert.equal(strip.showLens,false);
+  assert.equal(referenceHeight(strip,4096,3072),344);
+  assert.equal(referenceHeight(strip,3072,4096),258);
+  assert.equal(identifyFrame('','LMU-LX9'),'huawei');
+  assert.equal(displayModel('huawei','LMU-LX9'),demo.camera);
+  assert.deepEqual(huaweiText(demo),{model:'Pura80 Ultra',exposure:['24mm','F2.8','1/100s','ISO200'],date:'2026/12/04  17:34'});
+  assert.deepEqual(huaweiText({...demo,camera:'华为 Pura 70 Ultra',focal:'35 mm',aperture:'f/4',shutter:'1/60 s',iso:'ISO 640',captured:'2025.02.03 14:15:02'}),
+    {model:'Pura70 Ultra',exposure:['35mm','F4','1/60s','ISO640'],date:'2025/02/03  14:15'});
+  assert.deepEqual(huaweiText({...demo,camera:'HUAWEI Mate 60 Pro',focal:'',aperture:'',shutter:'',iso:'',captured:''}),
+    {model:'Mate 60 Pro',exposure:[],date:''});
 });

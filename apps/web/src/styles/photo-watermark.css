@@ -100,3 +100,5 @@
 @font-face { font-family: WmSpace; src: url("/watermark/space-grotesk-500.woff2") format("woff2"); font-weight: 500; }
 @font-face { font-family: WmSpace; src: url("/watermark/space-grotesk-600.woff2") format("woff2"); font-weight: 600; }
 @font-face { font-family: WmFjalla; src: url("/watermark/fjalla-one-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: WmOpenSans; src: url("/watermark/open-sans-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: WmOpenSans; src: url("/watermark/open-sans-600.woff2") format("woff2"); font-weight: 600; }

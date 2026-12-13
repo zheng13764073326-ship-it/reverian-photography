@@ -18,7 +18,7 @@ export const frameStyles = {
   samsung: { label: "Samsung", sample: "Galaxy S24 Ultra", cameraFrame: false },
   xiaomi: { label: "Xiaomi", sample: "Xiaomi 13", cameraFrame: false },
   vivo: { label: "vivo", sample: "vivo X90s", cameraFrame: false },
-  huawei: { label: "HUAWEI", sample: "HUAWEI P60", cameraFrame: false },
+  huawei: { label: "HUAWEI", sample: "HUAWEI Pura80 Ultra", cameraFrame: false },
   oppo: { label: "OPPO", sample: "OPPO Find X6", cameraFrame: false },
   oneplus: { label: "OnePlus", sample: "OnePlus 11", cameraFrame: false },
   honor: { label: "HONOR", sample: "HONOR Magic5", cameraFrame: false },
@@ -41,6 +41,7 @@ const examples:Partial<Record<FrameId,Partial<WatermarkMetadata>>>={
   pentax:{lens:'HD PENTAX-D FA 24-70mm F2.8ED SDM WR',focal:'70'},
   hasselblad:{lens:'XCD 2,5/55V',focal:'55',aperture:'2.5',iso:'64'},
   dji:{focal:'6.72',aperture:'1.7',shutter:'1/1600'},
+  huawei:{focal:'24',aperture:'2.8',shutter:'1/100',iso:'200',captured:'2026/12/04  17:34'},
   xiaomi:{focal:'23',aperture:'1.8',shutter:'1/100',iso:'64'},
   vivo:{focal:'23',aperture:'1.75',shutter:'1/100',iso:'122'},
   oppo:{focal:'24',aperture:'1.8',shutter:'1/111',iso:'50'},
@@ -75,6 +76,7 @@ export function cameraTitle(id:FrameId,model:string){
 
 // Published model codes are matched exactly, including the regional suffix.
 const modelCodes=new Map<string,[FrameId,string]>([
+  ['lmu-lx9',['huawei','HUAWEI Pura80 Ultra']],
   ['lna-al00',['huawei','HUAWEI P60']],['hbp-al00',['huawei','HUAWEI Pura 70 Ultra']],
   ['hbp-lx9',['huawei','HUAWEI Pura 70 Ultra']],['bra-al00',['huawei','HUAWEI Mate 60']],
   ['v2241ha',['vivo','vivo X90s']],['pgfm10',['oppo','OPPO Find X6']],

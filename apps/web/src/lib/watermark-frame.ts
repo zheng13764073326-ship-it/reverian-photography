@@ -1,3 +1,4 @@
+import {paintHuawei} from './watermark-huawei.ts';
 import {frameStyles, cameraTitle, opticalPartner, type FrameId, type WatermarkMetadata as Metadata} from './watermark-brands.ts';
 
 type Style = 'sony'|'lumix'|'hasselblad'|'camera'|'xmage'|'leica-phone'|'zeiss'|'hasselblad-phone'|'magic'|'strip';
@@ -15,15 +16,13 @@ export function templateFor(id:FrameId, meta:Metadata):Template {
     return {style:'camera',mark,ratio:.09,showDate:true,showLens:true};
   }
   const body=meta.camera.normalize('NFKC').toLowerCase().replace(/^(?:华为|huawei|荣耀|honor)\s*/,'').trim();
-  if(id==='huawei'&&/^p60$/.test(body))return phone('xmage','xmage',58);
-  if(id==='huawei'&&/^(?:p60 (?:pro|art)|pura *70(?: ultra| pro\+?)?|mate *60(?: pro\+?)?)$/.test(body))
-    return phone('xmage','xmage-mark',58);
+  if(id==='huawei')return {style:'xmage',mark:'',ratio:344/4096,showDate:true,showLens:false};
   if(id==='honor'&&/^magic *5$/.test(body))return phone('magic','honor-optics',58);
   const partner=opticalPartner(id,meta.camera);
   if(partner==='LEICA')return phone('leica-phone','leica',66);
   if(partner==='ZEISS')return phone('zeiss','zeiss',60);
   if(partner==='HASSELBLAD')return phone('hasselblad-phone','hasselblad-mobile',74);
-  const stripMarks: Partial<Record<FrameId,string>>={apple:'apple',huawei:'huawei',oppo:'oppo',vivo:'vivo',xiaomi:'xiaomi',xperia:'sony'};
+  const stripMarks: Partial<Record<FrameId,string>>={apple:'apple',oppo:'oppo',vivo:'vivo',xiaomi:'xiaomi',xperia:'sony'};
   const mark=/^(redmi|poco|iqoo)$/i.test(meta.brand)?'':stripMarks[id]??'';
   return {style:'strip',mark,ratio:.08,showDate:true,showLens:true};
 }
@@ -51,6 +50,10 @@ async function fetchLogo(key:string){
 
 const isCamera=(style:Style)=>['camera','sony','lumix','hasselblad'].includes(style);
 export async function prepareFrame(template:Template){
+  if(template.style==='xmage'){
+    await Promise.all([400,600].map(w=>document.fonts.load(w+' 20px WmOpenSans')));
+    return {mark:undefined,lettering:undefined};
+  }
   if(template.style==='camera'){
     const face=cameraFace(template.mark);
     const weights=new Set([400,face.weight,face.emphasis]);
@@ -138,6 +141,8 @@ export function paintFrame(ctx:CanvasRenderingContext2D,meta:Metadata,template:T
   const name=!meta.brand||model.toLowerCase().startsWith(meta.brand.toLowerCase())?model:meta.brand+' '+model;
   ctx.fillStyle='#fff';ctx.fillRect(0,0,1000,h);
   ctx.textBaseline='middle';
+
+  if(style==='xmage')return paintHuawei(ctx,meta,h);
 
   // White print in the LUMIX Lab example: 65 px of information below a 400 px photograph.
   if(style==='lumix'){
@@ -245,7 +250,6 @@ export function paintFrame(ctx:CanvasRenderingContext2D,meta:Metadata,template:T
   const center=mid*.7,k=calibrated;
   const device=meta.camera.replace(/^(?:huawei|华为|honor|荣耀|xiaomi|小米|oppo|vivo|oneplus|一加)\s*/i,'').trim();
   const labels = {
-    xmage: {row:0, width:122, left:16, y:0, prefix:84, model:'p60'},
     'leica-phone': {row:1, width:85, left:21, y:0, prefix:57, model:'13'},
     zeiss: {row:2, width:102, left:9, y:-1, prefix:51, model:'x90s'},
     'hasselblad-phone': /oneplus|一加/i.test(name)?{row:5,width:113,left:32,y:-1,prefix:86,model:'11'}:{row:3,width:145,left:32,y:-1,prefix:62,model:'find x6'},
@@ -263,7 +267,7 @@ export function paintFrame(ctx:CanvasRenderingContext2D,meta:Metadata,template:T
     ctx.drawImage(lettering,0,label.row*24,crop,24,label.left,y,w,24*k);
     let end=label.left+w;
     if(!exact&&device){
-      font(textSize*k,style!=='xmage');end+=2*k;
+      font(textSize*k,true);end+=2*k;
       const room=maxRight-end;write(device,end,center+1*k,room);
       end+=Math.min(room,ctx.measureText(device).width);
     }
@@ -278,10 +282,7 @@ export function paintFrame(ctx:CanvasRenderingContext2D,meta:Metadata,template:T
     write(params,0,0,w/stretch,color);ctx.restore();
     return w;
   }
-  if(style==='xmage'){
-    deviceLabel(18,510);
-    badge(683,(template.mark==='xmage'?131:50)*k,(template.mark==='xmage'?32:15)*k,center);
-  }else if(style==='hasselblad-phone'){
+  if(style==='hasselblad-phone'){
     deviceLabel(19,420);
     badge(667,151*k,19*k,center-11.5*k);
     font(10*k,true);
