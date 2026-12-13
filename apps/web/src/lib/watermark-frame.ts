@@ -51,7 +51,13 @@ async function fetchLogo(key:string){
 
 const isCamera=(style:Style)=>['camera','sony','lumix','hasselblad'].includes(style);
 export async function prepareFrame(template:Template){
-  if(isCamera(template.style)){
+  if(template.style==='camera'){
+    const face=cameraFace(template.mark);
+    const weights=new Set([400,face.weight,face.emphasis]);
+    const requests=[...weights].map(w=>document.fonts.load(w+' 20px '+face.family));
+    if(template.mark==='fuji')requests.push(document.fonts.load('400 20px WmFjalla'));
+    await Promise.all(requests);
+  }else if(isCamera(template.style)){
     fonts??=Promise.all([document.fonts.load('400 20px WatermarkAileron'),document.fonts.load('700 20px WatermarkAileron')])
       .catch(error=>{fonts=undefined;throw error;});
     await fonts;
@@ -67,16 +73,40 @@ function parameters(m:Metadata,style:Style){
   const speed=m.shutter.replace(/s$/i,'');
   const iso=m.iso.replace(/^ISO\s*/i,'');
   if(style==='lumix')return [focal,aperture&&'F'+aperture,speed&&speed+'s',iso&&'ISO'+iso].filter(Boolean).join('  ');
-  const camera=style==='camera';
-  const f=camera&&/^\d+$/.test(aperture)?aperture+'.0':aperture;
-  const seconds=camera||!speed.includes('/')||['strip','leica-phone','hasselblad-phone','hasselblad','magic'].includes(style);
+  const seconds=!speed.includes('/')||['strip','leica-phone','hasselblad-phone','hasselblad','magic'].includes(style);
   const shutter=speed&&(style==='zeiss'?'S'+speed:speed+(seconds?'s':''));
-  return [focal, f&&'f/'+f,shutter,iso&&(camera?'ISO ':'ISO')+iso].filter(Boolean).join(style==='sony'?'  ':' ');
+  return [focal, aperture&&'f/'+aperture,shutter,iso&&'ISO'+iso].filter(Boolean).join(style==='sony'?'   ':' ');
+}
+
+// Lettering only. The white strip, mark dimensions and divider stay the same.
+// Sizes and tracking use the same 1000-unit coordinate system as the photograph.
+const cameraType={
+  canon:   {family:'WmInter',   title:29, weight:500, tracking: .10, detail:20, emphasis:500, gap:13},
+  nikon:   {family:'WmCondensed',title:32, weight:700, tracking: .10, detail:23, emphasis:600, gap:13},
+  fuji:    {family:'WmSpace',   title:27, weight:400, tracking: .15, detail:20, emphasis:500, gap:16},
+  leica:   {family:'WmInter',   title:28, weight:500, tracking: .10, detail:20, emphasis:400, gap:15},
+  ricoh:   {family:'WmSpace',   title:29, weight:600, tracking: .65, detail:20, emphasis:400, gap:13},
+  pentax:  {family:'WmCondensed',title:30, weight:700, tracking: .90, detail:22, emphasis:400, gap:15},
+  om:      {family:'WmInter',   title:29, weight:700, tracking: .45, detail:20, emphasis:500, gap:13},
+  olympus: {family:'WmInter',   title:29, weight:700, tracking: .70, detail:20, emphasis:500, gap:13},
+  dji:     {family:'WmSpace',   title:28, weight:600, tracking: .50, detail:20, emphasis:500, gap:14}
+};
+type CameraMark=keyof typeof cameraType;
+const cameraFace=(mark:string)=>cameraType[mark as CameraMark];
+
+export function cameraSettings(mark:string,m:Metadata){
+  const focal=m.focal.replace(/\s*mm$/i,'').trim();
+  const f=m.aperture.replace(/^[fƒ]\s*\/?\s*/i,'').trim();
+  const speed=m.shutter.replace(/\s*s$/i,'').trim();
+  const iso=m.iso.replace(/^ISO\s*/i,'').trim();
+  const cap=['canon','fuji','ricoh','om','olympus','pentax'].includes(mark);
+  const aperture=mark==='fuji'&&/^\d+$/.test(f)?f+'.0':f;
+  return [focal&&focal+'mm',f&&(cap?'F':'f/')+aperture,speed&&speed+'s',iso&&'ISO '+iso].filter(Boolean);
 }
 
 // Bounds in units of the default landscape strip. The wordmarks have
 // different aspect ratios and some files include transparent clear space.
-const cameraMarks:Record<string,[width:number,height:number]>={
+const cameraMarks:Record<CameraMark,[width:number,height:number]>={
   canon:[1.76,.42],nikon:[.62,.62],fuji:[2,.38],leica:[.64,.64],
   ricoh:[1.72,.36],pentax:[1.85,.41],om:[.69,.69],olympus:[2.08,.50],dji:[1.02,.54]
 };
@@ -101,12 +131,12 @@ export function paintFrame(ctx:CanvasRenderingContext2D,meta:Metadata,template:T
   function rule(x:number,height:number,color='#ccc',width=1){
     ctx.fillStyle=color;ctx.fillRect(x,mid-height/2,width,height);
   }
-  const params=parameters(meta,style);
+  const params=style==='camera'?'':parameters(meta,style);
   const date=meta.captured.replace(/^(\d{4})[.:](\d\d)[.:](\d\d)\s+/, '$1-$2-$3 ');
   const model=style==='sony'||style==='lumix'||style==='hasselblad'
     ?cameraTitle(style,meta.camera||meta.brand):meta.camera||meta.brand;
   const name=!meta.brand||model.toLowerCase().startsWith(meta.brand.toLowerCase())?model:meta.brand+' '+model;
-  ctx.fillStyle=style==='sony'?'#dedede':'#fff';ctx.fillRect(0,0,1000,h);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,1000,h);
   ctx.textBaseline='middle';
 
   // White print in the LUMIX Lab example: 65 px of information below a 400 px photograph.
@@ -137,21 +167,44 @@ export function paintFrame(ctx:CanvasRenderingContext2D,meta:Metadata,template:T
     return;
   }
   if(style==='camera'){
+    const mark=template.mark as CameraMark,face=cameraType[mark];
     const k=calibrated, gap=14, left=25;
-    const [badgeW,badgeH]=cameraMarks[template.mark];
-    font(21*k,true);const pWidth=ctx.measureText(params).width;
-    font(20*k);const rightWidth=Math.min(485,Math.max(pWidth,ctx.measureText(date).width));
+    const [badgeW,badgeH]=cameraMarks[mark];
+    const values=cameraSettings(mark,meta);
+    const title=cameraTitle(mark==='olympus'?'om':mark,model);
+    ctx.save();
+    const setType=(size:number,weight:number,tracking=0,family=face.family)=>{
+      ctx.font=weight+' '+size*k+'px '+family+', Arial, sans-serif';
+      ctx.letterSpacing=tracking*k+'px';
+    };
+    // Measure and draw each exposure value separately. The gaps stay legible
+    // even when part of the EXIF is absent or the shutter value is very long.
+    setType(face.detail,face.emphasis);
+    const widths=values.map(s=>ctx.measureText(s).width);
+    const space=face.gap*k;
+    const natural=widths.reduce((sum,w)=>sum+w,0)+Math.max(0,widths.length-1)*space;
+    setType(18,400,.35);
+    const rightWidth=Math.min(485,Math.max(natural,ctx.measureText(date).width));
     const textX=975-rightWidth;
     const divider=textX-gap-h*.015;
     if(rightWidth)rule(divider,h*.60,'#c8c8c8',h*.015);
     const logoX=badge(rightWidth?divider-gap:975,h*badgeW,h*badgeH);
     const leftRoom=logoX-gap-left;
-    const line1=mid-h*.18+3*k,line2=mid+h*.22+3*k;
-    font((meta.lens?28:32.2)*k,true);
-    write(model,left,meta.lens?line1:mid+3*k,leftRoom,'#000');
-    font(20*k);write(meta.lens,left,model?line2:mid,leftRoom,'#000');
-    font(21*k,true);write(params,textX,date?line1:mid+2*k,rightWidth,'#000');
-    font(20*k);write(date,textX,params?line2:mid,rightWidth,'#5a6068');
+    const line1=mid-h*.17+k,line2=mid+h*.2+k;
+    setType(face.title+(meta.lens?0:3),face.weight,face.tracking,mark==='fuji'?'WmFjalla':face.family);
+    write(title,left,meta.lens?line1:mid,leftRoom,'#111');
+    setType(mark==='nikon'||mark==='pentax'?21:19,400,.12);
+    write(meta.lens,left,title?line2:mid,leftRoom,'#484b4d');
+    setType(face.detail,face.emphasis);
+    const fit=natural>rightWidth?rightWidth/natural:1;
+    let x=textX;
+    values.forEach((value,i)=>{
+      write(value,x,date?line1:mid,widths[i]*fit,'#171819');
+      x+=(widths[i]+space)*fit;
+    });
+    setType(18,400,.35);
+    write(date,textX,values.length?line2:mid,rightWidth,'#63666a');
+    ctx.restore();
     return;
   }
   if(style==='strip'){
@@ -183,7 +236,7 @@ export function paintFrame(ctx:CanvasRenderingContext2D,meta:Metadata,template:T
       ctx.drawImage(sign,33,y-size*.46,width,size);
       write(alpha[1],33+width+2*k,y,room-width-2*k);
     }else write(model,33,y,room);
-    font(16*k);write(meta.lens,33,two?mid+15*k:mid,room);
+    font(16*k);write(meta.lens,33,two?mid+15*k:mid,room,'#484b4d');
     return;
   }
 

@@ -55,14 +55,18 @@ export function frameExample(id:FrameId):WatermarkMetadata{
 
 // Use product names only for known codes. Keep the original EXIF string in the editor.
 const productNames:Partial<Record<FrameId,Record<string,string>>>={
+  nikon:{'Z 6_2':'Nikon Z 6II','Z 7_2':'Nikon Z 7II','Z 6_3':'Nikon Z 6III'},
   sony:{'ILCE-7CM2':'α7C II','ILCE-7C':'α7C','ILCE-7CR':'α7CR','ILCE-7M3':'α7 III','ILCE-7M4':'α7 IV',
     'ILCE-7RM4':'α7R IV','ILCE-7RM5':'α7R V','ILCE-7SM3':'α7S III','ILCE-9M3':'α9 III','ILCE-1':'α1','ILCE-1M2':'α1 II'},
   lumix:{'DC-S9':'LUMIX S9','DC-S5':'LUMIX S5','DC-S5M2':'LUMIX S5II','DC-S5M2X':'LUMIX S5IIX','DC-GH7':'LUMIX GH7'}
 };
 export function cameraTitle(id:FrameId,model:string){
-  const key=model.trim().toUpperCase().replace(/^(?:SONY|PANASONIC)\s+/,'');
+  const key=model.trim().toUpperCase().replace(/^(?:SONY|PANASONIC|NIKON)\s+/,'');
   const title=productNames[id]?.[key];
   if(title)return title;
+  if(id==='nikon')return model.replace(/^NIKON\s+/i,'Nikon ');
+  if(id==='canon')return model.replace(/^Canon\s+(?=EOS\b)/i,'');
+  if(id==='fuji')return model.replace(/^FUJIFILM\s+(?=X[-1]|GFX)/i,'');
   if(id==='sony'&&/^SONY\s+α\s*\d/i.test(model))return model.replace(/^SONY\s+/i,'');
   if(id==='sony'&&/^ILCE-6\d{3}$/.test(key))return 'α'+key.slice(5);
   if(id==='hasselblad')return ('HASSELBLAD '+model.replace(/^hasselblad\s*/i,'')).trim();

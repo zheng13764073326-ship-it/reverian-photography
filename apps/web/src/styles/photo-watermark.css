@@ -90,3 +90,13 @@
 }
 @font-face { font-family: WatermarkAileron; src: url("/watermark/Aileron-Regular.otf") format("opentype"); font-weight: 400; }
 @font-face { font-family: WatermarkAileron; src: url("/watermark/Aileron-Bold.otf") format("opentype"); font-weight: 700; }
+@font-face { font-family: WmInter; src: url("/watermark/inter-tight-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: WmInter; src: url("/watermark/inter-tight-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: WmInter; src: url("/watermark/inter-tight-700.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: WmCondensed; src: url("/watermark/roboto-condensed-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: WmCondensed; src: url("/watermark/roboto-condensed-600.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: WmCondensed; src: url("/watermark/roboto-condensed-700.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: WmSpace; src: url("/watermark/space-grotesk-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: WmSpace; src: url("/watermark/space-grotesk-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: WmSpace; src: url("/watermark/space-grotesk-600.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: WmFjalla; src: url("/watermark/fjalla-one-400.woff2") format("woff2"); font-weight: 400; }

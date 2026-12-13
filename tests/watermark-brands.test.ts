@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {templateFor,referenceHeight} from '../apps/web/src/lib/watermark-frame.ts';
+import {templateFor,referenceHeight,cameraSettings} from '../apps/web/src/lib/watermark-frame.ts';
 import {identifyFrame,typedFrame,displayModel,makerLabel,opticalPartner,frameExample,cameraTitle} from '../apps/web/src/lib/watermark-brands.ts';
 
 test('equipment labels retain EXIF in the editor and use product names in the print',()=>{
@@ -80,4 +80,31 @@ test('EXIF model codes identify the reference handset',()=>{
 test('short model names and Chinese make prefixes select the right device',()=>{
   assert.equal(typedFrame('X100 Pro'),'vivo');assert.equal(typedFrame('X100F'),'fuji');assert.equal(typedFrame('Magic5'),'honor');
   assert.equal(displayModel('xiaomi','小米13'),'Xiaomi 13');assert.equal(displayModel('fuji','富士 X100F'),'X100F');
+});
+
+test('white camera strips keep the photo intact and typeset model names without editing EXIF',()=>{
+  const nikon=frameExample('nikon');
+  assert.equal(cameraTitle('nikon',nikon.camera),'Nikon Z 6II');
+  assert.equal(nikon.camera,'NIKON Z 6_2');
+  assert.equal(cameraTitle('nikon','Z 7_2'),'Nikon Z 7II');
+  assert.equal(cameraTitle('nikon','NIKON Z 6_3'),'Nikon Z 6III');
+  assert.equal(cameraTitle('nikon','Z 8_4'),'Z 8_4');
+  assert.equal(cameraTitle('canon','Canon EOS R5'),'EOS R5');
+  assert.equal(cameraTitle('fuji','FUJIFILM X-T5'),'X-T5');
+  for(const id of ['canon','nikon','fuji','ricoh','leica','pentax','om','dji'] as const){
+    const strip=templateFor(id,frameExample(id));
+    assert.equal(strip.style,'camera');
+    assert.equal(strip.showLens&&strip.showDate,true);
+    assert.equal(referenceHeight(strip,1800,1200),162);
+    assert.equal(referenceHeight(strip,900,1350),90);
+  }
+});
+
+test('exposure values use the selected camera typography and never duplicate units',()=>{
+  assert.deepEqual(cameraSettings('canon',frameExample('canon')),['35mm','F2.8','1/250s','ISO 100']);
+  assert.deepEqual(cameraSettings('nikon',frameExample('nikon')),['200mm','f/9','1/1250s','ISO 125']);
+  assert.deepEqual(cameraSettings('fuji',frameExample('fuji')),['23mm','F8.0','1/1900s','ISO 200']);
+  const m={...frameExample('nikon'),focal:'50 mm',aperture:'ƒ/2.8',shutter:'1/60 s',iso:'ISO 640'};
+  assert.deepEqual(cameraSettings('nikon',m),['50mm','f/2.8','1/60s','ISO 640']);
+  assert.deepEqual(cameraSettings('canon',{...m,shutter:'',aperture:'',iso:''}),['50mm']);
 });
