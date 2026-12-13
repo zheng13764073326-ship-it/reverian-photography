@@ -51,7 +51,11 @@ const {albums}=content;
  .home-opening{--night:#141a17;position:relative;isolation:isolate;background:var(--night);color:#eeeae0}
  .home-opening[data-archive-transition]{view-timeline:--cover-exit block;view-timeline-inset:0}
  .home-editorial{position:relative}
- #albums{position:relative;scroll-margin-top:calc(var(--page-start) - var(--gap-section) - 20px)}
+ /* Keep the curved edge behind the home header. Offset the global 20px gutter and up to 12px of header height difference. */
+ #albums{position:relative;scroll-margin-top:calc(-32px - var(--archive-radius))}
+ @media(prefers-reduced-motion:no-preference){
+  :global(html:has(#albums:target)){scroll-behavior:smooth}
+ }
  #albums::before,.archive-sheet{border-radius:var(--archive-radius) var(--archive-radius) 0 0}
  /* Cast the shadow from the curved top edge alone. */
  #albums::before{

@@ -55,7 +55,7 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
      <p class="cover-note-zh">漫游者的白日梦，与未曾褪色的显影。</p>
      <p class="cover-note-en" lang="en">A visual archive of waking dreams and quiet wanderings.</p>
     </div>
-    <a class="cover-browse" href="/albums/"><span class="cover-prism" aria-hidden="true"></span><span>浏览影集</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a class="cover-browse" href={albums.length ? '#albums' : '/albums/'}><span class="cover-prism" aria-hidden="true"></span><span>浏览影集</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
    </div>
   </div>
   {frames.length > 1 && <div class="cover-controls" role="group" aria-label="封面照片切换" hidden>

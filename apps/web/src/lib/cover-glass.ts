@@ -82,8 +82,7 @@ export function setupCoverGlass(hero: HTMLElement) {
     changed = true,
     lastPhoto = -Infinity,
     wake = 0,
-    visible = true,
-    depart = 0;
+    visible = true;
   function redraw() {
     clearTimeout(wake);
     if (!frame && visible && !document.hidden && !signal.aborted) frame = requestAnimationFrame(tick);
@@ -137,38 +136,6 @@ export function setupCoverGlass(hero: HTMLElement) {
       if (e.pointerType !== 'mouse') rest();
     },
     { passive: true, signal },
-  );
-  // Give quick taps time to show the first crest. Native keyboard navigation,
-  // long presses, modified clicks and reduced-motion navigation stay immediate.
-  el.addEventListener(
-    'click',
-    (e) => {
-      if (
-        !e.isTrusted ||
-        e.defaultPrevented ||
-        !e.detail ||
-        e.button ||
-        e.ctrlKey ||
-        e.metaKey ||
-        e.altKey ||
-        e.shiftKey ||
-        reduced.matches ||
-        !live.length ||
-        el.target ||
-        el.hasAttribute('download') ||
-        el.origin !== location.origin
-      )
-        return;
-      const delay = 245 - (performance.now() - live[0].start);
-      if (delay <= 0) return;
-      e.preventDefault();
-      if (!depart)
-        depart = window.setTimeout(() => {
-          depart = 0;
-          location.assign(el.href);
-        }, delay);
-    },
-    { signal },
   );
   // Evaluate the optical profile once per layout. Angles use a glass IOR of 1.51.
   function polar() {
@@ -426,8 +393,7 @@ export function setupCoverGlass(hero: HTMLElement) {
   function pause() {
     cancelAnimationFrame(frame);
     clearTimeout(wake);
-    clearTimeout(depart);
-    frame = depart = 0;
+    frame = 0;
     live = [];
     toX = fromX = 0.28;
     toY = fromY = 0.12;
