@@ -6,8 +6,8 @@ interface Props {photos:Photo[]; group:string}
 const {photos,group}=Astro.props;
 
 // The cover is frame 1. Each number marks the last frame of a spread.
-const ends=[3,5,6,7,9,11,12,13,16,17,19,21,22,24,25,27,29,30,32];
-const portraits=[6,14,15,16,18,19,22,31,32];
+const ends=[3,5,6,7,9,11,12,13,16,17,18,20,21,23,24,26,28,29,31];
+const portraits=[6,14,15,16,18,21,30,31];
 const matches=photos.length+1===ends.at(-1) && photos.every(({image},i)=>
  (image.height>image.width)===portraits.includes(i+2));
 const spreads=matches
