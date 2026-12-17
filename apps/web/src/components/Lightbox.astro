@@ -2,7 +2,14 @@
 import PhotoDownload from './PhotoDownload.astro';
 ---
 <dialog id="lightbox" class="paper-view" aria-label="照片全屏浏览">
- <header><span id="viewer-title"></span><PhotoDownload/><button id="viewer-close" autofocus aria-label="关闭大图">关闭 ×</button></header>
+ <header><span id="viewer-title"></span><PhotoDownload/>
+  <button id="viewer-fullscreen" type="button" aria-label="进入全屏" title="进入全屏" data-label="退出全屏">
+   <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>
+    <path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>
+   </svg>
+  </button>
+  <button id="viewer-close" autofocus aria-label="关闭大图">关闭 ×</button></header>
  <div class="viewer-canvas">
  <div id="paper-stage">
   <div id="photo-paper">
@@ -51,6 +58,67 @@ const flip=document.querySelector<HTMLButtonElement>('#paper-flip')!;
 const close=document.querySelector<HTMLButtonElement>('#viewer-close')!,canvas=dialog.querySelector<HTMLElement>('.viewer-canvas')!;
 const previous=document.querySelector<HTMLButtonElement>('#viewer-prev')!,next=document.querySelector<HTMLButtonElement>('#viewer-next')!;
 const setDownload=bindPhotoDownload(dialog);
+const fullscreen=document.querySelector<HTMLButtonElement>('#viewer-fullscreen')!;
+const enterLabel=fullscreen.title;
+let expanded=false,ownsScreen=false;
+let hideControls:ReturnType<typeof setTimeout>|undefined;
+function revealControls(){
+ if(!expanded)return;
+ clearTimeout(hideControls);
+ dialog.classList.remove('controls-hidden');
+ hideControls=setTimeout(()=>dialog.classList.add('controls-hidden'),2400);
+}
+function showExpanded(value:boolean){
+ expanded=value;
+ clearTimeout(hideControls);
+ dialog.classList.remove('controls-hidden');
+ dialog.classList.toggle('expanded',value);
+ fullscreen.title=value?fullscreen.dataset.label!:enterLabel;
+ fullscreen.setAttribute('aria-label',fullscreen.title);
+ if(!dialog.open)return;
+ cancelSequence();
+ stage.classList.add('paper-reset');
+ setFace(false);
+ sizePaper();
+ void stage.offsetHeight;
+ stage.classList.remove('paper-reset');
+ fullscreen.focus({preventScroll:true});
+ revealControls();
+}
+function exitPhotoScreen(){
+ if(!expanded)return;
+ showExpanded(false);
+ if(ownsScreen&&document.fullscreenElement===document.documentElement)void document.exitFullscreen().catch(()=>{});
+ ownsScreen=false;
+}
+fullscreen.addEventListener('click',()=>{
+ if(expanded){exitPhotoScreen();return;}
+ showExpanded(true);
+ // A modal dialog cannot itself be the fullscreen target. Keep its top layer and
+ // use the page as the native target, with the viewport layout as fallback.
+ if(document.fullscreenEnabled&&!document.fullscreenElement){
+  ownsScreen=true;
+  void document.documentElement.requestFullscreen().then(()=>{
+   if(!expanded&&document.fullscreenElement===document.documentElement)void document.exitFullscreen().catch(()=>{});
+  }).catch(()=>{ownsScreen=false;});
+ }
+});
+document.addEventListener('fullscreenchange',()=>{
+ if(ownsScreen&&document.fullscreenElement!==document.documentElement){
+  ownsScreen=false;
+  showExpanded(false);
+ }
+});
+dialog.addEventListener('cancel',event=>{
+ if(expanded){event.preventDefault();exitPhotoScreen();}
+});
+dialog.addEventListener('pointermove',revealControls);
+dialog.addEventListener('pointerdown',revealControls);
+dialog.addEventListener('keydown',event=>{
+ if(!expanded)return;
+ revealControls();
+ if(event.key==='Escape'){event.preventDefault();exitPhotoScreen();}
+});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const photos=new DecodedPhotos(6),status=document.querySelector<HTMLElement>('#viewer-status')!;
 let targetIndex=0,navigation=0,loadingNotice:ReturnType<typeof setTimeout>|undefined;
@@ -112,7 +180,7 @@ async function present(source?:DOMRect,turnToStory=isStory,direction=0){
  }
  if(token!==generation||!dialog.open)return;
  // Hold the enlarged photograph before turning the paper over.
- if(isStory&&turnToStory)autoFlip=setTimeout(()=>{if(token===generation&&dialog.open&&isStory)setFace(true);},300);
+ if(!expanded&&isStory&&turnToStory)autoFlip=setTimeout(()=>{if(token===generation&&dialog.open&&isStory)setFace(true);},300);
 }
 function update(ready?:HTMLImageElement){
  cancelSequence();const a=links[index];
@@ -183,12 +251,12 @@ close.addEventListener('click',()=>dialog.close());
 dialog.addEventListener('close',()=>{
  // A queued close event must not clear a newly reopened dialog.
  if(dialog.open)return;
- cancelNavigation();cancelSequence();photos.clear();document.body.style.overflow=overflow;locked=false;resetImageRecovery(image);image.removeAttribute('src');delete image.dataset.fallbackSrc;ghost.removeAttribute('style');front.style.removeProperty('background-image');returnFocus?.focus({preventScroll:true});
+ exitPhotoScreen();cancelNavigation();cancelSequence();photos.clear();document.body.style.overflow=overflow;locked=false;resetImageRecovery(image);image.removeAttribute('src');delete image.dataset.fallbackSrc;ghost.removeAttribute('style');front.style.removeProperty('background-image');returnFocus?.focus({preventScroll:true});
 });
 previous.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));
-dialog.addEventListener('click',event=>{if(event.target===dialog||event.target===canvas)dialog.close();});
+dialog.addEventListener('click',event=>{if(!expanded&&(event.target===dialog||event.target===canvas))dialog.close();});
 dialog.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){event.preventDefault();step(-1);}if(event.key==='ArrowRight'){event.preventDefault();step(1);}});
-function toggle(){if(!isStory)return;cancelNavigation();cancelSequence();setFace(!flipped);}
+function toggle(){if(expanded||!isStory)return;cancelNavigation();cancelSequence();setFace(!flipped);}
 flip.addEventListener('click',toggle);
 let pointer:{x:number;y:number;scroll:number}|null=null,moved=false;
 paper.addEventListener('pointerdown',event=>{pointer={x:event.clientX,y:event.clientY,scroll:story.scrollTop};moved=false;});
@@ -269,4 +337,25 @@ paper.addEventListener('touchend',event=>{
   #lightbox.paper-view .is-flipped #paper-back{visibility:visible}
   #lightbox.paper-view .is-flipped #paper-front{visibility:hidden}
  }
+ #viewer-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #viewer-fullscreen{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border-radius:50%;color:inherit}
+ #viewer-fullscreen:hover{background:rgba(86,83,75,.08)}
+ #lightbox #viewer-close{padding-inline-start:0;white-space:nowrap}
+ #lightbox:not(.expanded) #viewer-fullscreen path:last-child,
+ #lightbox.expanded #viewer-fullscreen path:first-child{display:none}
+ #lightbox[open].expanded{padding:0;gap:0;grid-template-rows:minmax(0,1fr);background:#0c0c0b}
+ #lightbox.expanded .viewer-canvas{position:absolute;inset:0;width:100%;height:100%}
+ #lightbox.expanded #paper-stage{transition:none}
+ #lightbox.expanded #paper-front{box-shadow:none}
+ #lightbox.expanded #photo-paper{cursor:default}
+ #lightbox.expanded header,#lightbox.expanded footer{position:absolute;width:auto;color:white;transition:opacity .2s}
+ #lightbox.expanded header{right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}
+ #lightbox.expanded header>:not(#viewer-fullscreen),#lightbox.expanded .viewer-caption{display:none}
+ #lightbox.expanded footer{bottom:max(14px,env(safe-area-inset-bottom));justify-self:center}
+ #lightbox.expanded #viewer-fullscreen,#lightbox.expanded .viewer-pagination,#lightbox.expanded #viewer-status{border:0;background:rgba(18,18,17,.65);color:white;border-radius:30px}
+ #lightbox.expanded .viewer-pagination{gap:12px;padding:0}
+ #lightbox.expanded .viewer-pagination button{border:0}
+ #lightbox.expanded.controls-hidden :is(header,footer):not(:has(:focus-visible)){opacity:0;pointer-events:none}
+ @media(hover:hover){#lightbox.expanded.controls-hidden :is(header,footer):hover{opacity:1;pointer-events:auto}}
+ @media(prefers-reduced-motion:reduce){#lightbox.expanded header,#lightbox.expanded footer{transition:none}}
 </style>
