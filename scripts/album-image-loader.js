@@ -8,8 +8,22 @@
   const connection = navigator.connection;
   const save = connection?.saveData || matchMedia('(prefers-reduced-data: reduce)').matches || /2g/.test(connection?.effectiveType);
   const limited = save || connection?.effectiveType === '3g' || connection?.downlink < 2;
+  const viewer = document.getElementById('lightbox');
+  const fonts = [...document.querySelectorAll('template[data-album-fonts]')];
+  function showFonts() {
+    for (const slot of fonts.splice(0)) slot.replaceWith(slot.content);
+  }
+  // Some mobile browsers omit connection hints. Use the actual navigation
+  // time as a fallback, and bound the wait even if an image stalls.
+  const slow = limited || (!connection && performance.now() > 1400);
+  let fontTimer;
+  if (!slow) showFonts();
+  else {
+    setTimeout(showFonts, 16000);
+    window.addEventListener('beforeprint', showFonts);
+  }
   const mobile = matchMedia('(max-width: 520px)');
-  const limit = limited ? 2 : 3;
+  const limit = slow ? 2 : 3;
   let observer, viewport, timer;
   let ready = cover.complete;
 
@@ -40,14 +54,28 @@
   }
   function pump() {
     clearTimeout(timer);
-    if (!near.size) return;
+    if (document.hidden || viewer?.open) return;
+    if (fonts.length) {
+      clearTimeout(fontTimer);
+      // Long introductions can leave every grid photo outside the observer.
+      // Wait for the reader to reach them before filling the connection with fonts.
+      if (ready && !active.size && !pending.has(photos[1])) fontTimer = setTimeout(showFonts, 8000);
+    }
+    if (!near.size) {
+      // Warm a single photograph beyond a long essay, respecting data saver.
+      if (slow && ready && !save && !active.size && pending.has(photos[1]) && scrollY < innerHeight) {
+        const {width,top} = photos[1].getBoundingClientRect();
+        if (width && top > innerHeight) start(photos[1], width, false);
+      }
+      return;
+    }
     const queue = [];
     for (const image of near) {
       const {top, bottom, width} = image.getBoundingClientRect();
       const distance = Math.max(0, top - innerHeight, -bottom);
-      if (width && (distance === 0 || ready)) queue.push({image, width, distance});
+      if (width && (distance === 0 || ready)) queue.push({image, width, distance, center: Math.abs(top + bottom - innerHeight)});
     }
-    queue.sort((a,b) => a.distance - b.distance);
+    queue.sort((a,b) => a.distance - b.distance || a.center - b.center);
     // An earlier request may still be in flight several screens away. Let
     // one visible photograph pass it without starting the entire skipped run.
     const stale = !save && [...active].some(image => {
@@ -57,6 +85,7 @@
     const visibleLimit = stale ? limit + 1 : limit;
     for (const {image, width, distance} of queue) {
       if (active.size >= (distance ? limit - 1 : visibleLimit)) break;
+      if (slow) clearTimeout(fontTimer);
       start(image, width, distance === 0);
     }
   }
@@ -71,11 +100,13 @@
   }
   document.addEventListener('load', settle, true);
   document.addEventListener('error', settle, true);
+  viewer?.addEventListener('close', pump);
+  document.addEventListener('visibilitychange', pump);
   function revealAll() {
     for (const image of pending) start(image, 0, true);
   }
   if ('IntersectionObserver' in window) {
-    const ahead = save ? 0 : Math.min(1800, Math.round(innerHeight * (limited ? .8 : 1.6)));
+    const ahead = save ? 0 : Math.min(1800, Math.round(innerHeight * (slow ? .8 : 1.6)));
     // Only react when an image crosses a boundary. Coalesce rapid swipes,
     // without making a slow continuous drag wait for scrolling to stop.
     const schedule = () => {

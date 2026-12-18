@@ -12,6 +12,25 @@ export async function optimizeAlbums({dist, log = console.log}) {
   const dir = join(root, 'albums');
   const loader = await readFile(join(import.meta.dirname, 'album-image-loader.js'), 'utf8');
   if (/<\/script/i.test(loader)) throw Error('Unexpected script terminator');
+  // Keep the original cascade and no-script styles. Only the font catalogs
+  // need to wait. The compiled layout has root-relative asset URLs.
+  const sheets = new Map();
+  async function prepareFonts(html) {
+    for (const [tag, href] of html.matchAll(/<link rel="stylesheet" href="(\/_astro\/(?:global|album-extra)\.[\w-]+\.css)">/g)) {
+      if (!sheets.has(href)) {
+        const path = await realpath(join(root, href));
+        const rel = relative(root,path);
+        if (rel.startsWith('..') || isAbsolute(rel)) throw Error('Stylesheet outside publish directory');
+        const css = await readFile(path,'utf8');
+        const layout = css.replace(/@font-face\s*\{[^{}]*\}/gi,'');
+        if (/<\/style/i.test(layout)) throw Error('Unexpected style terminator');
+        sheets.set(href, layout);
+      }
+      html = html.replace(tag, () => '<style>'+sheets.get(href)+'</style><template data-album-fonts>'+
+        tag+'</template><noscript>'+tag+'</noscript>');
+    }
+    return html;
+  }
   const previews = new Map();
   let pages = 0, frames = 0, maxPreviewBytes = 0;
   async function preview(url) {
@@ -99,7 +118,7 @@ export async function optimizeAlbums({dist, log = console.log}) {
       }
       cursor = match.index + markup.length;
     }
-    html = parts.join('') + html.slice(cursor);
+    html = await prepareFonts(parts.join('') + html.slice(cursor));
     html = html.replace(/<meta\b[^>]*name="viewport"[^>]*>/, tag => tag + hint)
       .replace('</head>', '<noscript><style>img[data-album-lazy]{display:none!important}</style></noscript></head>')
       .replace('</body>', () => '<script id="album-image-loader">' + loader + '</script></body>');

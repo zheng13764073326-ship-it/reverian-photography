@@ -65,3 +65,16 @@ test('invalid or off-site thumbnails never replace album markup',async t=>{
   await assert.rejects(optimizeAlbums(f),/Expected a local album WebP/);
   assert.equal(await readFile(f.chapter,'utf8'),html);
 });
+
+test('album layout is available before font catalogs and keeps the no-script stylesheet', async t=>{
+  const f=await fixture(t);
+  const href='/_astro/global.demo.css';
+  const tag='<link rel="stylesheet" href="'+href+'">';
+  await mkdir(join(f.dist,'_astro'));
+  await writeFile(join(f.dist,href),'@font-face{font-family:demo;src:url(/demo.woff2)}.grid{display:flex}');
+  await writeFile(f.chapter,page(frame).replace('</head>',tag+'</head>'));
+  await optimizeAlbums(f);
+  const html=await readFile(f.chapter,'utf8');
+  assert.ok(html.includes('<style>.grid{display:flex}</style><template data-album-fonts>'+tag+'</template><noscript>'+tag+'</noscript>'));
+  assert.ok(!html.includes('@font-face'));
+});

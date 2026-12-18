@@ -25,7 +25,9 @@ export function renderPage(source,{locale,path,manifest,site,missing,packs=[],ha
     const link='<link rel="stylesheet" href="'+hantFonts+'">';
     // The homepage carries its opening glyphs in the HTML. Its complete HK
     // character catalog can start in parallel without holding up the first paint.
-    attach(head,path==='/'?link.replace('<link ',`<link media="print" onload="this.onload=null;this.media='all'" `)+'<noscript>'+link+'</noscript>':link);
+    if (path.startsWith('/albums/') && source.includes('id="album-image-loader"')) {
+      attach(head,'<template data-album-fonts>'+link+'</template><noscript>'+link+'</noscript>');
+    } else attach(head,path==='/'?link.replace('<link ',`<link media="print" onload="this.onload=null;this.media='all'" `)+'<noscript>'+link+'</noscript>':link);
   }
   let titleBlock,dualTitle,menu;
   walk(doc,n=>{if(classHas(n,'album-title-block'))titleBlock=n;if(get(n,'data-language-menu')!==undefined)menu=n});
