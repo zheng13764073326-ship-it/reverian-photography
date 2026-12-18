@@ -120,6 +120,7 @@ dialog.addEventListener('keydown',event=>{
  if(event.key==='Escape'){event.preventDefault();exitPhotoScreen();}
 });
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const previews=new DecodedPhotos(2);
 const photos=new DecodedPhotos(6),status=document.querySelector<HTMLElement>('#viewer-status')!;
 let targetIndex=0,navigation=0,loadingNotice:ReturnType<typeof setTimeout>|undefined;
 function clearNotice(){clearTimeout(loadingNotice);status.hidden=true;status.textContent='';dialog.removeAttribute('aria-busy');}
@@ -182,7 +183,16 @@ async function present(source?:DOMRect,turnToStory=isStory,direction=0){
  // Hold the enlarged photograph before turning the paper over.
  if(!expanded&&isStory&&turnToStory)autoFlip=setTimeout(()=>{if(token===generation&&dialog.open&&isStory)setFace(true);},300);
 }
-function update(ready?:HTMLImageElement){
+// A single directional preload starts only after the current original is ready.
+function warmNeighbour(direction:number){
+ if(links.length<2||document.hidden||!navigator.onLine)return;
+ const network=(navigator as Navigator & {connection?:{effectiveType?:string;saveData?:boolean;downlink?:number}}).connection;
+ if(network?.saveData||matchMedia('(prefers-reduced-data: reduce)').matches||/2g/.test(network?.effectiveType||''))return;
+ if(!spareBandwidth()&&!(network?.effectiveType==='3g'&&(network.downlink??0)>=0.7))return;
+ const neighbour=links[(index+direction+links.length)%links.length];
+ if(!photos.peek(neighbour.href))void photos.load(neighbour.href,'low').catch(()=>{});
+}
+function update(ready?:HTMLImageElement,direction=1){
  cancelSequence();const a=links[index];
  setDownload(a.href, a.dataset.downloadCode);
  const isFilm=a.dataset.film==='true';dialog.classList.toggle('film-view',isFilm);
@@ -200,8 +210,8 @@ function update(ready?:HTMLImageElement){
  // responses from previous selections or a closed dialog cannot replace it.
  // Flipping the same photograph must not cancel its resolution upgrade.
  void photos.load(a.href).then(original=>{if(!dialog.open||links[index]!==a)return;
-  image.src=original.src;
-  if(links.length>1&&spareBandwidth())void photos.load(links[(index+1)%links.length].href,'low').catch(()=>{});
+  if(image.src!==original.src)image.src=original.src;
+  if(targetIndex===index)warmNeighbour(direction);
  }).catch(()=>{});
  title.textContent=a.dataset.title||'';
  const caption=a.dataset.caption||'';writeCaption(info,caption);info.toggleAttribute('tabindex',Boolean(caption.trim()));if(caption.trim())info.tabIndex=0;
@@ -229,10 +239,14 @@ async function step(delta:number){
  dialog.setAttribute('aria-busy','true');
  loadingNotice=setTimeout(()=>{if(request===navigation&&dialog.open){status.textContent='照片载入中…';status.hidden=false;}},450);
  try{
-  const ready=photos.peek(a.href)||await Promise.any([photos.load(a.href),photos.load(previewSource(a))]);
+  const preview=previewSource(a);
+  const original=photos.load(a.href);
+  const ready=photos.peek(a.href)||await (preview===a.href?original:Promise.any([original,previews.load(preview)]));
   if(request!==navigation||!dialog.open)return;
   clearNotice();
-  index=nextIndex;update(ready);void present(undefined,turnToStory,Math.sign(delta));
+  photos.cancelPendingExcept(a.href);
+  previews.cancelPendingExcept(preview);
+  index=nextIndex;update(ready,Math.sign(delta));void present(undefined,turnToStory,Math.sign(delta));
  }catch{
   if(request!==navigation||!dialog.open)return;
   clearNotice();status.textContent='照片暂未载入，请重新切换重试。';status.hidden=false;
@@ -251,7 +265,7 @@ close.addEventListener('click',()=>dialog.close());
 dialog.addEventListener('close',()=>{
  // A queued close event must not clear a newly reopened dialog.
  if(dialog.open)return;
- exitPhotoScreen();cancelNavigation();cancelSequence();photos.clear();document.body.style.overflow=overflow;locked=false;resetImageRecovery(image);image.removeAttribute('src');delete image.dataset.fallbackSrc;ghost.removeAttribute('style');front.style.removeProperty('background-image');returnFocus?.focus({preventScroll:true});
+ exitPhotoScreen();cancelNavigation();cancelSequence();photos.clear();previews.clear();document.body.style.overflow=overflow;locked=false;resetImageRecovery(image);image.removeAttribute('src');delete image.dataset.fallbackSrc;ghost.removeAttribute('style');front.style.removeProperty('background-image');returnFocus?.focus({preventScroll:true});
 });
 previous.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));
 dialog.addEventListener('click',event=>{if(!expanded&&(event.target===dialog||event.target===canvas))dialog.close();});

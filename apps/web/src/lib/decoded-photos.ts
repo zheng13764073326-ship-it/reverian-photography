@@ -27,5 +27,14 @@ export class DecodedPhotos {
   while(this.entries.size>this.limit){const oldest=this.entries.keys().next().value!;const old=this.entries.get(oldest)!;this.entries.delete(oldest);old.cancel();}
   return entry.promise;
  }
+ // Once a swipe commits, keep completed photos for backtracking, and
+ // promote an in-flight neighbour without restarting its transfer.
+ cancelPendingExcept(src:string){
+  for(const [url,entry] of this.entries){
+   if(url===src||entry.ready)continue;
+   this.entries.delete(url);
+   entry.cancel();
+  }
+ }
  clear(){for(const entry of this.entries.values())entry.cancel();this.entries.clear();}
 }

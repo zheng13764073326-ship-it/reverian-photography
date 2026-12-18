@@ -59,3 +59,18 @@ test('closing releases all entries and late completion cannot restore a cleared 
  images[1].finish();await Promise.resolve();assert.equal(cache.peek('pending'),undefined);
  const reopened=cache.load('pending');images[2].finish();await reopened;assert.equal(cache.peek('pending'),images[2]);
 });
+
+test('swipes drop obsolete transfers while keeping the current request and decoded history',async()=>{
+ const {cache,images}=fixture(4);
+ const history=cache.load('history');images[0].finish();await history;
+ const stale=assert.rejects(cache.load('skip'),/cancelled/);
+ const next=cache.load('target','low');
+ cache.cancelPendingExcept('target');
+ await stale;
+ assert.equal(images[1].src,'');
+ assert.equal(cache.peek('history'),images[0]);
+ assert.equal(cache.load('target'),next);
+ assert.equal(images[2].fetchPriority,'high');
+ images[2].finish();await next;
+ assert.equal(cache.peek('target'),images[2]);
+});
