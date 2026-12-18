@@ -68,13 +68,16 @@ test('large fingerprinted stylesheets remain cacheable across pages',async t=>{
 
 test('homepage layout paints before a large shared font bundle with a no-script fallback',async t=>{
  const f=await fixture(t),link='<link rel="stylesheet" href="/_astro/typography.css">';
+ const extra='<link rel="stylesheet" href="/_astro/album-extra.hash.css">';
+ await writeFile(join(f.dist,'_astro/album-extra.hash.css'),'@font-face{font-family:album}');
  const layout='.cover{height:100vh}';
  const css='@font-face{font-family:demo;src:url(/_astro/font.woff2)}'.repeat(600)+layout;
  await writeFile(join(f.dist,'_astro/typography.css'),css);
- await writeFile(join(f.dist,'index.html'),'<head>'+link+'</head><body></body>');
+ await writeFile(join(f.dist,'index.html'),'<head>'+link+extra+'</head><body></body>');
  await optimizeHome(f);
  const html=await readFile(join(f.dist,'index.html'),'utf8');
- assert.ok(html.includes(layout+'</style>'));assert.ok(html.includes('<link media="print" onload='));
+ assert.ok(html.includes('<template data-home-fonts>'+extra+'</template>'));
+ assert.ok(html.includes(layout+'</style>'));assert.ok(html.includes('<template data-home-fonts>'+link+'</template>'));
  assert.ok(html.includes('<noscript>'+link+'</noscript>'));assert.ok(!html.includes('@font-face'));
 });
 
@@ -127,7 +130,7 @@ test('selected preview sources must stay in the published image directory',async
  await assert.rejects(optimizeHome(f),/Expected local print source/);
 });
 
-test('later covers carry an inline preview while the original responsive image remains available',async t=>{
+test('later covers use a cacheable preview while the original responsive image remains available',async t=>{
  const f=await fixture(t);
  await mkdir(join(f.dist,'_photos'));
  const source=await sharp({create:{width:1200,height:800,channels:3,background:'#6197b4'}}).webp().toBuffer();
@@ -139,9 +142,9 @@ test('later covers carry an inline preview while the original responsive image r
  const html=await readFile(join(f.dist,'index.html'),'utf8');
  assert.ok(html.includes(first));
  assert.ok(html.includes('data-candidates="/_photos/next.webp 1200w"'));
- const previews=[...html.matchAll(/data-preview="data:image\/webp;base64,([^"]+)"/g)];
+ const previews=[...html.matchAll(/data-preview="(\/_photos\/cover-[a-f0-9]+\.webp)"/g)];
  assert.equal(previews.length,1);
- const meta=await sharp(Buffer.from(previews[0][1],'base64')).metadata();
+ const meta=await sharp(await readFile(join(f.dist,previews[0][1]))).metadata();
  assert.equal(meta.width,480);
  assert.ok(Math.abs(meta.width!/meta.height!-1.5)<.01);
 });

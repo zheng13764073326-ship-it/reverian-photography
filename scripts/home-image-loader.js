@@ -1,5 +1,23 @@
 // Inline on the homepage: scheduling must not wait for another script request.
 (() => {
+  // Opening glyphs are inline. Let the full catalog wait for the cover,
+  // but release it immediately if the visitor skips ahead.
+  const hero = document.querySelector('.hero-photo');
+  const fonts = document.querySelectorAll('template[data-home-fonts]');
+  if (fonts.length) {
+    const activate = () => {
+      clearTimeout(timeout);
+      window.removeEventListener('scroll', activate);
+      fonts.forEach(slot => slot.replaceWith(slot.content));
+    };
+    const timeout = setTimeout(activate, 6500);
+    if (!hero || hero.complete || scrollY) activate();
+    else {
+      hero.addEventListener('load', activate, {once:true});
+      hero.addEventListener('error', activate, {once:true});
+      window.addEventListener('scroll', activate, {once:true, passive:true});
+    }
+  }
   const images = [...document.querySelectorAll('img[data-deferred-image]')];
   if (!images.length) return;
   const pending = new Set(images);
@@ -44,7 +62,6 @@
     images.forEach(image => load(image));
     return;
   }
-  const hero = document.querySelector('.hero-photo');
   let heroSettled = !hero || hero.complete;
   function observe() {
     observer?.disconnect();

@@ -11,13 +11,33 @@ const safePath=(root,file)=>{const rel=relative(root,file);return rel&&!rel.star
 // while its responsive image is still in flight. The first photo is preloaded.
 async function prepareCoverPreviews(html,root) {
   const frames = [...html.matchAll(/<span\b[^>]*\sdata-cover-frame\b[^>]*>/g)];
-  for (const [tag] of frames.slice(1)) {
+  for (const [index,[tag]] of frames.entries()) {
+    if (!index && !html.includes('data-full-road')) continue;
     const url = attr(tag,'data-url');
     if (!url || !/^\/(?:_photos|images)\//.test(url)) continue;
     const file = await realpath(resolve(root,'.'+url));
     if (!safePath(root,file)) throw Error('Cover outside publish directory');
+    if (!index) {
+      // Paint a small, composition-matched image while the full cover downloads.
+      const inline = async (path,width) => {
+        const source = await realpath(path);
+        if (!safePath(root,source)) throw Error('Preview outside publish directory');
+        const bytes = await sharp(await readFile(source)).resize({width,withoutEnlargement:true}).webp({quality:40}).toBuffer();
+        return 'url(data:image/webp;base64,'+bytes.toString('base64')+')';
+      };
+      const portrait = html.match(/<source\b[^>]*srcset="(\/images\/covers\/[^ "]+) /)?.[1];
+      if (portrait) {
+        const tall = await inline(resolve(root,'.'+portrait),180);
+        const wide = await inline(file,300);
+        html = html.replace(/--mobile-placeholder:url\([^)]+\)/,'--mobile-placeholder:'+tall)
+          .replace('<picture class="cover-picture"', '<picture class="cover-picture" style="--wide-placeholder:'+wide+'"');
+      }
+      continue;
+    }
     const preview = await sharp(await readFile(file)).resize({width:480,withoutEnlargement:true}).webp({quality:50}).toBuffer();
-    const src = 'data:image/webp;base64,'+preview.toString('base64');
+    const src = '/_photos/cover-'+createHash('sha256').update(preview).digest('hex').slice(0,16)+'.webp';
+    await mkdir(join(root,'_photos'),{recursive:true});
+    await writeFile(join(root,src),preview);
     html = html.replace(tag,()=>tag.slice(0,-1)+' data-preview="'+src+'">');
   }
   return html;
@@ -71,6 +91,11 @@ export async function optimizeHome({dist,loader=join(import.meta.dirname,'home-i
     if(!href?.startsWith('/_astro/')||!href.endsWith('.css'))throw Error('Unexpected homepage stylesheet: '+href);
     const path=await realpath(resolve(root,'.'+href));
     if(!safePath(root,path))throw Error('Stylesheet outside publish directory');
+    const deferredFonts = '<template data-home-fonts>'+tag+'</template><noscript>'+tag+'</noscript>';
+    if (href.startsWith('/_astro/album-extra.')) {
+      html = html.replace(tag,()=>deferredFonts);
+      continue;
+    }
     // Vite's / base emits root-relative asset URLs; preserve compiled CSS verbatim,
     // including compatibility targets, prefixes and fallback declarations.
     const css=await readFile(path,'utf8');
@@ -82,7 +107,7 @@ export async function optimizeHome({dist,loader=join(import.meta.dirname,'home-i
     if (bytes > 24 * 1024 || cssBytes + bytes > 56 * 1024) continue;
     if (/<\/style/i.test(layout)) throw Error('Unexpected style terminator');
     const style = '<style data-home-css="'+href+'">'+layout+'</style>';
-    const fonts = large ? tag.replace('<link ', '<link media="print" onload="this.onload=null;this.media=\'all\'" ')+'<noscript>'+tag+'</noscript>' : '';
+    const fonts = large ? deferredFonts : '';
     html=html.replace(tag,()=>style+fonts);
     styles++;cssBytes+=bytes;
   }

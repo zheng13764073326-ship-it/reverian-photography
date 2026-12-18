@@ -81,6 +81,7 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
  .editorial-cover{--cover-vh:1vh;height:calc(100 * var(--cover-vh));min-height:0;background:var(--night);color:#f5f0df;isolation:isolate;touch-action:pan-y pinch-zoom}
  @supports (height:100svh){.editorial-cover{--cover-vh:1svh}}
  .editorial-cover :is(.cover-layer,.cover-scene,.cover-focus,.cover-picture,.cover-shade){position:absolute;inset:0;pointer-events:none}
+ .cover-layer[data-full-road] .cover-picture{background:var(--wide-placeholder) 50% 5%/cover no-repeat}
  .cover-scene{overflow:hidden;background:#1e302a}
  /* Let the photograph show through the two rounded corners as the paper rises. */
  [data-archive-transition="paper"] .editorial-cover{overflow:visible;clip-path:inset(0 0 calc(0px - var(--archive-radius)))}

@@ -77,7 +77,8 @@ export function setupCoverPlayer(hero: HTMLElement) {
     layer.setAttribute('aria-hidden', 'true');
     scene.append(layer);
     const image = layer.querySelector('img')!;
-    const ready = image.decode().then(() => image.naturalWidth > 0, () => false);
+    const decoded = image.decode();
+    const ready = decoded.then(() => image.naturalWidth > 0, () => false);
     if (index === 0 || !data.preview || (image.complete && image.naturalWidth)) return {index, layer, ready};
 
     // Both layers use the same crop and drift, so detail can resolve mid-slide
@@ -88,7 +89,7 @@ export function setupCoverPlayer(hero: HTMLElement) {
     preview.style.cssText = image.style.cssText;
     preview.src = data.preview;
     layer.insertBefore(preview, layer.querySelector('.cover-shade'));
-    const previewReady = preview.decode().then(() => true, () => ready);
+    const previewReady = Promise.any([preview.decode(), decoded]).then(() => true, () => false);
     // A successful retry can also replace the preview after the initial decode failed.
     image.addEventListener('load', () => {
       if (!layer.isConnected || layer.hasAttribute('data-preparing') || reduced.matches) {
@@ -109,8 +110,11 @@ export function setupCoverPlayer(hero: HTMLElement) {
     return candidate;
   }
 
+  // Keep manual navigation available while the initial photograph loads.
+  road.addEventListener('load', sync, {once:true, signal});
+  road.addEventListener('error', sync, {once:true, signal});
   function sync() {
-    const running = atTop && !paused && !document.hidden;
+    const running = (active !== 0 || road.complete) && atTop && !paused && !document.hidden;
     hero.toggleAttribute('data-playing', running);
     if (play) {
       play.toggleAttribute('data-paused', paused);
