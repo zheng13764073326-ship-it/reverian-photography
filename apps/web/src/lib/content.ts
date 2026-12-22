@@ -156,7 +156,14 @@ async function loadContent(): Promise<Content> {
       mobileCover: resolveCover(s.mobileCover),
       portrait: resolveCover(s.portrait),
       introduction: s.introduction || "",
-      about: s.about || [],
+      about: (s.about || []).filter(block =>
+        block.children.map(span => span.text).join("").trim() !== "日常生活里的我与代码打交道，而当背起相机走进街头与旷野时，我是挽风Reverian。"
+      ).map(block => {
+        if (block.style !== "h2" || block.children.map(span => span.text).join("") !== "在数字与逻辑之外，用快门收集具体的世界。") return block;
+        return {...block, children: block.children.map((span, i) =>
+          i === block.children.length - 1 ? {...span, text: span.text.replace(/。$/, "")} : span
+        )};
+      }),
       socialLinks: (s.socialLinks || []).filter((l) =>
         /^(https?:\/\/|mailto:)/i.test(l.url),
       ),
