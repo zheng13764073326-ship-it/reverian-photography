@@ -1,7 +1,6 @@
 ---
 import PageLoadLine from '../../components/PageLoadLine.astro';
 import PhotoDownload from '../../components/PhotoDownload.astro';
-import Header from '../../components/Header.astro';
 import BookNavigation from '../../components/BookNavigation.astro';
 import '../../styles/fonts.css';
 import '../../styles/global.css';
@@ -9,7 +8,13 @@ import '../../styles/memory-tree.css';
 import {photoDownloadCode} from '../../lib/photo-download-code';
 import photos from '../../data/selected-works.json';
 const demo = (import.meta.env.CONTENT_MODE || 'demo') === 'demo';
-const photoJSON = JSON.stringify(photos.map(photo => ({...photo, downloadCode: photoDownloadCode(photo.full)}))).replace(/</g, '\\u003c');
+// Newest first. Each year has its own 16 prints, lake and eight atlas colours.
+const editions = [{
+  year: 2026, photos, lake: '/memory-tree/lake.webp',
+  palette: ['#086054','#16a375','#edc383','#fff2d8','#982e39','#087963','#ffe2aa','#57bc91']
+}];
+if (editions.some(e => e.photos.length !== 16 || e.palette.length !== 8)) throw Error('Expected 16 prints and 8 colours per year');
+const photoJSON = JSON.stringify(editions.map(e => ({...e, photos:e.photos.map(photo => ({...photo, downloadCode:photoDownloadCode(photo.full)}))}))).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="zh-CN" class="memory-tree-page">
@@ -62,7 +67,7 @@ const photoJSON = JSON.stringify(photos.map(photo => ({...photo, downloadCode: p
 <body>
 <PageLoadLine/>
 <a class="skip-link" href="#main">跳到正文</a>
-<Header />
+
 <main id="main" class="memory-exhibit" tabindex="-1">
 <audio id="soundtrack" preload="metadata" src="/memory-tree/soundtrack.m4a?v=9abf665a"></audio>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true"><defs>
@@ -74,21 +79,23 @@ const photoJSON = JSON.stringify(photos.map(photo => ({...photo, downloadCode: p
 <symbol id="orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9.3" ry="4.4" fill="none" stroke="currentColor" stroke-width="1.3" transform="rotate(-17 12 12)"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/></symbol>
 </defs></svg>
 <div class="shell">
-<section class="hero" aria-labelledby="title">
-<a class="back-link tree-home-link" href="/"><span aria-hidden="true">←</span><span>回到首页</span></a>
-<div class="tree-intro"><span class="season">圣诞特展 <i></i> 2026</span><h1 id="title">记忆之树</h1>
-<p class="en" lang="en">The Memory Tree</p>
-</div>
+<section class="hero" aria-label="记忆之树">
+<a class="tree-home-link glass" href="/" aria-label="回到首页"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
+<button type="button" class="sound-toggle music glass" aria-label="播放音乐"><span aria-hidden="true">♪</span></button>
 <div class="stage" id="stage"><div class="polar-night" aria-hidden="true"></div><canvas id="weather" aria-hidden="true"></canvas><canvas id="field" aria-hidden="true"></canvas><canvas id="tree" tabindex="0" role="group" aria-label="点击树身或按回车看作品，左右拖动或按方向键转动，空格展开所有照片自由选片。"></canvas>
-<div class="greeting" id="greeting" aria-hidden="true" lang="en">Merry Christmas</div>
-<div class="stage-tools"><button id="morph" aria-pressed="false" aria-keyshortcuts="Space"><svg><use href="#orbit"/></svg><strong>自由选片</strong></button><button id="replay" title="重播亮灯" aria-label="重播亮灯"><svg><use href="#turn"/></svg></button><button id="motion" aria-label="暂停展览" title="暂停展览">Ⅱ</button><button type="button" class="sound-toggle" aria-label="播放音乐"><span aria-hidden="true">♪</span></button></div><div id="hoverTag" aria-hidden="true"></div></div>
+<div class="greeting" id="greeting">
+  <span lang="en">Merry Christmas</span>
+  <div class="signature">—　<span id="year">{editions[0].year}</span>　—
+    {editions.length>1 && <select id="years" aria-label="年份">{editions.map(e=><option value={e.year}>{e.year}</option>)}</select>}
+  </div>
+</div>
+<div class="stage-tools glass"><button id="morph" aria-pressed="false" aria-keyshortcuts="Space"><svg><use href="#orbit"/></svg><strong>自由选片</strong></button><button id="replay" title="重播亮灯" aria-label="重播亮灯"><svg><use href="#turn"/></svg></button><button id="motion" aria-label="暂停展览" title="暂停展览">Ⅱ</button><button id="indexOpen" aria-controls="film" aria-expanded="false" aria-label="照片索引" title="照片索引"><svg aria-hidden="true"><use href="#grid"/></svg></button></div><div id="hoverTag" aria-hidden="true"></div></div>
 </section>
-<section class="contact" aria-label="照片索引"><div class="contact-title"><span lang="en">Contact sheet</span><button type="button" id="indexOpen" class="index-link"><svg aria-hidden="true"><use href="#grid"/></svg>照片索引</button></div><div id="film" class="film"></div></section>
+<div class="film glass" id="film" aria-label="照片索引" inert></div>
 </div>
 <dialog class="viewer" id="viewer" aria-labelledby="pos"><div class="viewer-layout"><div class="dialogbar"><span>REVERIAN <i>/</i> <span id="pos">01 / {photos.length}</span></span><button type="button" class="sound-toggle" aria-label="播放音乐"><span aria-hidden="true">♪</span></button><PhotoDownload/><button class="close tree-return" aria-label="关闭照片并回到树上">回到树上 <svg><use href="#closeIcon"/></svg></button></div>
 <div class="print-wrap" tabindex="0"><div class="print-front"><span id="large-slot"></span></div></div>
 <div class="viewer-tools"><button class="round prev" aria-label="上一张"><svg><use href="#chev"/></svg></button><button id="choose"><svg><use href="#grid"/></svg>自由选片</button><button class="round next" aria-label="下一张"><svg><use href="#chev"/></svg></button></div></div></dialog>
-<dialog id="indexDialog" class="index-dialog" aria-labelledby="indexTitle"><div class="dialogbar"><span>REVERIAN <i>/</i> CONTACT SHEET</span><button class="close round" aria-label="关闭索引"><svg><use href="#closeIcon"/></svg></button></div><h2 id="indexTitle">照片索引 <em>{photos.length}</em></h2><div id="gallery"></div><button class="pick" id="pick"><svg><use href="#spark"/></svg>替我挑一张</button></dialog>
 
 </main>
 <script is:inline id="photos" type="application/json" set:html={photoJSON}></script>

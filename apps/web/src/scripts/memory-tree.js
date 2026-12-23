@@ -1,18 +1,20 @@
 import {bindPhotoDownload} from '../lib/photo-download-control';
 const $ = id => document.getElementById(id);
-const photos = JSON.parse($("photos").textContent);
+const editions = JSON.parse($("photos").textContent);
+let {photos, palette:particleColors} = editions[0];
+const shell = document.querySelector(".shell");
+shell.style.setProperty("--lake-image","url("+editions[0].lake+")");
 const large = document.createElement("img");
 large.id = "large";
 large.decoding = "async";
 $("large-slot").replaceWith(large);
-const viewer=$("viewer"), indexDialog=$("indexDialog"), paper=viewer.querySelector(".print-wrap");
+const viewer=$("viewer"), paper=viewer.querySelector(".print-wrap");
 const setDownload=bindPhotoDownload(viewer);
 const pad=number=>String(number).padStart(2,"0");
 const motionAllowed=()=>!matchMedia("(prefers-reduced-motion: reduce)").matches;
-const viewed=new Set();
 let scene, selected=0, desired=0, revision=0, movement=null, leaving=false;
 function fillPhoto(i) {
-  selected=i;desired=i;viewed.add(i);
+  selected=i;desired=i;
   const p=photos[i];
   $("pos").textContent=pad(i+1)+" / "+photos.length;
   const image=$("large"),thumbnail=$("film").children[i].querySelector("img");
@@ -70,31 +72,35 @@ async function leaveViewer(free=false) {
   if(!free)scene.gather();
   $("tree").focus({preventScroll:true});
 }
-function requestPhoto(i) {
-  if(indexDialog.open)indexDialog.close();
-  scene.browse(i);
+const film=$("film"), indexButton=$("indexOpen");
+let idleTimer;
+function wake(){
+  shell.classList.remove("idle");
+  clearTimeout(idleTimer);
+  if(film.inert && !viewer.open)idleTimer=setTimeout(()=>shell.classList.add("idle"),3500);
 }
+for(const name of ["pointermove","pointerdown","keydown","focusin"])window.addEventListener(name,wake,{passive:true});
+viewer.addEventListener("close",wake);
+function showFilm(open){
+  film.inert=!open;
+  shell.classList.toggle("film-open",open);
+  indexButton.setAttribute("aria-expanded",String(open));
+  wake();
+}
+indexButton.onclick=()=>{scene.cancelPending();showFilm(film.inert);};
+window.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!film.inert){showFilm(false);indexButton.focus();}
+});
 photos.forEach((p,i)=>{
-  for(const parent of [$("film"),$("gallery")]){
-    const item=document.createElement("button");item.className="frame";item.type="button";
-    item.setAttribute("aria-label","REVERIAN "+pad(i+1));
-    const img=new Image();img.decoding="async";img.fetchPriority="low";img.src=p.src;img.alt="";
-    const label=document.createElement("small");label.textContent=pad(i+1);
-    item.append(img,label);item.onclick=()=>requestPhoto(i);parent.append(item);
-  }
+  const item=document.createElement("button");item.className="frame";item.type="button";
+  item.setAttribute("aria-label","REVERIAN "+pad(i+1));
+  const img=new Image();img.decoding="async";img.fetchPriority="low";img.src=p.src;img.alt="";
+  const label=document.createElement("small");label.textContent=pad(i+1);
+  item.append(img,label);
+  item.onclick=()=>{showFilm(false);scene.browse(i);};
+  film.append(item);
 });
-$("pick").onclick=()=>{
-  if(viewed.size===photos.length)viewed.clear();
-  const pool=photos.map((p,i)=>i).filter(i=>!viewed.has(i));
-  requestPhoto(pool[Math.floor(Math.random()*pool.length)]);
-};
-$("indexOpen").onclick=()=>{scene.cancelPending();indexDialog.showModal();};
-indexDialog.querySelector(".close").onclick=()=>indexDialog.close();
-indexDialog.addEventListener("click",e=>{
-  if(e.target!==indexDialog)return;
-  const r=indexDialog.getBoundingClientRect();
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)indexDialog.close();
-});
+wake();
 viewer.querySelector(".close").onclick=()=>leaveViewer();
 viewer.addEventListener("cancel",e=>{e.preventDefault();leaveViewer();});
 viewer.addEventListener("click",e=>{if(e.target===viewer||e.target===viewer.querySelector(".viewer-layout"))leaveViewer();});
@@ -176,7 +182,6 @@ const soundtrack = (() => {
   return {setScenePaused};
 })();
 
-const particleColors = ["#19874e","#4deb8c","#ffbe67","#ffe8b4","#ff527c","#15975e","#84bdff","#b7ffcd"];
 function makeParticleAtlas() {
   const tile=64, atlas=document.createElement("canvas");
   atlas.width=tile*8; atlas.height=tile*6;
@@ -221,7 +226,7 @@ function makeParticleAtlas() {
   return atlas;
 }
 function createParticleRenderer(canvas) {
-  const atlas=makeParticleAtlas();
+  let atlas=makeParticleAtlas();
   let gl;
   try {gl=canvas.getContext("webgl",{alpha:true,antialias:false,depth:false,premultipliedAlpha:true,powerPreference:"high-performance"});} catch {}
   const stride=6;
@@ -246,7 +251,7 @@ function createParticleRenderer(canvas) {
       for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);
       const us=gl.getUniformLocation(program,"uSize"),ur=gl.getUniformLocation(program,"uRatio");
       gl.enable(gl.BLEND);gl.clearColor(0,0,0,0);
-      return {canvas, accelerated:true, render(points,n,lines,l,w,h,ratio){
+      return {canvas, accelerated:true, recolor(){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,makeParticleAtlas());}, render(points,n,lines,l,w,h,ratio){
         gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(us,w,h);gl.uniform1f(ur,ratio);gl.clear(gl.COLOR_BUFFER_BIT);
         gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
         if(l){gl.bufferData(gl.ARRAY_BUFFER,lines.subarray(0,l*stride),gl.DYNAMIC_DRAW);gl.drawArrays(gl.LINES,0,l);}
@@ -257,7 +262,7 @@ function createParticleRenderer(canvas) {
     }
   }
   const g=canvas.getContext("2d");
-  return {canvas,accelerated:false,render(points,n,lines,l,w,h,ratio){
+  return {canvas,accelerated:false,recolor(){atlas=makeParticleAtlas();},render(points,n,lines,l,w,h,ratio){
     g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,w,h);g.globalCompositeOperation="lighter";
     g.lineWidth=.85;
     for(let k=0;k<l*stride;k+=stride*2){
@@ -284,11 +289,11 @@ function createWinterSky(canvas) {
   const noise = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const shells = [
     { x:.82, mobileX:.83, y:.20, delay:0, scale:.95, tint:0 },
-    { x:.40, mobileX:.18, y:.27, delay:.84, scale:.69, tint:1 },
-    { x:.91, mobileX:.75, y:.33, delay:3.6, scale:.57, tint:1 },
-    { x:.72, mobileX:.31, y:.16, delay:5.35, scale:.81, tint:0 },
+    { x:.17, mobileX:.18, y:.27, delay:6.2, scale:.69, tint:1 },
+    { x:.91, mobileX:.75, y:.33, delay:13, scale:.57, tint:1 },
+    { x:.25, mobileX:.21, y:.16, delay:20, scale:.81, tint:0 },
   ];
-  const palettes = [["255,216,154","250,187,121","255,235,202"],["180,207,255","246,210,173","227,224,255"]];
+  const palettes = [["255,216,154","250,187,121","255,235,202"],["255,228,186","246,210,173","255,244,215"]];
   for (const shell of shells) {
     shell.embers = Array.from({length:142}, (_, i) => {
       const angle = tau * (i * .618033989 + noise() * .003);
@@ -309,7 +314,7 @@ function createWinterSky(canvas) {
     for (const shell of shells) {
       const elapsed=s.time-s.impactTime-.05-shell.delay;
       if(elapsed<0)continue;
-      const age=elapsed%10.6,flight=.62;
+      const age=elapsed%27,flight=.62;
       if(age>3.85)continue;
       const x=s.w*(s.small?shell.mobileX:shell.x),y=top+(s.h-top)*shell.y;
       const radius=Math.min(s.treeH*(s.small?.17:.20),s.w*.13)*shell.scale;
@@ -419,10 +424,10 @@ function createWinterSky(canvas) {
   const random=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
   const between=(a,b)=>mix(a,b,random());
   const pick=arr=>arr[Math.floor(random()*arr.length)];
-  const snowColors=[0,1,1,2,3,4,5,6,7,7,7];
-  const branchColors=[0,0,0,0,1,1,1,1,2,4,5,5,5,6,7,7,7];
-  const shapeColors=[1,2,2,3,4,4,6,6,7];
-  const waveSparkColors=[7,1,7,2,7,4,1,7,6];
+  const snowColors=[2,3,3,6];
+  const branchColors=[0,0,0,1,1,5,5,5,7];
+  const shapeColors=[2,2,3,3,4,6,6,2,3,5];
+  const waveSparkColors=[7,1,7,2,3,6,1,7,6];
   const stars=[], cards=[], hits=[];
   const compact=matchMedia("(max-width:700px)").matches;
   const density=(renderer.accelerated?1:.60)*(compact?.69:1);
@@ -481,7 +486,7 @@ function createWinterSky(canvas) {
     const t=between(.023,1), strand=i%5===0?1:0;
     const a=t*TAU*(strand?3.12:4.12)+(strand?1.82:-.48)+between(-.10,.10);
     const y=t+.014*sin(a+1)+between(-.006,.006);
-    const clr=strand?pick([0,1,5,6,7]):pick([1,1,2,2,3,4,7,7]);
+    const clr=strand?pick([0,1,5,6,7]):pick([2,2,2,3,3,6]);
     add("garland",y,a,treeRadius(t)*between(.972,1.045),clr,i%14===0?1:0,between(1.7,4.5));
   }
   for(let i=0;i<Math.round(560*density);i++){
@@ -518,16 +523,20 @@ function createWinterSky(canvas) {
     p.img=$("film").children[i].querySelector("img");p.card=null;
     const ready=()=>{
       const c=document.createElement("canvas");c.width=208;c.height=166;const g=c.getContext("2d");
-      g.fillStyle="#e8d8c0";g.fillRect(0,0,208,166);g.fillStyle="#ffeaca";g.fillRect(0,0,208,2);
+      g.fillStyle="#fff8e8";g.fillRect(0,0,208,166);g.fillStyle="#fffdf7";g.fillRect(0,0,208,2);
+      g.fillStyle="#71533118";
+      for(let dot=0;dot<2300;dot++)g.fillRect(Math.random()*208,Math.random()*166,1,1);
       const sw=p.img.naturalWidth,sh=p.img.naturalHeight,sc=max(194/sw,137/sh);
       g.drawImage(p.img,(sw-194/sc)/2,(sh-137/sc)/2,194/sc,137/sc,7,7,194,137);
       g.fillStyle="#534b40";g.font=cardFont;g.fillText("REVERIAN",8,158);g.textAlign="right";g.fillText(pad(i+1),200,158);p.card=c;
       dirty=true;
     };
-    if(p.img.complete&&p.img.naturalWidth)queueMicrotask(ready);else p.img.addEventListener("load",ready,{once:true});
+    p.img.addEventListener("load",ready);
+    if(p.img.complete&&p.img.naturalWidth)queueMicrotask(ready);
     cards.push(p);
   }
   const vertices=new Float32Array(stars.length*6), trails=new Float32Array(stars.length*12);
+  let signatureY=0,greetingSize=0;
   let w=1,h=1,ratio=1,treeH=1,homeX=0,homeY=0,cloudX=0,cloudY=0,galaxyW=1,galaxyH=1;
   let time=reduced.matches?lightingDuration:0,angle=-.08,drift=0,playing=!reduced.matches,dirty=true,visible=true,last=0,lastPaint=0;
   let spread=0,startSpread=0,target=0,morphTime=0,morphDuration=0;
@@ -652,14 +661,14 @@ function createWinterSky(canvas) {
     const formed=smooth(clamp((age-.10)/1.03,0,1));
     if(!formed)return;
     const charge=max(0,1-abs(waveAge+.10)/.38);
-    const r=treeH*(.051+.004*cos(time*2.8)+.046*charge)*(1-k*.55)*(.55+.45*formed);
+    const r=treeH*(.051+.004*cos(time*1.12)+.046*charge)*(1-k*.55)*(.55+.45*formed);
     ink.save();ink.globalCompositeOperation="lighter";
     ink.globalAlpha=(1-.76*k)*formed;
-    glow(ink,x,y,r*1.8,[[0,"#fffde9"],[.08,"#fff8d9ed"],[.23,"#e7ffb394"],[.47,"#98f9a430"],[1,"#8ae2a400"]]);
+    glow(ink,x,y,r*1.8,[[0,"#fffde9"],[.08,"#fff8d9ed"],[.23,"#ffcf8094"],[.47,"#ffba6230"],[1,"#ffbc6500"]]);
     ink.translate(x,y);ink.rotate(.10);
     for(let j=0;j<8;j++){
       const len=(j%2?.32:j%4===0?1.18:.94)*r;
-      const grad=ink.createLinearGradient(0,0,0,-len);grad.addColorStop(0,"#ffffda");grad.addColorStop(.32,"#f4ffd2ae");grad.addColorStop(1,"#b9ffac00");
+      const grad=ink.createLinearGradient(0,0,0,-len);grad.addColorStop(0,"#ffffda");grad.addColorStop(.32,"#ffe3a3ae");grad.addColorStop(1,"#ffcf7800");
       ink.fillStyle=grad;ink.beginPath();ink.moveTo(-r*.075,0);ink.lineTo(0,-len);ink.lineTo(r*.075,0);ink.fill();ink.rotate(PI/4);
     }
     ink.rotate(-.10);ink.globalCompositeOperation="source-over";
@@ -741,15 +750,19 @@ function createWinterSky(canvas) {
   }
   function drawCards(){
     hits.length=0;
+    if(nextEdition||regrouping&&spread>.55)return;
     for(const p of cards){
       const v=place(p),front=v.z/max(.045,treeRadius(p.t));
       const reveal=arrival===1?1:smooth(clamp((waveLevel-p.t)/.20,0,1));
-      const opacity=mix(smooth(clamp((front+.19)/.51,0,1)),1,v.k)*reveal;
+      const opacity=mix(smooth(clamp((front+.19)/.51,0,1)),1,v.k)*reveal*(regrouping?max(0,1-spread/.55):1);
       if(!p.card||opacity<.065)continue;
       const base=mix(treeH*(.056+.023*p.t),min(treeH*.135,w*.17),v.k)*v.scale;
       const width=base*mix(.83+.17*min(1,abs(front)),1,v.k),height=base*.8;
       const px=mix(v.x,clamp(v.x,width*.55+6,w-width*.55-6),v.k);
-      const py=mix(v.y,clamp(v.y,height*.6+10,h-height*.6-61),v.k);
+      // Reserve the foot of the tree for the greeting, including while tilted.
+      const low=homeY+treeH*.15;
+      const treeY=min(v.y-max(0,v.y-low)*.32,signatureY-greetingSize*.65-24-height*.6);
+      const py=mix(treeY,clamp(v.y,height*.6+10,h-height*.6-74),v.k);
       hits.push({i:p.i,x:px,y:py,w:width,h:height,z:v.z,a:opacity,
         rotation:p.tilt+sin(time*.48+p.phase)*(.035+v.k*.12)+sin(v.k*PI)*p.spin*.72,card:p.card});
     }
@@ -764,6 +777,26 @@ function createWinterSky(canvas) {
       ink.shadowBlur=0;ink.strokeStyle=focused?"#ffdea6":"#ffe6ae96";ink.lineWidth=.8;ink.strokeRect(-p.w/2,-p.h/2,p.w,p.h);
       ink.restore();
     }
+  }
+  // Mirror the live particle field in shallow, drifting bands below the shoreline.
+  const reflection=document.createElement("canvas");
+  reflection.width=192;reflection.height=80;
+  const water=reflection.getContext("2d");
+  function drawLake(){
+    if(spread>=1||waveLevel<.65)return;
+    const edge=homeY+treeH*.51, depth=min(treeH*.36,h-edge);
+    if(depth<1)return;
+    water.clearRect(0,0,192,80);
+    water.drawImage(renderer.canvas,(homeX-treeH*.5)*ratio,(edge-treeH)*ratio,treeH*ratio,treeH*ratio,0,0,192,80);
+    ink.save();
+    ink.globalCompositeOperation="lighter";
+    for(let y=0;y<depth;y+=2){
+      const f=y/depth;
+      const ripple=sin(y*1.42+time)*3+cos(y*.31-time*.6)*(2+f*8);
+      ink.globalAlpha=.77*(1-spread)*(1-f)**1.2;
+      ink.drawImage(reflection,0,76-f*68,192,4,homeX-treeH*.5+ripple,edge+y,treeH,2.3);
+    }
+    ink.restore();
   }
   function render(resetHistory=false) {
     co=cos(angle);si=sin(angle);tiltCos=cos(tilt);tiltSin=sin(tilt);breath=1+.018*sin(time*.82);
@@ -783,6 +816,7 @@ function createWinterSky(canvas) {
     const shiftX=sway*si,shiftY=sway*(tiltSin*.32+(co-1)*.12+(breath-1)*11);
     greeting.style.translate=shiftX.toFixed(2)+"px "+shiftY.toFixed(2)+"px";
     greeting.style.opacity=String(signature);
+    if(greeting.inert!==(signature<.95))greeting.inert=signature<.95;
     greeting.style.clipPath=signature===1?"none":"inset(-80% "+((1-signature)*103)+"% -90% -8%)";
     let n=0,l=0;
     const sizeUnit=clamp(treeH/480,.63,1.62);
@@ -824,47 +858,75 @@ function createWinterSky(canvas) {
     }
     renderer.render(vertices,n,trails,l,w,h,ratio);
     ink.setTransform(ratio,0,0,ratio,0,0);ink.clearRect(0,0,w,h);
-    drawShockwave();drawCards();topper();
+    drawLake();drawShockwave();drawCards();topper();
     dirty=false;
   }
   function resize(){
     w=stage.clientWidth;h=stage.clientHeight;if(w<2||h<2)return;
-    const small=matchMedia("(max-width:700px)").matches;
+
     ratio=min(devicePixelRatio||1,renderer.accelerated?1.8:1.35);
     for(const c of [canvas,renderer.canvas,$("weather")]){c.width=Math.round(w*ratio);c.height=Math.round(h*ratio);}
-    const topSpace=small?hero.querySelector(".tree-intro").offsetHeight+14:0;
-    // A transiently short stage must still supply a positive radius to Canvas.
-    const room=max(1,h-topSpace-49);
-    treeH=min(room*.80,(small?w*.98:w*.68));homeX=w*(small?.50:.585);
-    homeY=topSpace+(room-treeH)*.49+treeH*.51;
+    treeH=max(1,min(h*.76,w*1.03,(h-102)*.89));
+    homeX=w*.5;
+    homeY=(h-66)*.5+treeH*.008;
     cloudX=w*.50;cloudY=(h-40)*.49;galaxyW=w*.55;galaxyH=(h-45)*.63;
-    greeting.style.left=homeX+"px";greeting.style.top=(homeY+treeH*.425)+"px";
-    greeting.style.fontSize=clamp(treeH*.091,26,59)+"px";
+    greetingSize=clamp(treeH*.084,23,60);
+    signatureY=min(h-98-greetingSize*.6,homeY+treeH*.526);
+    greeting.style.left=homeX+"px";greeting.style.top=signatureY+"px";
+    greeting.style.fontSize=greetingSize+"px";
     render(true);
   }
   function motionLabel(){const b=$("motion"),s=playing?"暂停展览":"继续展览";b.textContent=playing?"Ⅱ":"▷";b.title=s;b.setAttribute("aria-label",s);}
+  let nextEdition=null,regrouping=false;
+  function replaceEdition(){
+    const edition=nextEdition;
+    nextEdition=null;
+    photos=edition.photos;
+    particleColors=edition.palette;
+    renderer.recolor();
+    shell.style.setProperty("--lake-image","url("+edition.lake+")");
+    $("year").textContent=String(edition.year);
+    cards.forEach((card,i)=>{
+      card.card=null;
+      card.img.src=photos[i].src;
+    });
+    regrouping=!reduced.matches;
+    shell.inert=false;
+    setSpread(0);
+    wake();
+  }
+  $("years")?.addEventListener("change",event=>{
+    const edition=editions.find(e=>String(e.year)===event.target.value);
+    if(!edition || nextEdition)return;
+    nextEdition=edition;
+    showFilm(false);
+    shell.inert=true;
+    if(reduced.matches)replaceEdition();
+    else setSpread(1);
+  });
   function setSpread(next){
     const cloud=next===1;
+    if(cloud)regrouping=false;
     if(arrival<1){arrival=1;time=max(time,lightingDuration);}
     if(target!==next){
       startSpread=spread;target=next;morphTime=0;
       morphDuration=reduced.matches?0:(cloud?1.16:1.72)*max(.36,abs(target-spread));
     }
     hero.dataset.phase=cloud?(spread===1?"cloud":"bloom"):(spread===0?"tree":"return");
-    hero.classList.toggle("cloud",cloud);hero.querySelector(".tree-intro").inert=cloud;
+    hero.classList.toggle("cloud",cloud);greeting.inert=cloud;
     $("morph").setAttribute("aria-pressed",String(cloud));$("morph").querySelector("strong").textContent=cloud?"聚回圣诞树":"自由选片";
     hover=-1;$("hoverTag").style.opacity=0;
-    if(!morphDuration){spread=target;hero.dataset.phase=cloud?"cloud":"tree";render(true);}
+    if(!morphDuration){regrouping=false;spread=target;hero.dataset.phase=cloud?"cloud":"tree";render(true);}
     dirty=true;
   }
-  function toggle(){pendingPhoto=null;setSpread(1-target);}
+  function toggle(){showFilm(false);pendingPhoto=null;setSpread(1-target);}
   function frame(i){
     const p=hits.find(card=>card.i===i),r=canvas.getBoundingClientRect();
     if(p)return {x:r.left+p.x,y:r.top+p.y,w:p.w,rotation:p.rotation};
     const v=place(cards[i]);return {x:r.left+v.x,y:r.top+v.y,w:treeH*.10,rotation:0};
   }
   function openPending(){
-    if(pendingPhoto===null||spread<1||arrival<1||indexDialog.open||viewer.open)return;
+    if(pendingPhoto===null||spread<1||arrival<1||viewer.open)return;
     const i=pendingPhoto;pendingPhoto=null;presentPhoto(i,frame(i));
   }
   scene={
@@ -882,7 +944,7 @@ function createWinterSky(canvas) {
   $("morph").onclick=toggle;
   $("motion").onclick=()=>{playing=!playing;drift=0;soundtrack.setScenePaused(!playing);motionLabel();dirty=true;};
   $("replay").onclick=()=>{
-    scene.gather();spread=target=startSpread=morphTime=morphDuration=0;
+    showFilm(false);scene.gather();spread=target=startSpread=morphTime=morphDuration=0;
     arrival=reduced.matches?1:0;time=reduced.matches?lightingDuration:0;
     angle=-.08;tilt=.095;drift=0;holdUntil=0;pointer.strength=pointer.goal=0;
     playing=!reduced.matches;hero.dataset.phase=arrival?"tree":"entry";
@@ -906,6 +968,9 @@ function createWinterSky(canvas) {
     hoverAt(null);pointer.goal=0;scene.browse(p.i);
   }
   canvas.addEventListener("pointerdown",e=>{
+    const dismiss=!film.inert||shell.classList.contains("idle")&&e.pointerType==="touch";
+    showFilm(false);
+    if(dismiss)return;
     if(pointerId!==null||e.button!==0)return;
     pointerId=e.pointerId;[xDown,yDown]=point(e);xLast=xDown;yLast=yDown;drag=false;drift=0;
     pointer.x=xDown;pointer.y=yDown;pointer.goal=1;canvas.setPointerCapture(pointerId);holdUntil=time+1;
@@ -940,24 +1005,25 @@ function createWinterSky(canvas) {
     if(e.key==="Enter"){e.preventDefault();scene.browse(0);}
   });
   document.addEventListener("keydown",e=>{
-    if(e.code!=="Space"||e.repeat||viewer.open||indexDialog.open||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(nextEdition||e.code!=="Space"||e.repeat||viewer.open||e.altKey||e.ctrlKey||e.metaKey)return;
     if(e.target.closest(".site-header,button,a,input,textarea,select")&&e.target!==$("morph"))return;
     e.preventDefault();toggle();
   });
-  reduced.addEventListener("change",()=>{playing=!reduced.matches;if(reduced.matches){arrival=1;spread=target;morphDuration=0;hero.dataset.phase=viewer.open?"photo":target?"cloud":"tree";}dirty=true;motionLabel();});
+  reduced.addEventListener("change",()=>{playing=!reduced.matches;if(reduced.matches){if(nextEdition)replaceEdition();arrival=1;spread=target;morphDuration=0;hero.dataset.phase=viewer.open?"photo":target?"cloud":"tree";}dirty=true;motionLabel();});
   function animate(now){
     requestAnimationFrame(animate);
-    if(document.hidden||!visible||indexDialog.open){last=now;return;}
+    if(document.hidden||!visible){last=now;return;}
     const cadence=viewer.open?85:renderer.accelerated?16:31;
     if(now-lastPaint<cadence)return;
     const dt=min((now-(last||now))/1000,.12);last=now;lastPaint=now;
     let changing=false;
-    if(arrival<1&&playing){arrival=min(1,arrival+dt/lightingDuration);changing=true;if(arrival===1&&target===0)hero.dataset.phase="tree";}
+    const step=arrival<1?dt*2.1:dt;
+    if(arrival<1&&playing){arrival=min(1,arrival+step/lightingDuration);changing=true;if(arrival===1&&target===0)hero.dataset.phase="tree";}
     if(morphDuration>0){
       morphTime+=dt;const f=min(1,morphTime/morphDuration);spread=mix(startSpread,target,smooth(f));changing=true;
-      if(f===1){morphDuration=0;spread=target;hero.dataset.phase=target?"cloud":"tree";}
+      if(f===1){morphDuration=0;spread=target;hero.dataset.phase=target?"cloud":"tree";if(nextEdition)replaceEdition();else regrouping=false;}
     }
-    if(playing){time+=dt*(viewer.open?.42:1);if(pointerId===null&&hover<0&&time>holdUntil)angle+=dt*mix(.09,.045,spread);}
+    if(playing){time+=step*(viewer.open?.42:1);if(pointerId===null&&hover<0&&time>holdUntil)angle+=dt*mix(.09,.045,spread);}
     if(pointerId===null&&abs(drift)>.0002){angle+=drift*dt*43;drift*=Math.exp(-dt*7);changing=true;}
     if(abs(pointer.goal-pointer.strength)>.005){pointer.strength=mix(pointer.strength,pointer.goal,min(1,dt*9));changing=true;}
     if(playing||changing||dirty)render();
