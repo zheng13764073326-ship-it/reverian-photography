@@ -73,6 +73,17 @@ const introduction=settings.introduction||firstParagraph?.children.map(span=>spa
   @media(hover:hover){.about-btn:hover .elastic-button-face{background-color:var(--elastic-face-bg,var(--action-hover))}}
   .quiz-fallback{display:block;margin-top:16px;color:#237489;font-size:16px}
   .without-portrait{grid-template-columns:1fr;max-width:700px}
+  @media(min-width:801px){
+    /* Place the eyebrow just below the fixed navigation on anchor jumps. */
+    .home-about{scroll-margin-top:-40px}
+  }
+  @media(min-width:801px) and (max-height:820px){
+    .home-about{--about-gap:clamp(10px,calc(20vh - 140px),24px)}
+    .about-rule{margin-bottom:calc(var(--about-gap) + 8px)}
+    .about-note h2{margin-bottom:var(--about-gap)}
+    .about-lead{margin-bottom:calc(var(--about-gap) * .75)}
+    .about-btn,.about-note :global(#contact){margin-top:var(--about-gap)}
+  }
   @media(max-width:760px){
     .about-spread{grid-template-columns:1fr;gap:26px}
     .about-note{padding:0}
