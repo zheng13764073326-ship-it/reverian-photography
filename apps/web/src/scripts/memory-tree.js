@@ -19,10 +19,12 @@ function fillPhoto(i) {
   $("pos").textContent=pad(i+1)+" / "+photos.length;
   const image=$("large"),thumbnail=$("film").children[i].querySelector("img");
   image.width=p.w;image.height=p.h;image.alt="REVERIAN "+pad(i+1);
+  // Keep the preview and decoded print in the same box, even on a cold cache.
+  image.style.aspectRatio=p.w+" / "+p.h;
   if(thumbnail.complete&&thumbnail.naturalWidth){
     image.src=thumbnail.currentSrc;
-    const full=new Image();full.src=p.full;
-    void full.decode().then(()=>{if(selected===i&&viewer.open)image.src=full.src;}).catch(()=>{});
+    const full=new Image();full.fetchPriority="high";full.src=p.full;
+    void full.decode().then(()=>{if(photos[selected]===p&&viewer.open)image.src=full.src;}).catch(()=>{});
   }else image.src=p.full;
   setDownload(p.full,p.downloadCode);
   paper.scrollTop=0;viewer.scrollTop=0;
@@ -46,11 +48,10 @@ function foldedFrame(origin) {
   return {transform:"perspective(1000px) translate("+dx+"px,"+dy+"px) rotateZ("+(origin.rotation||0)+"rad) rotateY(-45deg) scale("+scale+")",clipPath:"inset(7% 13% 10% 13%)",opacity:.9};
 }
 const unfolded={transform:"perspective(1000px) translate(0,0) rotateZ(0) rotateY(0) scale(1)",clipPath:"inset(0%)",opacity:1};
-function presentPhoto(i,origin) {
+function presentPhoto(i) {
   interrupt();leaving=false;fillPhoto(i);
   viewer.classList.remove("returning");if(!viewer.open)viewer.showModal();
   scene.markFocused(i);viewer.querySelector(".close").focus({preventScroll:true});
-  animatePaper([foldedFrame(origin),unfolded],820,"cubic-bezier(.18,.65,.23,1)");
 }
 async function switchPhoto(step) {
   if(leaving||!viewer.open)return;
@@ -69,7 +70,7 @@ async function leaveViewer(free=false) {
   await animatePaper([unfolded,foldedFrame(scene.frame(selected))],540,"cubic-bezier(.43,.02,.68,.5)");
   if(token!==revision)return;
   viewer.close();scene.markFocused(null);leaving=false;
-  if(!free)scene.gather();
+  if(free)scene.expand();else scene.gather();
   $("tree").focus({preventScroll:true});
 }
 const film=$("film"), indexButton=$("indexOpen");
@@ -87,7 +88,7 @@ function showFilm(open){
   indexButton.setAttribute("aria-expanded",String(open));
   wake();
 }
-indexButton.onclick=()=>{scene.cancelPending();showFilm(film.inert);};
+indexButton.onclick=()=>{showFilm(film.inert);};
 window.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&!film.inert){showFilm(false);indexButton.focus();}
 });
@@ -540,7 +541,7 @@ function createWinterSky(canvas) {
   let w=1,h=1,ratio=1,treeH=1,homeX=0,homeY=0,cloudX=0,cloudY=0,galaxyW=1,galaxyH=1;
   let time=reduced.matches?lightingDuration:0,angle=-.08,drift=0,playing=!reduced.matches,dirty=true,visible=true,last=0,lastPaint=0;
   let spread=0,startSpread=0,target=0,morphTime=0,morphDuration=0;
-  let arrival=reduced.matches?1:0, pendingPhoto=null, focusedPhoto=null, breath=1;
+  let arrival=reduced.matches?1:0, focusedPhoto=null, breath=1;
   hero.dataset.phase=arrival<1?"entry":"tree";
   let pointerId=null,drag=false,xDown=0,yDown=0,xLast=0,yLast=0,hover=-1,tilt=.095,tiltCos=1,tiltSin=.095;
   const pointer={x:0,y:0,strength:0,goal:0};
@@ -634,11 +635,9 @@ function createWinterSky(canvas) {
       const pull=smooth(clamp((progress-.11*seed)/.87,0,1));
       const theta=TAU*(lane/3+seed*.29+progress*(1+.2*lane));
       const radius=treeH*(.115+.115*scatter)*(1-pull);
-      // The orbital trails settle along all ten edges of the five-point star.
-      const edge=i%10,a=edge*PI/5-PI/2,b=a+PI/5;
-      const outer=treeH*.029,r1=outer*(edge%2?.43:1),r2=outer*(edge%2?1:.43);
-      const dx=mix(r1*cos(a),r2*cos(b),seed)*pull;
-      const dy=mix(r1*sin(a),r2*sin(b),seed)*pull;
+      // Let the last few sparks settle into the light source.
+      const core=treeH*.009*scatter*pull;
+      const dx=core*cos(i*2.4),dy=core*sin(i*2.4);
       const orbitY=treeH*.065*(1-pull),flatten=.26+lane*.07;
       const px=x+dx+radius*cos(theta),py=y+dy+orbitY+radius*sin(theta)*flatten;
       const tail=.26*(1-pull);
@@ -661,27 +660,26 @@ function createWinterSky(canvas) {
     const formed=smooth(clamp((age-.10)/1.03,0,1));
     if(!formed)return;
     const charge=max(0,1-abs(waveAge+.10)/.38);
-    const r=treeH*(.051+.004*cos(time*1.12)+.046*charge)*(1-k*.55)*(.55+.45*formed);
-    ink.save();ink.globalCompositeOperation="lighter";
-    ink.globalAlpha=(1-.76*k)*formed;
-    glow(ink,x,y,r*1.8,[[0,"#fffde9"],[.08,"#fff8d9ed"],[.23,"#ffcf8094"],[.47,"#ffba6230"],[1,"#ffbc6500"]]);
-    ink.translate(x,y);ink.rotate(.10);
-    for(let j=0;j<8;j++){
-      const len=(j%2?.32:j%4===0?1.18:.94)*r;
-      const grad=ink.createLinearGradient(0,0,0,-len);grad.addColorStop(0,"#ffffda");grad.addColorStop(.32,"#ffe3a3ae");grad.addColorStop(1,"#ffcf7800");
-      ink.fillStyle=grad;ink.beginPath();ink.moveTo(-r*.075,0);ink.lineTo(0,-len);ink.lineTo(r*.075,0);ink.fill();ink.rotate(PI/4);
+    const pulse=.5+.5*cos(time*.92);
+    const r=treeH*(.049+.005*pulse+.021*charge)*(1-k*.55)*formed;
+    const light=(1-.85*k)*formed;
+    ink.save();
+    ink.globalCompositeOperation="lighter";
+    ink.translate(x,y);
+    ink.globalAlpha=light*(.76+.18*pulse);
+    glow(ink,0,0,r*2.2,[[0,"#ffdfaedd"],[.12,"#ffbd637d"],[.37,"#ffae4229"],[1,"#ff9d3200"]]);
+    // Thin diffraction rays fall away from the centre at different lengths.
+    ink.rotate(-.14);
+    for(const [length,width,alpha] of [[1.42,.042,.94],[.62,.021,.48],[1.04,.035,.82],[.68,.022,.52]]){
+      ink.save();
+      ink.scale(width,length);
+      ink.globalAlpha=light*alpha;
+      glow(ink,0,0,r,[[0,"#fffcec"],[.26,"#fff1c3cc"],[.63,"#ffcb8180"],[1,"#ffb45500"]]);
+      ink.restore();
+      ink.rotate(PI/4);
     }
-    ink.rotate(-.10);ink.globalCompositeOperation="source-over";
-    const starR=treeH*.029*(1-.65*k)*formed;
-    ink.beginPath();
-    for(let j=0;j<10;j++){
-      const a=-PI/2+j*PI/5,rad=starR*(j%2?.43:1);
-      if(!j)ink.moveTo(cos(a)*rad,sin(a)*rad);else ink.lineTo(cos(a)*rad,sin(a)*rad);
-    }
-    ink.closePath();
-    const gold=ink.createLinearGradient(-starR,starR,starR,-starR);
-    gold.addColorStop(0,"#e5b66f");gold.addColorStop(.50,"#fff8cd");gold.addColorStop(1,"#fffdef");
-    ink.fillStyle=gold;ink.fill();ink.strokeStyle="#fff5c9";ink.lineWidth=.9;ink.stroke();
+    ink.globalAlpha=light;
+    glow(ink,0,0,r*.48,[[0,"#ffffff"],[.17,"#fffde5"],[.38,"#ffe5a5b0"],[1,"#ffbb5b00"]]);
     ink.restore();
   }
   function waveRim(level,a,offset=0){
@@ -919,27 +917,18 @@ function createWinterSky(canvas) {
     if(!morphDuration){regrouping=false;spread=target;hero.dataset.phase=cloud?"cloud":"tree";render(true);}
     dirty=true;
   }
-  function toggle(){showFilm(false);pendingPhoto=null;setSpread(1-target);}
+  function toggle(){showFilm(false);setSpread(1-target);}
   function frame(i){
     const p=hits.find(card=>card.i===i),r=canvas.getBoundingClientRect();
     if(p)return {x:r.left+p.x,y:r.top+p.y,w:p.w,rotation:p.rotation};
     const v=place(cards[i]);return {x:r.left+v.x,y:r.top+v.y,w:treeH*.10,rotation:0};
   }
-  function openPending(){
-    if(pendingPhoto===null||spread<1||arrival<1||viewer.open)return;
-    const i=pendingPhoto;pendingPhoto=null;presentPhoto(i,frame(i));
-  }
   scene={
     frame,
-    browse(i){
-      pendingPhoto=i;
-      const rect=stage.getBoundingClientRect();
-      if(rect.bottom<80||rect.top>innerHeight-80)stage.scrollIntoView({block:"center",behavior:"instant"});
-      setSpread(1);openPending();
-    },
-    cancelPending(){pendingPhoto=null;},
-    gather(){pendingPhoto=null;setSpread(0);},
-    markFocused(i){focusedPhoto=i;hero.dataset.phase=i===null?"cloud":"photo";dirty=true;render(true);}
+    browse:presentPhoto,
+    expand(){setSpread(1);},
+    gather(){setSpread(0);},
+    markFocused(i){focusedPhoto=i;hero.dataset.phase=i===null?(target?"cloud":"tree"):"photo";dirty=true;render(true);}
   };
   $("morph").onclick=toggle;
   $("motion").onclick=()=>{playing=!playing;drift=0;soundtrack.setScenePaused(!playing);motionLabel();dirty=true;};
@@ -1017,7 +1006,7 @@ function createWinterSky(canvas) {
     if(now-lastPaint<cadence)return;
     const dt=min((now-(last||now))/1000,.12);last=now;lastPaint=now;
     let changing=false;
-    const step=arrival<1?dt*2.1:dt;
+    const step=arrival<1?dt*(lightingDuration/8):dt;
     if(arrival<1&&playing){arrival=min(1,arrival+step/lightingDuration);changing=true;if(arrival===1&&target===0)hero.dataset.phase="tree";}
     if(morphDuration>0){
       morphTime+=dt;const f=min(1,morphTime/morphDuration);spread=mix(startSpread,target,smooth(f));changing=true;
@@ -1027,7 +1016,6 @@ function createWinterSky(canvas) {
     if(pointerId===null&&abs(drift)>.0002){angle+=drift*dt*43;drift*=Math.exp(-dt*7);changing=true;}
     if(abs(pointer.goal-pointer.strength)>.005){pointer.strength=mix(pointer.strength,pointer.goal,min(1,dt*9));changing=true;}
     if(playing||changing||dirty)render();
-    openPending();
   }
   renderer.canvas.addEventListener("webglcontextlost",e=>{
     e.preventDefault();const next=document.createElement("canvas");next.id="field";next.setAttribute("aria-hidden","true");

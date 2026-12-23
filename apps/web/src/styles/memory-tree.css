@@ -41,7 +41,7 @@ dialog{color:var(--paper);max-height:calc(94 * var(--dialog-vh));overscroll-beha
 .viewer.returning .dialogbar,.viewer.returning .viewer-tools{opacity:0;pointer-events:none}.viewer .dialogbar,.viewer .viewer-tools{transition:opacity .20s}
 @media(max-width:700px){.viewer{padding:8px}.viewer-layout{width:min(96vw,530px)}.print-front>img{height:min(43 * var(--dialog-vh),390px)}.viewer-tools{gap:9px}.viewer-tools #choose{padding-inline:11px}}
 @media(max-height:580px) and (min-width:701px){.print-front>img{height:calc(41 * var(--dialog-vh))}.viewer-layout{max-width:750px}.viewer{padding:5px}}
-.print-front>img{height:auto;width:auto;max-width:100%;max-height:min(70 * var(--dialog-vh),780px);margin-inline:auto;background:transparent}
+.print-front>img{height:auto;width:100%;max-height:min(70 * var(--dialog-vh),780px);margin-inline:auto;background:transparent}
 @media(max-width:700px){.print-front>img{max-height:calc(65 * var(--dialog-vh))}}
 @media(max-height:580px) and (min-width:701px){.print-front>img{max-height:calc(55 * var(--dialog-vh))}}
 
