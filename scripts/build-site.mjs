@@ -45,6 +45,8 @@ const {optimizeHome}=await import('./optimize-home.mjs');
 await optimizeHome({dist:resolve(root,'apps/web/dist')});
 const {optimizeAlbums}=await import('./optimize-albums.mjs');
 await optimizeAlbums({dist:resolve(root,'apps/web/dist')});
+const {optimizePages}=await import('./optimize-pages.mjs');
+await optimizePages({dist:resolve(root,'apps/web/dist')});
 await buildLanguages(resolve(root,'apps/web/dist'));
 const checked = spawnSync(
   process.execPath,

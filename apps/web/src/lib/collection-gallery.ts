@@ -1,6 +1,8 @@
 import {bindPhotoDownload} from './photo-download-control';
 import {selectFrames, selectWildFrames} from './collections';
 import {resetImageRecovery} from './image-loading';
+import {DecodedPhotos} from './decoded-photos';
+import {isConstrainedNetwork, isDataSaver} from './page-prefetch';
 
 export function setupCollectionGallery(root: HTMLElement) {
   const wild = root.dataset.collection === 'wild';
@@ -25,8 +27,9 @@ export function setupCollectionGallery(root: HTMLElement) {
   const counter = root.querySelector<HTMLElement>('[data-preview-count]')!;
   const previous = root.querySelector<HTMLButtonElement>('[data-preview-prev]')!;
   const next = root.querySelector<HTMLButtonElement>('[data-preview-next]')!;
-  let category = 'all', current = 0;
+  let category = 'all', current = 0, viewToken = 0;
   let visible = frames, returnFocus: HTMLElement | null = null, previousOverflow = '';
+  const decoded = new DecodedPhotos(6);
 
   function update() {
     const chapterView = wild && category === 'living-portraits';
@@ -87,7 +90,29 @@ export function setupCollectionGallery(root: HTMLElement) {
     stage.style.width = `${width}px`;
     stage.style.height = `${width / ratio}px`;
   }
-  function present() {
+  function preferredViewerSrc(frame: HTMLElement, source: HTMLImageElement): string {
+    const medium = source.src;
+    const full = frame.dataset.full;
+    if (!full || full === medium) return medium;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const maxNeeded = Math.max(window.innerWidth, window.innerHeight) * dpr;
+    if (isConstrainedNetwork() || maxNeeded <= 1280) return medium;
+    return full;
+  }
+
+  function warmNext(direction: number) {
+    if (document.hidden || isDataSaver() || visible.length < 2) return;
+    const nextIndex = current + direction;
+    if (nextIndex < 0 || nextIndex >= visible.length) return;
+    const nextFrame = visible[nextIndex].element;
+    const nextSource = nextFrame.querySelector<HTMLImageElement>('.collection-image');
+    if (!nextSource) return;
+    const nextUrl = preferredViewerSrc(nextFrame, nextSource);
+    if (!decoded.peek(nextUrl)) void decoded.load(nextUrl, 'low').catch(() => {});
+  }
+
+  function present(direction = 1) {
+    const token = ++viewToken;
     const frame = visible[current].element;
     clearPreview();
     const placeholder = frame.querySelector<HTMLElement>('.frame-placeholder');
@@ -95,17 +120,30 @@ export function setupCollectionGallery(root: HTMLElement) {
     const source = frame.querySelector<HTMLImageElement>('.collection-image');
     setDownload(source ? frame.dataset.full || source.currentSrc || source.src : undefined, frame.dataset.downloadCode);
     if (source) {
+      const targetUrl = preferredViewerSrc(frame, source);
+      const cachedThumb = source.complete && source.naturalWidth ? (source.currentSrc || source.src) : source.src;
+      const readyFull = decoded.peek(targetUrl);
       const image = source.cloneNode(true) as HTMLImageElement;
       image.loading = 'eager';
-      if (frame.dataset.full) {
-        image.removeAttribute('srcset');
-        image.removeAttribute('sizes');
-        image.src = frame.dataset.full;
-        image.dataset.fallbackSrc = source.src;
-      }
+      image.decoding = 'async';
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
+      // Show already-decoded target or cached grid thumbnail immediately (0ms, no blank flash).
+      image.src = readyFull?.src || cachedThumb;
+      image.dataset.fallbackSrc = source.src;
       image.removeAttribute('data-image-state');
       image.setAttribute('aria-hidden', 'true');
       stage.append(image);
+      if (readyFull || image.src === targetUrl) {
+        warmNext(direction);
+      } else {
+        void decoded.load(targetUrl, 'high').then(loaded => {
+          if (!dialog.open || token !== viewToken) return;
+          if (image.src !== loaded.src) image.src = loaded.src;
+          decoded.cancelPendingExcept(targetUrl);
+          warmNext(direction);
+        }).catch(() => {});
+      }
     }
     title.textContent = frame.dataset.title!;
     title.hidden = wild && frame.dataset.category === 'living-portraits';
@@ -122,18 +160,28 @@ export function setupCollectionGallery(root: HTMLElement) {
     next.disabled = current === visible.length - 1;
     sizePreview();
   }
-  frames.forEach(frame => frame.element.querySelector<HTMLButtonElement>('button')!.addEventListener('click', event => {
-    current = visible.indexOf(frame);
-    if (current < 0) return;
-    returnFocus = event.currentTarget as HTMLElement;
-    previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    dialog.showModal();
-    present();
-  }));
+  frames.forEach(frame => {
+    const button = frame.element.querySelector<HTMLButtonElement>('button')!;
+    button.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || isDataSaver()) return;
+      const source = frame.element.querySelector<HTMLImageElement>('.collection-image');
+      if (!source) return;
+      const targetUrl = preferredViewerSrc(frame.element, source);
+      if (!decoded.peek(targetUrl)) void decoded.load(targetUrl, 'high').catch(() => {});
+    }, {passive: true});
+    button.addEventListener('click', event => {
+      current = visible.indexOf(frame);
+      if (current < 0) return;
+      returnFocus = event.currentTarget as HTMLElement;
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      dialog.showModal();
+      present(1);
+    });
+  });
   root.querySelector('[data-preview-close]')!.addEventListener('click', () => dialog.close());
-  previous.addEventListener('click', () => {if (current > 0) {current--; present();}});
-  next.addEventListener('click', () => {if (current < visible.length - 1) {current++; present();}});
+  previous.addEventListener('click', () => {if (current > 0) {current--; present(-1);}});
+  next.addEventListener('click', () => {if (current < visible.length - 1) {current++; present(1);}});
   dialog.addEventListener('keydown', event => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
@@ -163,6 +211,8 @@ export function setupCollectionGallery(root: HTMLElement) {
   dialog.addEventListener('pointerdown', event => {backdropDown = isBackdrop(event);});
   dialog.addEventListener('click', event => {if (backdropDown && isBackdrop(event)) dialog.close(); backdropDown = false;});
   dialog.addEventListener('close', () => {
+    viewToken++;
+    decoded.clear();
     clearPreview();
     document.body.style.overflow = previousOverflow;
     if (returnFocus?.isConnected && !returnFocus.closest('[hidden]')) returnFocus.focus({preventScroll:true});

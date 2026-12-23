@@ -4,38 +4,50 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: DENY
 /images/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
 /_photos/*
   Cache-Control: public, max-age=31536000, immutable
 
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 /lab/*
   ! Permissions-Policy
   Permissions-Policy: camera=(), microphone=(), geolocation=(self)
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400
 /zh-hant/lab/*
   ! Permissions-Policy
   Permissions-Policy: camera=(), microphone=(), geolocation=(self)
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400
 /en/lab/*
   ! Permissions-Policy
   Permissions-Policy: camera=(), microphone=(), geolocation=(self)
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400
 
 /
-  Cache-Control: public, max-age=120, must-revalidate
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400
+/zh-hant/*
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400
+/en/*
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400
 /albums/*
-  Cache-Control: public, max-age=120, must-revalidate
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400
 /works/*
-  Cache-Control: public, max-age=120, must-revalidate
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400
 /wild/
-  Cache-Control: public, max-age=120, must-revalidate
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400
 /above/
-  Cache-Control: public, max-age=120, must-revalidate
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400
 /film/*
-  Cache-Control: public, max-age=120, must-revalidate
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400
 /essays/*
-  Cache-Control: public, max-age=120, must-revalidate
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400
 /about/
-  Cache-Control: public, max-age=120, must-revalidate
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400
+/tacit/
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400
 /memory-tree/
-  Cache-Control: public, max-age=120, must-revalidate
+  Cache-Control: public, max-age=120, stale-while-revalidate=86400

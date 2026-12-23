@@ -2,20 +2,16 @@
 import type {Album} from '../lib/types';
 import {albumFootprints,initialMapCamera,mapFrame,placeOnMap} from '../lib/footprints';
 import AlbumCard from './AlbumCard.astro';
-import chinaOutline from '../../public/maps/china.svg?raw';
-import worldOutline from '../../public/maps/world.svg?raw';
 interface Props {albums:Album[]}
 const views=([
-  {scope:'china',label:'中国',outline:chinaOutline},
-  {scope:'world',label:'世界',outline:worldOutline},
+  {scope:'china',label:'中国',src:'/maps/china.svg'},
+  {scope:'world',label:'世界',src:'/maps/world.svg'},
 ] as const).map(view=>{
   const places=albumFootprints(Astro.props.albums,view.scope).map(place=>({
     ...place,previewId:(view.scope==='world'&&!place.international?'world-place-':'place-')+place.id
   }));
   return {...view,places,camera:initialMapCamera(view.scope,places)};
 });
-// Both SVGs are trusted, locally generated geometry, with no external markup.
-const geometry=(svg:string)=>svg.replace(/^.*?<svg[^>]*>/s,'').replace(/<\/svg>\s*$/,'');
 ---
 <section id="footprints" class="footprints" aria-labelledby="footprints-title">
   <header class="footprints-heading">
@@ -37,7 +33,7 @@ const geometry=(svg:string)=>svg.replace(/^.*?<svg[^>]*>/s,'').replace(/<\/svg>\
       {views.map((view,index)=><div id={`map-panel-${view.scope}`} role="tabpanel" aria-labelledby={`map-tab-${view.scope}`} data-map-panel={view.scope} hidden={index!==0}>
         <div class="map-canvas" tabindex="0" role="group" aria-label={`${view.label}足迹地图，可用加减键缩放、方向键移动，0 键全览`} data-scale={view.camera.scale}>
           <svg class="map-outline" viewBox={`0 0 ${mapFrame.width} ${mapFrame.height}`} aria-hidden="true" focusable="false">
-            <g data-map-geometry transform={`translate(${view.camera.x} ${view.camera.y}) scale(${view.camera.scale})`} set:html={geometry(view.outline)}/>
+            <g data-map-geometry data-map-src={view.src} transform={`translate(${view.camera.x} ${view.camera.y}) scale(${view.camera.scale})`}/>
           </svg>
           {view.places.map(place=>{
             const position=placeOnMap(place,view.camera);

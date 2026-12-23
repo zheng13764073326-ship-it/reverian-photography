@@ -34,6 +34,11 @@ const shareImage=Astro.props.shareImage || (settings.seo.shareImage?imageUrl(set
  <script>
   import {enablePagePrefetch} from '../lib/page-prefetch';
   enablePagePrefetch();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+   window.addEventListener('load', () => {
+    void navigator.serviceWorker?.register('/sw.js', {scope: '/'}).catch(() => {});
+   }, {once: true});
+  }
  </script>
  </head><body id="top" class:list={[{'is-home':home,'is-collection':collection,'is-lab':lab}]}>
  <PageLoadLine/>

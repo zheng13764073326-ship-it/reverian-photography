@@ -46,7 +46,7 @@ import PhotoDownload from './PhotoDownload.astro';
 <script>
 import {bindPhotoDownload} from '../lib/photo-download-control';
 import {resetImageRecovery} from '../lib/image-loading';
-import {spareBandwidth} from '../lib/page-prefetch';
+import {isConstrainedNetwork, isDataSaver} from '../lib/page-prefetch';
 import {DecodedPhotos} from '../lib/decoded-photos';
 const dialog=document.querySelector<HTMLDialogElement>('#lightbox')!;
 const image=document.querySelector<HTMLImageElement>('#viewer-image')!;
@@ -183,14 +183,22 @@ async function present(source?:DOMRect,turnToStory=isStory,direction=0){
  // Hold the enlarged photograph before turning the paper over.
  if(!expanded&&isStory&&turnToStory)autoFlip=setTimeout(()=>{if(token===generation&&dialog.open&&isStory)setFace(true);},300);
 }
-// A single directional preload starts only after the current original is ready.
+function preferredSource(a:HTMLAnchorElement){
+ const medium=a.dataset.fallbackSrc;
+ if(!medium||medium===a.href)return a.href;
+ // On weak networks or smaller viewports, 1200px WebP is ~50-65% lighter while staying sharp.
+ // Downloads still use a.href (the full-resolution image).
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ const maxNeeded=Math.max(window.innerWidth,window.innerHeight)*dpr;
+ if(isConstrainedNetwork()||maxNeeded<=1280)return medium;
+ return a.href;
+}
+// A single directional preload starts only after the current photo is ready.
 function warmNeighbour(direction:number){
- if(links.length<2||document.hidden||!navigator.onLine)return;
- const network=(navigator as Navigator & {connection?:{effectiveType?:string;saveData?:boolean;downlink?:number}}).connection;
- if(network?.saveData||matchMedia('(prefers-reduced-data: reduce)').matches||/2g/.test(network?.effectiveType||''))return;
- if(!spareBandwidth()&&!(network?.effectiveType==='3g'&&(network.downlink??0)>=0.7))return;
+ if(links.length<2||document.hidden||isDataSaver())return;
  const neighbour=links[(index+direction+links.length)%links.length];
- if(!photos.peek(neighbour.href))void photos.load(neighbour.href,'low').catch(()=>{});
+ const target=preferredSource(neighbour);
+ if(!photos.peek(target))void photos.load(target,'low').catch(()=>{});
 }
 function update(ready?:HTMLImageElement,direction=1){
  cancelSequence();const a=links[index];
@@ -204,12 +212,13 @@ function update(ready?:HTMLImageElement,direction=1){
  stage.classList.add('paper-reset');setFace(false);
  image.width=Number(a.dataset.photoWidth)||a.querySelector('img')?.naturalWidth||1200;image.height=Number(a.dataset.photoHeight)||a.querySelector('img')?.naturalHeight||800;
  resetImageRecovery(image);image.dataset.fallbackSrc=a.dataset.fallbackSrc||a.href;
- const prepared=ready||photos.peek(a.href),preview=previewSource(a);
+ const target=preferredSource(a);
+ const prepared=ready||photos.peek(target),preview=previewSource(a);
  image.src=prepared?.src||preview;image.alt=a.dataset.alt||a.dataset.title||'';
- // Keep the decoded preview visible until the full photo is ready. Late
+ // Keep the decoded preview visible until the target photo is ready. Late
  // responses from previous selections or a closed dialog cannot replace it.
  // Flipping the same photograph must not cancel its resolution upgrade.
- void photos.load(a.href).then(original=>{if(!dialog.open||links[index]!==a)return;
+ void photos.load(target).then(original=>{if(!dialog.open||links[index]!==a)return;
   if(image.src!==original.src)image.src=original.src;
   if(targetIndex===index)warmNeighbour(direction);
  }).catch(()=>{});
@@ -239,12 +248,12 @@ async function step(delta:number){
  dialog.setAttribute('aria-busy','true');
  loadingNotice=setTimeout(()=>{if(request===navigation&&dialog.open){status.textContent='照片载入中…';status.hidden=false;}},450);
  try{
-  const preview=previewSource(a);
-  const original=photos.load(a.href);
-  const ready=photos.peek(a.href)||await (preview===a.href?original:Promise.any([original,previews.load(preview)]));
+  const preview=previewSource(a),target=preferredSource(a);
+  const original=photos.load(target);
+  const ready=photos.peek(target)||await (preview===target?original:Promise.any([original,previews.load(preview)]));
   if(request!==navigation||!dialog.open)return;
   clearNotice();
-  photos.cancelPendingExcept(a.href);
+  photos.cancelPendingExcept(target);
   previews.cancelPendingExcept(preview);
   index=nextIndex;update(ready,Math.sign(delta));void present(undefined,turnToStory,Math.sign(delta));
  }catch{
@@ -252,6 +261,14 @@ async function step(delta:number){
   clearNotice();status.textContent='照片暂未载入，请重新切换重试。';status.hidden=false;
  }
 }
+
+document.addEventListener('pointerdown',event=>{
+ if(event.button!==0||isDataSaver())return;
+ const link=event.target instanceof Element?event.target.closest<HTMLAnchorElement>('a[data-lightbox]'):null;
+ if(!link)return;
+ const target=preferredSource(link);
+ if(!photos.peek(target))void photos.load(target,'high').catch(()=>{});
+},{passive:true});
 
 document.addEventListener('click',event=>{
  const link=event.target instanceof Element?event.target.closest<HTMLAnchorElement>('a[data-lightbox]'):null;
