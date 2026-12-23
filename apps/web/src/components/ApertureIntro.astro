@@ -42,7 +42,7 @@ const leaves = Array.from({ length: 6 }, (_, i) => {
       window.removeEventListener('pointerdown', finish);
     };
     function play() {
-      if (motion.matches || intro.classList.contains('is-playing')) return;
+      if (location.hash === '#about' || location.hash === '#top' || motion.matches || intro.classList.contains('is-playing')) return;
       delete intro.dataset.revealed;
       intro.classList.add('is-playing');
       // The curtain starts opening at 48%; let the photograph focus as it appears.
@@ -56,7 +56,6 @@ const leaves = Array.from({ length: 6 }, (_, i) => {
     play();
     window.addEventListener('pagehide', finish);
     window.addEventListener('pageshow', event => { if (event.persisted) play(); });
-    window.addEventListener('hashchange', () => { if (!location.hash || location.hash === '#top') play(); });
     motion.addEventListener('change', () => { if (motion.matches) finish(); });
   })();
 </script>

@@ -12,7 +12,7 @@ function relevant(file,path){
   if(file.startsWith('i18n/'))return false;
   if(file==='components/hk-field.js')return path==='/albums/hong-kong-victoria/neon-reverie/';
   if(/lab|camera|guide|critique|watermark|observatory|afterglow|sunset|print-studio|ai-creations|ai-prompt/i.test(file))return path.startsWith('/lab');
-  if(/tacit|quiz|footprint|report|surface-feedback/i.test(file))return path==='/about/';
+  if(/tacit|quiz|footprint|report|surface-feedback/i.test(file))return path==='/about/'||path==='/tacit/';
   if(/memory-tree|selected-works/i.test(file))return path==='/memory-tree/';
   if(/essay/i.test(file))return path.startsWith('/essays/');
   if(/film|drift/i.test(file))return path==='/'||path.startsWith('/film/');

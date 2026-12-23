@@ -36,7 +36,7 @@ import OpticalReport from './OpticalReport.astro';
       <p class="save-note" role="status" data-save-note></p>
       <button class="quiz-action" type="button" data-save-retry hidden>重试保存</button>
       <details id="tacit-review" class="quiz-review" data-review-panel><summary>查看 10 道题的答案对照</summary><ol data-review aria-label="逐题答案对照"></ol></details>
-      <div class="result-actions"><button type="button" class="quiz-action" data-restart>再测一次</button><a class="quiz-action" href="/about/">回到简介</a><button type="button" class="quiz-action" data-export-report disabled>导出测光报告</button></div>
+      <div class="result-actions"><button type="button" class="quiz-action" data-restart>再测一次</button><a class="quiz-action" href="/#about">回到简介</a><button type="button" class="quiz-action" data-export-report disabled>导出测光报告</button></div>
       <p class="save-note" role="status" data-export-status></p>
       </div>
     </div>
@@ -272,7 +272,8 @@ import OpticalReport from './OpticalReport.astro';
     }
     next.addEventListener('click',advance);
     // Deep links reveal the invitation first; only an explicit click opens check-in.
-    if (new URLSearchParams(window.location.search).get('quiz')==='start') {
+    if (root.closest('[data-standalone-quiz]')) showName();
+    else if (new URLSearchParams(window.location.search).get('quiz')==='start') {
       const showEntry=()=>{start.focus({preventScroll:true});root.scrollIntoView({block:'center',behavior:'instant'});};
       if (document.readyState==='complete') showEntry();
       else window.addEventListener('load',()=>requestAnimationFrame(showEntry),{once:true});
