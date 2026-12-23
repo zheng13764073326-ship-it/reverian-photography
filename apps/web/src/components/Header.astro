@@ -90,7 +90,8 @@ if (paper) {
   const overlaps = rect.top <= edge.bottom && rect.bottom > edge.top;
   header.classList.toggle('over-archive', overlaps);
   if (overlaps) {
-   header.style.setProperty('--sheet-offset', (rect.top - edge.top) + 'px');
+   // Extend the paper to the top while its curved edge is behind the header.
+   header.style.setProperty('--sheet-offset', Math.min(0, rect.top - edge.top) + 'px');
    header.style.setProperty('--sheet-height', rect.height + 'px');
   }
  };
