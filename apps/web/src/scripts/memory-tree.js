@@ -10,51 +10,20 @@ const setDownload=bindPhotoDownload(viewer);
 const pad=number=>String(number).padStart(2,"0");
 const motionAllowed=()=>!matchMedia("(prefers-reduced-motion: reduce)").matches;
 const viewed=new Set();
-let scene, selected=0, desired=0, reverse=false, revision=0, movement=null, leaving=false;
-const exhibitionNotes={
-  "夜色里的一束蓝":"暖色的前景虚成一片，广州塔从缝隙里露出一束蓝。夜色越深，那道斜线越清楚。",
-  "老招牌下的单车":"招牌、陶器和旧物占满了店面。骑车人经过的时候，街上的时间从这间老铺前轻轻滑过。",
-  "夕阳沉入尖顶":"夕阳刚好碰到尖顶的边缘。短短一瞬，天空和建筑共享了同一颗星芒。"
-};
-function passage(p) {
-  if(!p.note)return exhibitionNotes[p.title]||p.alt;
-  const paragraph=p.note.split(/\n+/).find(s=>s.trim().length>19)||p.note;
-  const sentences=paragraph.match(/[^。！？]+[。！？]?/g)||[paragraph];
-  let excerpt=sentences[0];
-  if(sentences[1]&&excerpt.length+sentences[1].length<=92)excerpt+=sentences[1];
-  return excerpt.trim();
-}
-function setSide(back) {
-  reverse=back;$("front").hidden=back;$("back").hidden=!back;
-  paper.scrollTop=0;
-  $("flip").querySelector("span").textContent=back?"翻回照片":photos[selected].note?"翻阅手记":"翻到背面";
-  viewer.setAttribute("aria-labelledby",back?"backTitle":"photoTitle");
-}
+let scene, selected=0, desired=0, revision=0, movement=null, leaving=false;
 function fillPhoto(i) {
   selected=i;desired=i;viewed.add(i);
   const p=photos[i];
   $("pos").textContent=pad(i+1)+" / "+photos.length;
   const image=$("large"),thumbnail=$("film").children[i].querySelector("img");
-  image.width=p.w;image.height=p.h;image.alt=p.alt;
+  image.width=p.w;image.height=p.h;image.alt="REVERIAN "+pad(i+1);
   if(thumbnail.complete&&thumbnail.naturalWidth){
     image.src=thumbnail.currentSrc;
-    const full=new Image();full.src=p.full||p.src;
+    const full=new Image();full.src=p.full;
     void full.decode().then(()=>{if(selected===i&&viewer.open)image.src=full.src;}).catch(()=>{});
-  }else image.src=p.full||p.src;
-  setDownload(p.full||p.src,p.downloadCode);
-  $("photoTitle").textContent=p.title;$("backTitle").textContent=p.title;
-  $("cityline").textContent=p.city+"  /  "+p.album;$("voice").textContent=passage(p);
-  $("noteLabel").textContent=p.note?"拍摄手记":"作品说明";
-  const paragraphs=(p.note||p.alt||"").trim().split(/\r?\n\s*\r?\n/);
-  $("note").replaceChildren(...paragraphs.map(text=>{
-    const paragraph=document.createElement("p");
-    paragraph.textContent=text;
-    return paragraph;
-  }));
-  $("albumLine").textContent=p.city+" · "+p.album;
-  const albumLabel="看{0}这一辑 ↗";
-  $("albumLink").href=p.url;$("albumLink").textContent=(window.reverianText?.(albumLabel)||albumLabel).replace("{0}",()=>p.city);
-  setSide(false);viewer.scrollTop=0;
+  }else image.src=p.full;
+  setDownload(p.full,p.downloadCode);
+  paper.scrollTop=0;viewer.scrollTop=0;
 }
 function interrupt() {
   revision++;
@@ -94,21 +63,12 @@ async function switchPhoto(step) {
 async function leaveViewer(free=false) {
   if(!viewer.open||leaving)return;
   const token=interrupt();leaving=true;
-  if(reverse)setSide(false);
   viewer.classList.add("returning");
   await animatePaper([unfolded,foldedFrame(scene.frame(selected))],540,"cubic-bezier(.43,.02,.68,.5)");
   if(token!==revision)return;
   viewer.close();scene.markFocused(null);leaving=false;
   if(!free)scene.gather();
   $("tree").focus({preventScroll:true});
-}
-async function flip() {
-  if(leaving)return;
-  const token=interrupt();desired=selected;
-  await animatePaper([unfolded,{transform:"perspective(1100px) rotateY(89deg)",opacity:.7}],160,"ease-in");
-  if(token!==revision)return;
-  setSide(!reverse);
-  await animatePaper([{transform:"perspective(1100px) rotateY(-89deg)",opacity:.7},unfolded],210,"ease-out");
 }
 function requestPhoto(i) {
   if(indexDialog.open)indexDialog.close();
@@ -117,9 +77,9 @@ function requestPhoto(i) {
 photos.forEach((p,i)=>{
   for(const parent of [$("film"),$("gallery")]){
     const item=document.createElement("button");item.className="frame";item.type="button";
-    item.setAttribute("aria-label","查看"+p.city+"《"+p.title+"》");
-    const img=new Image();img.decoding="async";img.fetchPriority="low";img.src=p.exhibitThumb||p.src;img.alt="";
-    const label=document.createElement("small");label.textContent=parent.id==="film"?pad(i+1):p.city+" · "+p.title;
+    item.setAttribute("aria-label","REVERIAN "+pad(i+1));
+    const img=new Image();img.decoding="async";img.fetchPriority="low";img.src=p.src;img.alt="";
+    const label=document.createElement("small");label.textContent=pad(i+1);
     item.append(img,label);item.onclick=()=>requestPhoto(i);parent.append(item);
   }
 });
@@ -139,7 +99,6 @@ viewer.querySelector(".close").onclick=()=>leaveViewer();
 viewer.addEventListener("cancel",e=>{e.preventDefault();leaveViewer();});
 viewer.addEventListener("click",e=>{if(e.target===viewer||e.target===viewer.querySelector(".viewer-layout"))leaveViewer();});
 $("choose").onclick=()=>leaveViewer(true);
-$("flip").onclick=flip;
 viewer.querySelector(".prev").onclick=()=>switchPhoto(-1);
 viewer.querySelector(".next").onclick=()=>switchPhoto(1);
 viewer.addEventListener("keydown",e=>{
@@ -547,12 +506,15 @@ function createWinterSky(canvas) {
     const p=add("ambient",random(),random()*TAU,random(),pick(snowColors),0,i%15?between(2,5.5):between(7,12));
     p.cloudX=between(-1,1);p.cloudY=between(-1,1);p.color=i%5===0?1:7;
   }
-  const positions=[[.43,-.76],[.61,.91],[.24,.35],[.79,-1.04],[.9,.42],[.62,-.33],[.39,-2.72],[.55,2.57],[.72,-2.23],[.78,1.85],[.93,3.02],[.96,-1.89]];
-  const constellation=[[-.50,-.31],[.39,-.34],[-.12,-.68],[-.70,.14],[.68,.11],[-.16,.03],[.21,.26],[-.34,.51],[.49,.48],[-.86,-.47],[.83,-.47],[.05,.73]];
+  const positions=[[.43,-.76],[.61,.91],[.24,.35],[.79,-1.04],[.9,.42],[.62,-.33],[.39,-2.72],[.55,2.57],[.72,-2.23],[.78,1.85],[.93,3.02],[.96,-1.89],[.32,2.05],[.51,-1.65],[.75,.15],[.87,1.28]];
+  const columns=Math.ceil(Math.sqrt(photos.length)),rows=Math.ceil(photos.length/columns);
   const cardFont = '9px ' + getComputedStyle(stage).getPropertyValue('--mono');
   for(let i=0;i<photos.length;i++){
     const [t,a]=positions[i],p=add("card",t,a,treeRadius(t)*1.055,3,0,0);
-    stars.pop();p.cloudX=constellation[i][0];p.cloudY=constellation[i][1];p.cloudZ=between(-.23,.34);p.i=i;p.tilt=between(-.15,.15);
+    stars.pop();
+    p.cloudX=((i%columns+.5)/columns-.5)*1.74+between(-.035,.035);
+    p.cloudY=((Math.floor(i/columns)+.5)/rows-.5)*1.40+between(-.035,.035);
+    p.cloudZ=between(-.07,.07);p.i=i;p.tilt=between(-.15,.15);
     p.img=$("film").children[i].querySelector("img");p.card=null;
     const ready=()=>{
       const c=document.createElement("canvas");c.width=208;c.height=166;const g=c.getContext("2d");
@@ -784,7 +746,7 @@ function createWinterSky(canvas) {
       const reveal=arrival===1?1:smooth(clamp((waveLevel-p.t)/.20,0,1));
       const opacity=mix(smooth(clamp((front+.19)/.51,0,1)),1,v.k)*reveal;
       if(!p.card||opacity<.065)continue;
-      const base=treeH*mix(.056+.023*p.t,.135,v.k)*v.scale;
+      const base=mix(treeH*(.056+.023*p.t),min(treeH*.135,w*.17),v.k)*v.scale;
       const width=base*mix(.83+.17*min(1,abs(front)),1,v.k),height=base*.8;
       const px=mix(v.x,clamp(v.x,width*.55+6,w-width*.55-6),v.k);
       const py=mix(v.y,clamp(v.y,height*.6+10,h-height*.6-61),v.k);
@@ -937,7 +899,7 @@ function createWinterSky(canvas) {
   function point(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
   function hoverAt(p){
     const tag=$("hoverTag");hover=p?p.i:-1;tag.style.opacity=p?1:0;
-    if(p){tag.textContent=photos[p.i].city+" · "+photos[p.i].title;tag.style.left=clamp(p.x,74,w-74)+"px";tag.style.top=(p.y-p.h*.58)+"px";}
+    if(p){tag.textContent=pad(p.i+1);tag.style.left=clamp(p.x,74,w-74)+"px";tag.style.top=(p.y-p.h*.58)+"px";}
     canvas.style.cursor=p?"pointer":drag?"grabbing":"grab";dirty=true;
   }
   function openCard(p){
