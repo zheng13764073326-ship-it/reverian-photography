@@ -108,6 +108,7 @@ export function setupCollectionGallery(root: HTMLElement) {
       stage.append(image);
     }
     title.textContent = frame.dataset.title!;
+    title.hidden = wild && frame.dataset.category === 'living-portraits';
     english.textContent = frame.dataset.english || '';
     english.hidden = !english.textContent;
     dialog.toggleAttribute('data-species', !english.hidden);

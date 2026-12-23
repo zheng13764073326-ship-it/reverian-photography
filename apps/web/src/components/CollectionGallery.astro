@@ -24,7 +24,7 @@ const frameCount = String(initial.length).padStart(2,'0');
 <section class:list={['collection container',`collection-${kind}`]} data-collection={kind} aria-labelledby="collection-title">
   <header class="collection-heading">
     <div>
-      <p class="collection-index"><span>{number}</span><span aria-hidden="true">/</span>{english}</p>
+      {!wild && <p class="collection-index"><span>{number}</span><span aria-hidden="true">/</span>{english}</p>}
       <h1 id="collection-title">{title}</h1>
     </div>
     <div class="collection-intro">

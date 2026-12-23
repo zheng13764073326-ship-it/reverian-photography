@@ -144,6 +144,7 @@ body.is-collection {
   .collection-wild [data-species] .collection-viewer-stage {margin-top:auto}
   .collection-wild [data-species] .collection-viewer-foot {margin-bottom:auto}
   .collection-wild .collection-viewer-foot {display:grid;grid-template-columns:1fr;gap:16px}
+  .collection-wild .collection-viewer-foot:has(h2[hidden]) {gap:0}
   .collection-wild .collection-viewer-controls {justify-self:center;gap:32px}
   .collection-wild [data-species] .collection-viewer-controls {margin-top:6px}
 }
