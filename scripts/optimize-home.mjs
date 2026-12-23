@@ -12,7 +12,7 @@ const safePath=(root,file)=>{const rel=relative(root,file);return rel&&!rel.star
 async function prepareCoverPreviews(html,root) {
   const frames = [...html.matchAll(/<span\b[^>]*\sdata-cover-frame\b[^>]*>/g)];
   for (const [index,[tag]] of frames.entries()) {
-    if (!index && !html.includes('data-full-road')) continue;
+    if (!index && !html.includes('data-opening')) continue;
     const url = attr(tag,'data-url');
     if (!url || !/^\/(?:_photos|images)\//.test(url)) continue;
     const file = await realpath(resolve(root,'.'+url));
@@ -25,13 +25,8 @@ async function prepareCoverPreviews(html,root) {
         const bytes = await sharp(await readFile(source)).resize({width,withoutEnlargement:true}).webp({quality:40}).toBuffer();
         return 'url(data:image/webp;base64,'+bytes.toString('base64')+')';
       };
-      const portrait = html.match(/<source\b[^>]*srcset="(\/images\/covers\/[^ "]+) /)?.[1];
-      if (portrait) {
-        const tall = await inline(resolve(root,'.'+portrait),180);
-        const wide = await inline(file,300);
-        html = html.replace(/--mobile-placeholder:url\([^)]+\)/,'--mobile-placeholder:'+tall)
-          .replace('<picture class="cover-picture"', '<picture class="cover-picture" style="--wide-placeholder:'+wide+'"');
-      }
+      const wide = await inline(file,380);
+      html = html.replace('<picture class="cover-picture"', '<picture class="cover-picture" style="--wide-placeholder:'+wide+'"');
       continue;
     }
     const preview = await sharp(await readFile(file)).resize({width:480,withoutEnlargement:true}).webp({quality:50}).toBuffer();

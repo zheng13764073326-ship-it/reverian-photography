@@ -11,7 +11,7 @@ const frames=homeCovers(settings,albums);
 const first=frames[0];
 const desk=settings.homePresentation==='desk';
 const desktop=settings.homeCover;
-const mobile=first?.studio ? settings.mobileCover||desktop : undefined;
+const mobile=settings.mobileCover||desktop;
 const spots=[
  {id:'stilllight',hit:'400,294 831,198 911,486 449,588'},
  {id:'gardenchair',hit:'861,41 1177,75 1143,432 945,411 861,160'},
@@ -28,20 +28,20 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
   <svg class="photo-hotspots" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-label="点击照片放大">{spots.map(s=>{const p=demoPhotos.find(p=>p.id===s.id)!;return <a href={imageUrl(p,2048,undefined,undefined,'lightbox')} data-lightbox data-group="cover" data-title={p.title} data-alt={p.alt} data-caption="封面场景中的示例照片" aria-label={`放大查看：${p.title}`}><polygon points={s.hit}/></a>;})}</svg>
  </> : first ? <>
   <div class="cover-scene">
-   <div class="cover-layer" data-full-road={fullRoadMobile||undefined} style={`--shade:${first.shade}`}>
+   <div class="cover-layer" data-opening style={`--shade:${first.shade}`}>
    <div class="cover-focus">
   <picture class="cover-picture">
    {first.portrait && <source media="(max-width: 800px) and (orientation: portrait) and (max-aspect-ratio: 9/16)" srcset={first.portrait} sizes="100vw"/>}
-   {fullRoadMobile && <source media="(max-width: 800px) and (orientation: portrait)" type="image/avif" srcset="/images/covers/kinmen-portrait-440.avif 440w, /images/covers/kinmen-portrait-780.avif 780w, /images/covers/kinmen-portrait-941.avif 941w" sizes="100vw" width={portraitAsset.width} height={portraitAsset.height}/>}
-   {mobile && <source media="(max-width: 800px) and (orientation: portrait)" srcset={fullRoadMobile?portraitSources:mobileSources} sizes="100vw" width={fullRoadMobile?portraitAsset.width:900} height={fullRoadMobile?portraitAsset.height:1600} data-fallback-src={fullRoadMobile?portraitAsset.images[0].src:imageUrl(mobile.photo,400,mobile,9/16)}/>}
+   {first.studio && mobile && <source media="(max-width: 800px) and (orientation: portrait)" srcset={fullRoadMobile?portraitSources:mobileSources} sizes="100vw" width={fullRoadMobile?portraitAsset.width:900} height={fullRoadMobile?portraitAsset.height:1600} data-fallback-src={fullRoadMobile?portraitAsset.images[0].src:imageUrl(mobile.photo,400,mobile,9/16)}/>}
    <img class="hero-photo" src={first.src} srcset={first.srcset} sizes="100vw" data-fallback-src={first.fallback} width={first.width} height={first.height} style={`--focus-desktop:${first.focus};--focus-mobile:${first.mobile}`} alt={first.alt} fetchpriority="high" loading="eager" decoding="sync"/>
   </picture>
    </div>
    <div class="cover-shade" aria-hidden="true"></div>
    </div>
   </div>
-  {frames.map(frame=><span hidden data-cover-frame data-url={frame.src} data-candidates={frame.srcset} data-portrait={frame.portrait}
-    data-fallback={frame.fallback} data-alt={frame.alt} data-focus={frame.focus} data-mobile={frame.mobile}
+  {frames.map(frame=><span hidden data-cover-frame data-url={frame.src} data-candidates={frame.srcset} data-portrait={frame.studio ? (fullRoadMobile ? portraitSources : mobileSources) : frame.portrait}
+    data-full-road={frame.studio && fullRoadMobile || undefined} data-studio={frame.studio || undefined}
+    data-beach={frame.src.startsWith('/images/covers/fruitshop-') || undefined} data-fallback={frame.fallback} data-alt={frame.alt} data-focus={frame.focus} data-mobile={frame.mobile}
     data-shade={frame.shade}/> )}
  </> : <div class="empty-cover">Reverian Photography</div>}
  {desk ? <>
@@ -81,7 +81,7 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
  .editorial-cover{--cover-vh:1vh;height:calc(100 * var(--cover-vh));min-height:0;background:var(--night);color:#f5f0df;isolation:isolate;touch-action:pan-y pinch-zoom}
  @supports (height:100svh){.editorial-cover{--cover-vh:1svh}}
  .editorial-cover :is(.cover-layer,.cover-scene,.cover-focus,.cover-picture,.cover-shade){position:absolute;inset:0;pointer-events:none}
- .cover-layer[data-full-road] .cover-picture{background:var(--wide-placeholder) 50% 5%/cover no-repeat}
+ .cover-layer[data-opening] .hero-photo{background:var(--wide-placeholder) var(--focus-desktop)/cover no-repeat}
  .cover-scene{overflow:hidden;background:#1e302a}
  /* Let the photograph show through the two rounded corners as the paper rises. */
  [data-archive-transition="paper"] .editorial-cover{overflow:visible;clip-path:inset(0 0 calc(0px - var(--archive-radius)))}
@@ -136,7 +136,13 @@ const mobileStyle=fullRoadMobile?`--mobile-aspect:${portraitAsset.width}/${portr
  .editorial-cover .cover-note .cover-note-en{font:italic 400 19px/1.5 var(--serif);color:#f5f0dfd9;margin-top:5px}
  @media(max-width:800px) and (orientation:portrait){
 
+  .cover-layer[data-opening] .hero-photo{background-position:var(--focus-mobile)}
   .editorial-cover .hero-photo{object-position:var(--focus-mobile,center)}
+  /* On short screens keep the beach walkers above the wordmark. */
+  .cover-layer[data-beach] .hero-photo {
+    top:auto;bottom:0;
+    height:calc(100% + max(0px, 815px - 100 * var(--cover-vh)) * 1.32);
+  }
   /* Retain the complete road frame and its existing responsive canopy. */
   .cover-layer[data-full-road] .cover-focus{background-image:var(--mobile-canopy,var(--mobile-placeholder));background-size:100% auto;background-position:center -20vw;background-repeat:no-repeat}
   .cover-layer[data-full-road] .cover-picture{inset:auto 0 0;width:100%;height:auto;aspect-ratio:var(--mobile-aspect);background:var(--mobile-placeholder) center/100% 100% no-repeat;mask-image:linear-gradient(to bottom,transparent,black 10%)}

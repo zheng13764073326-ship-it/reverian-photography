@@ -4,7 +4,7 @@ export function setupCoverPlayer(hero: HTMLElement) {
   const frames = Array.from(hero.querySelectorAll<HTMLElement>('[data-cover-frame]'), el => el.dataset);
   const scene = hero.querySelector<HTMLElement>('.cover-scene')!;
   const first = scene.querySelector<HTMLElement>('.cover-layer')!;
-  const road = first.querySelector('img')!;
+  const opening = first.querySelector('img')!;
   const play = hero.querySelector<HTMLButtonElement>('.cover-playback');
   const controls = hero.querySelector<HTMLElement>('.cover-controls');
   const marks = hero.querySelectorAll<HTMLElement>('.cover-marks i');
@@ -12,13 +12,7 @@ export function setupCoverPlayer(hero: HTMLElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const controller = new AbortController();
   const {signal} = controller;
-  function canopy() {
-    if (first.hasAttribute('data-full-road') && road.currentSrc && road.naturalWidth) {
-      first.style.setProperty('--mobile-canopy', 'url(' + JSON.stringify(road.currentSrc) + ')');
-    }
-  }
-  road.addEventListener('load', canopy, {signal});
-  canopy();
+
   if (frames.length < 2 || !hero.animate) return () => {};
 
   const duration = Number(hero.dataset.interval);
@@ -46,12 +40,20 @@ export function setupCoverPlayer(hero: HTMLElement) {
     const layer = index === 0 ? first : document.createElement('div');
     if (index !== 0) {
       layer.className = 'cover-layer';
+      layer.toggleAttribute('data-beach', data.beach !== undefined);
       layer.style.setProperty('--shade', data.shade!);
       const picture = document.createElement('picture');
       picture.className = 'cover-picture';
       if (data.portrait) {
         const source = document.createElement('source');
-        source.media = '(max-width: 800px) and (orientation: portrait) and (max-aspect-ratio: 9/16)';
+        source.media = '(max-width: 800px) and (orientation: portrait)' + (data.studio ? '' : ' and (max-aspect-ratio: 9/16)');
+        if (data.fullRoad) {
+          const avif = source.cloneNode() as HTMLSourceElement;
+          avif.type = 'image/avif';
+          avif.sizes = '100vw';
+          avif.srcset = [440,780,941].map(w => '/images/covers/kinmen-portrait-' + w + '.avif ' + w + 'w').join(', ');
+          picture.append(avif);
+        }
         source.sizes = '100vw';
         source.srcset = data.portrait;
         picture.append(source);
@@ -70,7 +72,17 @@ export function setupCoverPlayer(hero: HTMLElement) {
       photo.dataset.fallbackSrc = data.fallback!;
       const shade = document.createElement('div');
       shade.className = 'cover-shade';
-      layer.append(picture, shade);
+      if (data.fullRoad) {
+        layer.setAttribute('data-full-road', '');
+        const focus = document.createElement('div');
+        focus.className = 'cover-focus';
+        photo.className = 'hero-photo';
+        photo.addEventListener('load', () => {
+          layer.style.setProperty('--mobile-canopy', 'url(' + JSON.stringify(photo.currentSrc) + ')');
+        });
+        focus.append(picture);
+        layer.append(focus, shade);
+      } else layer.append(picture, shade);
     }
     layer.toggleAttribute('data-pull-back', index % 2 === 1);
     layer.setAttribute('data-preparing', '');
@@ -79,7 +91,7 @@ export function setupCoverPlayer(hero: HTMLElement) {
     const image = layer.querySelector('img')!;
     const decoded = image.decode();
     const ready = decoded.then(() => image.naturalWidth > 0, () => false);
-    if (index === 0 || !data.preview || (image.complete && image.naturalWidth)) return {index, layer, ready};
+    if (index === 0 || (data.fullRoad && matchMedia('(max-width: 800px) and (orientation: portrait)').matches) || !data.preview || (image.complete && image.naturalWidth)) return {index, layer, ready};
 
     // Both layers use the same crop and drift, so detail can resolve mid-slide
     // without shifting the subject. Keep the preview if the request fails.
@@ -111,10 +123,10 @@ export function setupCoverPlayer(hero: HTMLElement) {
   }
 
   // Keep manual navigation available while the initial photograph loads.
-  road.addEventListener('load', sync, {once:true, signal});
-  road.addEventListener('error', sync, {once:true, signal});
+  opening.addEventListener('load', sync, {once:true, signal});
+  opening.addEventListener('error', sync, {once:true, signal});
   function sync() {
-    const running = (active !== 0 || road.complete) && atTop && !paused && !document.hidden;
+    const running = (active !== 0 || opening.complete) && atTop && !paused && !document.hidden;
     hero.toggleAttribute('data-playing', running);
     if (play) {
       play.toggleAttribute('data-paused', paused);
