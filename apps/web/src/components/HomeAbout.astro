@@ -13,7 +13,7 @@ const introduction=settings.introduction||firstParagraph?.children.map(span=>spa
 ---
 <PlasterRelief variant="home">
 <section id="about" class="container home-about" aria-labelledby="home-about-name">
-  <div class="about-rule"><p class="eyebrow">ABOUT THE PHOTOGRAPHER</p><span aria-hidden="true">关于我</span></div>
+  <div class="about-rule"><p class="eyebrow">ABOUT THE PHOTOGRAPHER</p></div>
   <div class:list={['about-spread',{'without-portrait':!settings.portrait}]}>
     {settings.portrait&&<div class="portrait-column"><a href="/about/?quiz=start#tacit" class="portrait-link" aria-label="测测我们的默契度，点击开始">
       <div class="portrait-stage">
@@ -37,9 +37,8 @@ const introduction=settings.introduction||firstParagraph?.children.map(span=>spa
 </section>
 </PlasterRelief>
 <style>
-  .about-rule{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding-top:var(--gap-rule);margin-bottom:var(--gap-block);color:var(--muted)}
+  .about-rule{border-top:1px solid var(--line);padding-top:var(--gap-rule);margin-bottom:var(--gap-block);color:var(--muted)}
   .about-rule .eyebrow{margin:0}
-  .about-rule>span{font:15px var(--serif-zh);letter-spacing:.16em;white-space:nowrap}
   .about-spread{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:min(5vw,72px);align-items:center}
   .portrait-column{min-width:0}
   .portrait-link{display:block;min-width:0;--quiz-blue:#237489}

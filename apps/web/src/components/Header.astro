@@ -21,7 +21,7 @@ const portfolios=[['/albums/','光影存档'],['/memory-tree/','记忆之树'],[
    <a href="/lab/critique/" aria-current={path==='/lab/critique/'?'page':undefined}>AI 评片</a>
   </div></details>
   <a href="/essays/" aria-current={path.startsWith('/essays/')?'page':undefined}>随笔</a>
-  <a href="/about/" aria-current={path==='/about/'?'page':undefined}>关于我</a>
+  <a href={home?'#about':'/about/'} aria-current={path==='/about/'?'page':undefined}>关于我</a>
  </nav>
  <LanguageMenu/>
 </header>
