@@ -1,22 +1,23 @@
 ---
 import guides from '../data/lab/guides.json';
+// Horizontal bounds on the shared 2138 × 735 watercolor sheet.
 const tools = [
-  {title: '相机选购指南', href: guides[0].href, artwork: 'camera-guide', id: 'guide-card-camera'},
+  {title: '相机选购指南', href: guides[0].href, left: 65, right: 445, id: 'guide-card-camera'},
   {
     title: '摄影排版室', href: '/lab/print-studio/',
-    artwork: 'print-studio',
+    left: 452, right: 836,
   },
   {
     title: '火烧云预测', href: '/lab/sunset/',
-    artwork: 'sunset',
+    left: 845, right: 1235,
   },
   {
     title: 'AI 提示词库', href: '/lab/ai-prompts/',
-    artwork: 'ai-prompts',
+    left: 1238, right: 1586,
   },
   {
     title: 'AI 评片', href: '/lab/critique/',
-    artwork: 'critique',
+    left: 1599, right: 1989,
   },
 ];
 ---
@@ -30,7 +31,10 @@ const tools = [
 <div class="home-tool-grid">
   {tools.map(tool => (
     <a class="tool-card" id={tool.id} href={tool.href}>
-      <img class="tool-artwork" src={'/images/tool-icons/' + tool.artwork + '.webp'} alt={tool.title} aria-hidden="true" width="480" height="480" loading="lazy" decoding="async"/>
+      <span class="tool-artwork" aria-hidden="true"
+        style={`--left:${tool.left};--width:${tool.right-tool.left}`}>
+        <img src="/images/tool-icons/watercolor-sheet.webp" alt={tool.title} width="2138" height="735" loading="lazy" decoding="async"/>
+      </span>
       <div class="tool-copy">
         <h3>{tool.title}</h3>
       </div>
@@ -69,11 +73,22 @@ const tools = [
   }
   .tool-artwork {
     display:block;
-    width:min(84%,200px);
+    position:relative;
+    overflow:hidden;
+    width:calc(91% * var(--width) / 370);
+    aspect-ratio:var(--width) / 356;
+    margin:5% auto calc(3.66% + clamp(5px,.48vw,9px));
+    mix-blend-mode:multiply;
+  }
+  .tool-artwork img {
+    position:absolute;
+    max-width:none;
+    width:calc(100% * 2138 / var(--width));
     height:auto;
-    aspect-ratio:1;
-    margin:0 auto clamp(16px,1.7vw,25px);
-    filter:drop-shadow(0 5px 6px rgb(39 44 47 / .09));
+    left:calc(-100% * var(--left) / var(--width));
+    top:calc(-100% * 265 / 356);
+    filter:brightness(1.06);
+    pointer-events:none;
   }
   .home-tool-grid .tool-copy {align-items:center}
   .home-tool-grid .tool-copy h3 {text-wrap:balance}
@@ -87,7 +102,6 @@ const tools = [
     .home-tool-grid {grid-template-columns:repeat(4,minmax(0,1fr));row-gap:28px}
     .home-tool-grid .tool-card:nth-child(4) {grid-column:span 2}
     .home-tool-grid .tool-card:last-child {grid-column:2 / span 2}
-    .tool-artwork {width:min(82%,150px);margin-bottom:14px}
   }
   @media (hover:hover) and (prefers-reduced-motion:no-preference) {
     .tool-artwork {transition:transform .24s ease}
