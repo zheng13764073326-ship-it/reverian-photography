@@ -98,6 +98,11 @@ dialog{color:var(--paper);max-height:calc(94 * var(--dialog-vh));overscroll-beha
 .shell{overflow:clip;--bottom:calc(16px + env(safe-area-inset-bottom))}
 .stage-tools,.film{position:absolute;z-index:4;left:50%;bottom:var(--bottom);transform:translateX(-50%);display:flex;align-items:center}
 .stage-tools{padding:4px;border-radius:32px;gap:2px}
+.stage-tools[inert]{visibility:hidden;opacity:0;transition:none}
+@media(prefers-reduced-motion:no-preference){
+  .stage-tools:not([inert]){animation:tools-arrive 1.2s ease-out}
+  @keyframes tools-arrive{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+}
 .stage-tools button{display:flex;align-items:center;justify-content:center;border-radius:24px;height:42px;min-width:42px;color:inherit}
 .stage-tools button:hover,.stage-tools button:is([aria-expanded=true],[aria-pressed=true]),.tree-home-link:hover{background:#fff2}
 .stage-tools svg{width:17px;height:17px}

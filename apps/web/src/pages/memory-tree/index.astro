@@ -89,7 +89,7 @@ const photoJSON = JSON.stringify(editions.map(e => ({...e, photos:e.photos.map(p
     {editions.length>1 && <select id="years" aria-label="年份">{editions.map(e=><option value={e.year}>{e.year}</option>)}</select>}
   </div>
 </div>
-<div class="stage-tools glass"><button id="morph" aria-pressed="false" aria-keyshortcuts="Space"><svg><use href="#orbit"/></svg><strong>自由选片</strong></button><button id="replay" title="重播亮灯" aria-label="重播亮灯"><svg><use href="#turn"/></svg></button><button id="motion" aria-label="暂停展览" title="暂停展览">Ⅱ</button><button id="indexOpen" aria-controls="film" aria-expanded="false" aria-label="照片索引" title="照片索引"><svg aria-hidden="true"><use href="#grid"/></svg></button></div><div id="hoverTag" aria-hidden="true"></div></div>
+<div class="stage-tools glass" inert><button id="morph" aria-pressed="false" aria-keyshortcuts="Space"><svg><use href="#orbit"/></svg><strong>自由选片</strong></button><button id="replay" title="重播亮灯" aria-label="重播亮灯"><svg><use href="#turn"/></svg></button><button id="motion" aria-label="暂停展览" title="暂停展览">Ⅱ</button><button id="indexOpen" aria-controls="film" aria-expanded="false" aria-label="照片索引" title="照片索引"><svg aria-hidden="true"><use href="#grid"/></svg></button></div><div id="hoverTag" aria-hidden="true"></div></div>
 </section>
 <div class="film glass" id="film" aria-label="照片索引" inert></div>
 </div>

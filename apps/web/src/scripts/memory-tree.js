@@ -414,6 +414,7 @@ function createWinterSky(canvas) {
   const stage=$("stage"), hero=stage.closest(".hero"), canvas=$("tree"), ink=canvas.getContext("2d");
   let renderer=createParticleRenderer($("field"));
   const paintWinter=createWinterSky($("weather")), greeting=$("greeting");
+  const controls=stage.querySelector(".stage-tools");
   const lightingDuration=9.8;
   const ascentEnd=4.05, waveStart=5.68, waveTravel=2.90;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)"), TAU=2*Math.PI;
@@ -814,6 +815,11 @@ function createWinterSky(canvas) {
     const shiftX=sway*si,shiftY=sway*(tiltSin*.32+(co-1)*.12+(breath-1)*11);
     greeting.style.translate=shiftX.toFixed(2)+"px "+shiftY.toFixed(2)+"px";
     greeting.style.opacity=String(signature);
+    // Use the scene clock so replay and background tabs follow the same reveal.
+    if(controls.inert !== (arrival<1)){
+      controls.inert=arrival<1;
+      if(!controls.inert)wake();
+    }
     if(greeting.inert!==(signature<.95))greeting.inert=signature<.95;
     greeting.style.clipPath=signature===1?"none":"inset(-80% "+((1-signature)*103)+"% -90% -8%)";
     let n=0,l=0;
