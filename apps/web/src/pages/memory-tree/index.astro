@@ -16,6 +16,43 @@ const photoJSON = JSON.stringify(photos.map(photo => ({...photo, downloadCode: s
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <BookNavigation/>
+<script is:inline>
+ (() => {
+   const from = Reflect.get(window, 'navigation')?.activation?.from?.url || document.referrer;
+   if (!from || performance.getEntriesByType('navigation')[0]?.type !== 'navigate' ||
+       matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+   const previous = new URL(from);
+   if (previous.origin !== location.origin || !/^\/(?:en\/|zh-hant\/)?$/.test(previous.pathname)) return;
+
+   const root = document.documentElement;
+   root.dataset.treeEntry = 'fade';
+   window.addEventListener('pagereveal', event => {
+     if (event.viewTransition) root.dataset.treeEntry = 'blend';
+   }, {once:true});
+   window.addEventListener('pagehide', () => delete root.dataset.treeEntry, {once:true});
+ })();
+</script>
+<style is:inline>
+ @media (prefers-reduced-motion:no-preference) {
+   html[data-tree-entry="blend"]::view-transition { background:#07121e }
+   html[data-tree-entry="blend"]::view-transition-group(root) { animation-duration:.7s }
+   html[data-tree-entry="blend"]::view-transition-old(root) {
+     mix-blend-mode:normal;
+     animation:tree-dusk .56s ease-in-out both;
+   }
+   html[data-tree-entry="blend"]::view-transition-new(root) {
+     mix-blend-mode:normal;
+     animation:tree-night .6s .1s ease-out both;
+   }
+   /* Without a shared snapshot, fade the archive paper off the live scene. */
+   html[data-tree-entry="fade"]::after {
+     content:"";position:fixed;inset:0;z-index:1000;pointer-events:none;
+     background:#f2ede4;animation:tree-dusk .55s ease-in-out forwards;
+   }
+   @keyframes tree-dusk { from {opacity:1} to {opacity:0;visibility:hidden} }
+   @keyframes tree-night { from {opacity:0} to {opacity:1} }
+ }
+</style>
 <meta name="theme-color" content="#07121e"><title>记忆之树 · Reverian 圣诞摄影小展</title>
 
 <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}/>
