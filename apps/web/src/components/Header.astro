@@ -3,7 +3,7 @@ import LanguageMenu from './LanguageMenu.astro';
 interface Props {home?:boolean}
 const {home=false}=Astro.props;
 const path=Astro.url.pathname;
-const portfolios=[['/albums/','光影存档'],['/memory-tree/','记忆之树'],['/wild/','万物生灵'],['/above/','云端视角'],['/film/','胶片来信']];
+const portfolios=[['/albums/','光影存档'],['/wild/','万物生灵'],['/film/','胶片来信']];
 ---
 <header class:list={['site-header',{'home-header':home,'over-cover':home}]} id="site-header">
  <a class="brand" href={home?"#top":"/"} aria-label="挽风 | Reverian Photography 首页">{home?<svg class="brand-signature" viewBox="498 840 984 407" role="img" aria-label="挽风"><image href="/images/branding/wanfeng-white.webp" width="2000" height="2000"/></svg>:<><strong>PHOTOGRAPHY</strong><small>CURATED SEQUENCE</small></>}</a>
