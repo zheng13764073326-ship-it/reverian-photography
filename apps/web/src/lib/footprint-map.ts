@@ -9,7 +9,6 @@ class TravelFootprints extends HTMLElement {
   const panels=[...this.querySelectorAll<HTMLElement>('[data-map-panel]')];
   const tabs=[...this.querySelectorAll<HTMLButtonElement>('[data-map-tab]')];
   const dismissers:(()=>void)[]=[];
-  const loaders=new Map<string,()=>void>();
   for(const panel of panels){
    const scope=panel.dataset.mapPanel as MapScope;
    const canvas=panel.querySelector<HTMLElement>('.map-canvas')!;
@@ -17,10 +16,9 @@ class TravelFootprints extends HTMLElement {
    const points=[...panel.querySelectorAll<HTMLButtonElement>('[data-place]')];
    const previews=[...panel.querySelectorAll<HTMLElement>('[data-preview]')];
    const controls=[...panel.querySelectorAll<HTMLButtonElement>('[data-map-action]')];
-   let regions=[...geometry.querySelectorAll<SVGPathElement>(':scope > g > path')];
+   const regions=[...geometry.querySelectorAll<SVGPathElement>(':scope > g > path')];
    const placeRegions=new Map<string,SVGPathElement|undefined>();
    let litRegion:SVGPathElement|undefined;
-   let outlineLoaded=regions.length>0,outlineLoading=false;
    let camera=initialMapCamera(scope,points.map(point=>({x:Number(point.dataset.x),y:Number(point.dataset.y)})));
    let pinned:string|undefined,shown:string|undefined,timer:ReturnType<typeof setTimeout>|undefined;
    let drag:{start:MapPoint;camera:MapCamera;distance:number}|undefined,moved=false,suppressClick=false;
@@ -175,44 +173,13 @@ class TravelFootprints extends HTMLElement {
     if(!pinned&&!panel.matches(':focus-within')){show();if(!canvas.matches(':hover'))lightPlace();}
    },0);},{signal});
    signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});render();
-   const ensureOutline=()=>{
-    if(outlineLoaded||outlineLoading)return;
-    const src=geometry.dataset.mapSrc;
-    if(!src)return;
-    outlineLoading=true;
-    void fetch(src,{credentials:'same-origin',signal}).then(res=>res.ok?res.text():'').then(markup=>{
-     if(!markup||signal.aborted)return;
-     const doc=new DOMParser().parseFromString(markup,'image/svg+xml');
-     const rootSvg=doc.documentElement;
-     if(!rootSvg||rootSvg.nodeName.toLowerCase()!=='svg')return;
-     const frag=document.createDocumentFragment();
-     for(const child of [...rootSvg.children])frag.append(document.importNode(child,true));
-     geometry.replaceChildren(frag);
-     regions=[...geometry.querySelectorAll<SVGPathElement>(':scope > g > path')];
-     placeRegions.clear();
-     outlineLoaded=true;
-     if(shown)lightPlace(shown);
-    }).catch(()=>{outlineLoading=false;});
-   };
-   loaders.set(scope,ensureOutline);
-   if(!panel.hidden){
-    if('IntersectionObserver' in window){
-     const io=new IntersectionObserver(entries=>{
-      if(entries.some(e=>e.isIntersecting)){io.disconnect();ensureOutline();}
-     },{rootMargin:'400px 0px'});
-     io.observe(panel);
-     signal.addEventListener('abort',()=>io.disconnect(),{once:true});
-    }else ensureOutline();
-   }
   }
   const select=(tab:HTMLButtonElement)=>{
    dismissers.forEach(dismiss=>dismiss());
    for(const item of tabs){const active=item===tab;item.setAttribute('aria-selected',String(active));item.tabIndex=active?0:-1;}
    for(const panel of panels)panel.hidden=panel.dataset.mapPanel!==tab.dataset.mapTab;
-   if(tab.dataset.mapTab)loaders.get(tab.dataset.mapTab)?.();
   };
   for(const [index,tab] of tabs.entries()){
-   tab.addEventListener('pointerenter',()=>{if(tab.dataset.mapTab)loaders.get(tab.dataset.mapTab)?.();},{passive:true,signal});
    tab.addEventListener('click',()=>select(tab),{signal});
    tab.addEventListener('keydown',event=>{
     const next=event.key==='ArrowRight'?(index+1)%tabs.length:event.key==='ArrowLeft'?(index+tabs.length-1)%tabs.length:event.key==='Home'?0:event.key==='End'?tabs.length-1:-1;
