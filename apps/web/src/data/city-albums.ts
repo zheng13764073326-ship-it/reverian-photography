@@ -32,3 +32,46 @@ export function groupCityAlbums(albums: Album[]): Album[] {
   }
   return albums;
 }
+
+export const homeAlbumOrder = [
+  'shanghai',
+  'hong-kong-victoria',
+  'singapore-2026',
+  'chongqing-2026',
+  'nanjing-autumn-2026',
+  'xiamen-2026',
+  'kuala-lumpur-2026',
+  'dalian-2025',
+  'suzhou',
+  'zhoushan-2026',
+  'guangzhou',
+  'dali-2025',
+] as const;
+
+export const archiveAlbumOrder = [
+  ...homeAlbumOrder,
+  'kinmen-2026',
+  'hangzhou-2026',
+  'kunming-2025',
+  'shenzhen-future-city',
+  'malacca-2026',
+  'macau-2025',
+  'zhuhai-2025',
+  'taipei-not-yet-2026',
+] as const;
+
+const homeSet = new Set<string>(homeAlbumOrder);
+const orderIndex = new Map<string, number>(archiveAlbumOrder.map((slug, index) => [slug, index]));
+
+export function orderArchiveAlbums(albums: Album[]): Album[] {
+  return [...albums].sort((a, b) => {
+    const ia = orderIndex.get(a.slug) ?? Number.MAX_SAFE_INTEGER;
+    const ib = orderIndex.get(b.slug) ?? Number.MAX_SAFE_INTEGER;
+    return ia - ib;
+  });
+}
+
+export function homeShelfAlbums(albums: Album[]): Album[] {
+  const curated = albums.filter(album => homeSet.has(album.slug));
+  return curated.length ? orderArchiveAlbums(curated) : albums;
+}

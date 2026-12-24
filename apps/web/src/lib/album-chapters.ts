@@ -20,7 +20,8 @@ export function albumResolver(photos: Photo[]) {
 export function albumSequence(album: Album): Photo[] {
   if (album.volumes?.length) return album.volumes.flatMap(albumSequence);
   const chapters = album.chapters?.flatMap(chapter => chapter.photos);
-  const body = chapters?.length ? chapters : album.photos?.length ? album.photos : (album.spreads ?? []).flatMap(s => s.photos);
+  if (chapters?.length) return chapters;
+  const body = album.photos?.length ? album.photos : (album.spreads ?? []).flatMap(s => s.photos);
   return [album.cover.photo, ...body];
 }
 

@@ -9,9 +9,11 @@ import PhotographyTools from '../components/PhotographyTools.astro';
 import FilmFrame from '../components/film/FilmFrame.astro';
 import DriftCard from '../components/film/DriftCard.astro';
 import {getContent} from '../lib/content';
+import {homeShelfAlbums} from '../data/city-albums';
 const content=await getContent();
 const filmPhotos=content.photos.filter(photo=>photo.sections.includes('film'));
 const {albums}=content;
+const shelfAlbums=homeShelfAlbums(albums);
 ---
 <Base home>
  <div class="home-opening" data-archive-transition={albums.length ? 'paper' : undefined}>
@@ -22,7 +24,7 @@ const {albums}=content;
    <div class="archive-sheet">
     <div class="container section home-archive">
      <ArchiveIndex albums={albums}/>
-     <PhotobookShelf albums={albums}/>
+     <PhotobookShelf albums={shelfAlbums}/>
     </div>
    </div>
   </section>}
