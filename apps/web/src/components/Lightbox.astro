@@ -73,6 +73,7 @@ function showExpanded(value:boolean){
  clearTimeout(hideControls);
  dialog.classList.remove('controls-hidden');
  dialog.classList.toggle('expanded',value);
+ document.documentElement.classList.toggle('lightbox-expanded',value);
  fullscreen.title=value?fullscreen.dataset.label!:enterLabel;
  fullscreen.setAttribute('aria-label',fullscreen.title);
  if(!dialog.open)return;
@@ -88,25 +89,27 @@ function showExpanded(value:boolean){
 function exitPhotoScreen(){
  if(!expanded)return;
  showExpanded(false);
- if(ownsScreen&&document.fullscreenElement===document.documentElement)void document.exitFullscreen().catch(()=>{});
+ if(ownsScreen&&document.fullscreenElement===dialog)void document.exitFullscreen().catch(()=>{});
  ownsScreen=false;
 }
 fullscreen.addEventListener('click',()=>{
  if(expanded){exitPhotoScreen();return;}
  showExpanded(true);
- // A modal dialog cannot itself be the fullscreen target. Keep its top layer and
- // use the page as the native target, with the viewport layout as fallback.
- if(document.fullscreenEnabled&&!document.fullscreenElement){
+ // Fullscreen the dialog itself so documentElement never enters the top layer above it.
+ if(document.fullscreenEnabled&&!document.fullscreenElement&&typeof dialog.requestFullscreen==='function'){
   ownsScreen=true;
-  void document.documentElement.requestFullscreen().then(()=>{
-   if(!expanded&&document.fullscreenElement===document.documentElement)void document.exitFullscreen().catch(()=>{});
+  void dialog.requestFullscreen().then(()=>{
+   if(!expanded&&document.fullscreenElement===dialog)void document.exitFullscreen().catch(()=>{});
+   else sizePaper();
   }).catch(()=>{ownsScreen=false;});
  }
 });
 document.addEventListener('fullscreenchange',()=>{
- if(ownsScreen&&document.fullscreenElement!==document.documentElement){
+ if(ownsScreen&&document.fullscreenElement!==dialog){
   ownsScreen=false;
   showExpanded(false);
+ }else if(dialog.open){
+  sizePaper();
  }
 });
 dialog.addEventListener('cancel',event=>{
@@ -374,7 +377,8 @@ paper.addEventListener('touchend',event=>{
  #lightbox #viewer-close{padding-inline-start:0;white-space:nowrap}
  #lightbox:not(.expanded) #viewer-fullscreen path:last-child,
  #lightbox.expanded #viewer-fullscreen path:first-child{display:none}
- #lightbox[open].expanded{padding:0;gap:0;grid-template-rows:minmax(0,1fr);background:#0c0c0b}
+ html.lightbox-expanded>body>:not(#lightbox){visibility:hidden}
+ #lightbox[open].expanded{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;gap:0;grid-template-rows:minmax(0,1fr);background:#0c0c0b}
  #lightbox.expanded .viewer-canvas{position:absolute;inset:0;width:100%;height:100%}
  #lightbox.expanded #paper-stage{transition:none}
  #lightbox.expanded #paper-front{box-shadow:none}
