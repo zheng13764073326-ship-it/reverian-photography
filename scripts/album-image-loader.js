@@ -14,12 +14,12 @@
     for (const slot of fonts.splice(0)) slot.replaceWith(slot.content);
   }
   // Some mobile browsers omit connection hints. Use the actual navigation
-  // time as a fallback, and bound the wait even if an image stalls.
+  // time as a fallback, and release fonts promptly so text never flashes late.
   const slow = limited || (!connection && performance.now() > 1400);
   let fontTimer;
-  if (!slow) showFonts();
+  if (!slow || navigator.serviceWorker?.controller) showFonts();
   else {
-    setTimeout(showFonts, 16000);
+    fontTimer = setTimeout(showFonts, 1200);
     window.addEventListener('beforeprint', showFonts);
   }
   const mobile = matchMedia('(max-width: 520px)');
@@ -55,11 +55,9 @@
   function pump() {
     clearTimeout(timer);
     if (document.hidden || viewer?.open) return;
-    if (fonts.length) {
+    if (fonts.length && ready) {
       clearTimeout(fontTimer);
-      // Long introductions can leave every grid photo outside the observer.
-      // Wait for the reader to reach them before filling the connection with fonts.
-      if (ready && !active.size && !pending.has(photos[1])) fontTimer = setTimeout(showFonts, 8000);
+      showFonts();
     }
     if (!near.size) {
       // Warm a single photograph beyond a long essay, respecting data saver.
@@ -85,7 +83,6 @@
     const visibleLimit = stale ? limit + 1 : limit;
     for (const {image, width, distance} of queue) {
       if (active.size >= (distance ? limit - 1 : visibleLimit)) break;
-      if (slow) clearTimeout(fontTimer);
       start(image, width, distance === 0);
     }
   }

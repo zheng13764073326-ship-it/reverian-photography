@@ -18,15 +18,17 @@
   --line: #d9d4c9;
   --cjk-serif: "Noto Serif SC Variable";
   --cjk-sans: "Noto Sans SC Variable";
-  --serif-zh: var(--cjk-serif), serif;
-  --serif: "Cormorant Garamond", var(--serif-zh);
-  --sans: var(--cjk-sans), sans-serif;
+  --serif-zh: var(--cjk-serif), "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --serif: "Cormorant Garamond", Georgia, var(--serif-zh);
+  --sans: var(--cjk-sans), "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: "JetBrains Mono", var(--cjk-serif), monospace;
   --header: 96px;
 }
 :root:lang(zh-Hant) {
   --cjk-serif: "Noto Serif HK Variable";
   --cjk-sans: "Noto Sans HK Variable";
+  --serif-zh: var(--cjk-serif), "Songti TC", "STSong", "Noto Serif CJK HK", serif;
+  --sans: var(--cjk-sans), "PingFang HK", "PingFang TC", "Noto Sans CJK HK", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 /* Noto CJK uses full-width curly quotes. Preserve proportional punctuation
    in English even when component font shorthands reset OpenType features. */

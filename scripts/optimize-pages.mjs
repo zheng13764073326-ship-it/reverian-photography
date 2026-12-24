@@ -12,11 +12,11 @@ const fontLoaderScript = `<script id="page-font-loader">(() => {
   };
   const c = navigator.connection;
   const slow = c && (c.saveData || /2g|3g/.test(c.effectiveType || '') || c.downlink < 2);
-  if (!slow) {
-    requestAnimationFrame(() => requestAnimationFrame(release));
+  if (!slow || navigator.serviceWorker?.controller) {
+    requestAnimationFrame(release);
   } else {
-    const timer = setTimeout(release, 2500);
-    window.addEventListener('load', () => { clearTimeout(timer); setTimeout(release, 150); }, {once: true});
+    const timer = setTimeout(release, 1200);
+    window.addEventListener('load', () => { clearTimeout(timer); release(); }, {once: true});
   }
   window.addEventListener('beforeprint', release);
 })();</script>`;
