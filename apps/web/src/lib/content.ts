@@ -1,6 +1,7 @@
 import { createClient } from "@sanity/client";
 import { demo } from "../data/demo";
 import {groupCityAlbums} from '../data/city-albums';
+import {shanghaiAlbum} from '../data/shanghai-album';
 import { canPublishPhoto } from "./publishing";
 import type {
   Content,
@@ -142,7 +143,10 @@ async function loadContent(): Promise<Content> {
   return {
     mode: "sanity",
     photos,
-    albums: groupCityAlbums(albums),
+    albums: (() => {
+      const grouped = groupCityAlbums(albums);
+      return grouped.some((a) => a.slug === shanghaiAlbum.slug) ? grouped : [shanghaiAlbum, ...grouped];
+    })(),
     journals,
     featured: resolveRefs(raw.featured || []),
     settings: {

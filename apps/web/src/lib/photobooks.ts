@@ -4,6 +4,7 @@ import {getArchiveStats} from './archive-stats.ts';
 
 // Editorial binding choices only. Photographs, titles, dates and routes come from the archive.
 const bindings: Record<string, [string,string]> = {
+  上海: ['Shanghai','#2b4352'],
   大连: ['Dalian','#39596a'], 苏州: ['Suzhou','#687d77'], 金门: ['Kinmen','#344739'],
   厦门: ['Xiamen','#a0533c'], 广州: ['Guangzhou','#733e35'], 香港: ['Hong Kong','#173f40'],
   南京: ['Nanjing','#854029'], 舟山: ['Zhoushan','#86683f'], 昆明: ['Kunming','#774959'],

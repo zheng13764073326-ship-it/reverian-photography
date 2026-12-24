@@ -1,0 +1,4299 @@
+{
+  "album": {
+    "id": "local-shanghai",
+    "slug": "shanghai",
+    "title": "上海 · 魔都万象",
+    "subtitle": "SHANGHAI",
+    "city": "上海",
+    "country": "中国",
+    "date": "2024-01-01",
+    "endDate": "2026-12-24",
+    "intro": "拍过许多途经的城市，快门往往带着初见的新奇与匆忙；唯独上海，是一场没有终点的凝视。这些散落在不同年份里的画面，记着我刚刚拿起相机时的笨拙，也留着后来追逐天光与夜色的执念。先看盛昼里的长风与江水，再入不夜的鎏金灯火，最后退回寻常街巷与四季草木——一百次按下的快门，拼出的不是明信片上的地标，而是我真正生活过的上海。",
+    "coverKey": "shanghai/cover"
+  },
+  "chapters": [
+    {
+      "id": "sunlit-momentum",
+      "indexLabel": "01",
+      "title": "盛昼长风",
+      "enTitle": "Sunlit Momentum",
+      "intro": "晴好的午后，太阳压低了角度，把整条黄浦江和两岸的楼宇都镀上一层厚实的琥珀色。风从开阔的江面吹过来，一切都显得明朗、笃定，带着一种向前奔涌的秩序与气度。那是镜头里最动人的白昼，像某个永远昂扬的黄金年代，在光影彻底沉落之前，先替这座城市定下阔大的底色。",
+      "photos": [
+        {
+          "id": "shanghai-001",
+          "localKey": "shanghai/001",
+          "width": 2048,
+          "height": 1152
+        },
+        {
+          "id": "shanghai-002",
+          "localKey": "shanghai/002",
+          "width": 2048,
+          "height": 1152
+        },
+        {
+          "id": "shanghai-003",
+          "localKey": "shanghai/003",
+          "width": 1367,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-004",
+          "localKey": "shanghai/004",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-005",
+          "localKey": "shanghai/005",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-006",
+          "localKey": "shanghai/006",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-007",
+          "localKey": "shanghai/007",
+          "width": 1367,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-008",
+          "localKey": "shanghai/008",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-009",
+          "localKey": "shanghai/009",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-010",
+          "localKey": "shanghai/010",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-011",
+          "localKey": "shanghai/011",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-012",
+          "localKey": "shanghai/012",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-013",
+          "localKey": "shanghai/013",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-014",
+          "localKey": "shanghai/014",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-015",
+          "localKey": "shanghai/015",
+          "width": 2048,
+          "height": 1152
+        },
+        {
+          "id": "shanghai-016",
+          "localKey": "shanghai/016",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-017",
+          "localKey": "shanghai/017",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-018",
+          "localKey": "shanghai/018",
+          "width": 1280,
+          "height": 1001
+        },
+        {
+          "id": "shanghai-019",
+          "localKey": "shanghai/019",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-020",
+          "localKey": "shanghai/020",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-021",
+          "localKey": "shanghai/021",
+          "width": 2048,
+          "height": 1152
+        },
+        {
+          "id": "shanghai-022",
+          "localKey": "shanghai/022",
+          "width": 2048,
+          "height": 1254
+        }
+      ]
+    },
+    {
+      "id": "gilded-night",
+      "indexLabel": "02",
+      "title": "不夜鎏金",
+      "enTitle": "Gilded Night",
+      "intro": "天色暗下去以后，上海便换了另一副面孔。白日里分明的线条隐进墨蓝夜空，车流在高架上拉出细密的暗红光轨，老建筑与摩天楼在香槟金的灯火里彼此映照。喧嚣被夜色滤得沉静了许多，留下的是一种克制而丰盈的纸醉金迷。",
+      "photos": [
+        {
+          "id": "shanghai-023",
+          "localKey": "shanghai/023",
+          "width": 2048,
+          "height": 1343
+        },
+        {
+          "id": "shanghai-024",
+          "localKey": "shanghai/024",
+          "width": 1356,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-025",
+          "localKey": "shanghai/025",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-026",
+          "localKey": "shanghai/026",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-027",
+          "localKey": "shanghai/027",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-028",
+          "localKey": "shanghai/028",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-029",
+          "localKey": "shanghai/029",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-030",
+          "localKey": "shanghai/030",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-031",
+          "localKey": "shanghai/031",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-032",
+          "localKey": "shanghai/032",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-033",
+          "localKey": "shanghai/033",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-034",
+          "localKey": "shanghai/034",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-035",
+          "localKey": "shanghai/035",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-036",
+          "localKey": "shanghai/036",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-037",
+          "localKey": "shanghai/037",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-038",
+          "localKey": "shanghai/038",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-039",
+          "localKey": "shanghai/039",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-040",
+          "localKey": "shanghai/040",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-041",
+          "localKey": "shanghai/041",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-042",
+          "localKey": "shanghai/042",
+          "width": 2048,
+          "height": 1152
+        },
+        {
+          "id": "shanghai-043",
+          "localKey": "shanghai/043",
+          "width": 2048,
+          "height": 1152
+        },
+        {
+          "id": "shanghai-044",
+          "localKey": "shanghai/044",
+          "width": 2048,
+          "height": 1152
+        },
+        {
+          "id": "shanghai-045",
+          "localKey": "shanghai/045",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-046",
+          "localKey": "shanghai/046",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-047",
+          "localKey": "shanghai/047",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-048",
+          "localKey": "shanghai/048",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-049",
+          "localKey": "shanghai/049",
+          "width": 2048,
+          "height": 1365
+        }
+      ]
+    },
+    {
+      "id": "fleeting-streets",
+      "indexLabel": "03",
+      "title": "长街浮影",
+      "enTitle": "Fleeting Streets",
+      "intro": "离开高处的俯瞰，回到地面行走，这座庞大的都市才有了具体的体温。穿行在弄堂与林荫道之间，偶遇迎面而来的逆光、游乐场里短暂悬空的欢笑，或是深夜小馆亮着暖意的一扇窗。宏大叙事之外，日子正是在这些与陌生人擦肩的微小时刻里，不动声色地向前流淌。",
+      "photos": [
+        {
+          "id": "shanghai-050",
+          "localKey": "shanghai/050",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-051",
+          "localKey": "shanghai/051",
+          "width": 1366,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-052",
+          "localKey": "shanghai/052",
+          "width": 2048,
+          "height": 1366
+        },
+        {
+          "id": "shanghai-053",
+          "localKey": "shanghai/053",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-054",
+          "localKey": "shanghai/054",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-055",
+          "localKey": "shanghai/055",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-056",
+          "localKey": "shanghai/056",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-057",
+          "localKey": "shanghai/057",
+          "width": 1921,
+          "height": 1280
+        },
+        {
+          "id": "shanghai-058",
+          "localKey": "shanghai/058",
+          "width": 1920,
+          "height": 1280
+        },
+        {
+          "id": "shanghai-059",
+          "localKey": "shanghai/059",
+          "width": 1920,
+          "height": 1280
+        },
+        {
+          "id": "shanghai-060",
+          "localKey": "shanghai/060",
+          "width": 2048,
+          "height": 1366
+        },
+        {
+          "id": "shanghai-061",
+          "localKey": "shanghai/061",
+          "width": 2048,
+          "height": 1366
+        },
+        {
+          "id": "shanghai-062",
+          "localKey": "shanghai/062",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-063",
+          "localKey": "shanghai/063",
+          "width": 1280,
+          "height": 1920
+        },
+        {
+          "id": "shanghai-064",
+          "localKey": "shanghai/064",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-065",
+          "localKey": "shanghai/065",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-066",
+          "localKey": "shanghai/066",
+          "width": 1280,
+          "height": 853
+        },
+        {
+          "id": "shanghai-067",
+          "localKey": "shanghai/067",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-068",
+          "localKey": "shanghai/068",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-069",
+          "localKey": "shanghai/069",
+          "width": 2048,
+          "height": 1365
+        }
+      ]
+    },
+    {
+      "id": "chambers-of-shadow",
+      "indexLabel": "04",
+      "title": "暗室浮梦",
+      "enTitle": "Chambers of Shadow",
+      "intro": "钢铁与车水马龙的缝隙里，上海藏着许多隔绝外部的暗室。幽蓝的水底、沉默的几何展厅、滚烫的声浪，以及抬头撞见的一轮红月。当周遭彻底沉入暗处，每一束光都像一道通往梦境的窄门。",
+      "photos": [
+        {
+          "id": "shanghai-070",
+          "localKey": "shanghai/070",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-071",
+          "localKey": "shanghai/071",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-072",
+          "localKey": "shanghai/072",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-073",
+          "localKey": "shanghai/073",
+          "width": 2048,
+          "height": 1152
+        },
+        {
+          "id": "shanghai-074",
+          "localKey": "shanghai/074",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-075",
+          "localKey": "shanghai/075",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-076",
+          "localKey": "shanghai/076",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-077",
+          "localKey": "shanghai/077",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-078",
+          "localKey": "shanghai/078",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-079",
+          "localKey": "shanghai/079",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-080",
+          "localKey": "shanghai/080",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-081",
+          "localKey": "shanghai/081",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-082",
+          "localKey": "shanghai/082",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-083",
+          "localKey": "shanghai/083",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-084",
+          "localKey": "shanghai/084",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-085",
+          "localKey": "shanghai/085",
+          "width": 2048,
+          "height": 1496
+        }
+      ]
+    },
+    {
+      "id": "seasons-in-passing",
+      "indexLabel": "05",
+      "title": "岁时清影",
+      "enTitle": "Seasons in Passing",
+      "intro": "确认自己真正住在一座城市里，往往靠的是季节更替的细微声响。花开过后的绿荫，积水里浮着的银杏，午后空教室里缓慢移动的日影，还有寺墙下低头饮水的猫。把这些不急不缓的碎片留作尾声，权当写给日常的一纸落款。",
+      "photos": [
+        {
+          "id": "shanghai-086",
+          "localKey": "shanghai/086",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-087",
+          "localKey": "shanghai/087",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-088",
+          "localKey": "shanghai/088",
+          "width": 2048,
+          "height": 1366
+        },
+        {
+          "id": "shanghai-089",
+          "localKey": "shanghai/089",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-090",
+          "localKey": "shanghai/090",
+          "width": 1365,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-091",
+          "localKey": "shanghai/091",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-092",
+          "localKey": "shanghai/092",
+          "width": 2048,
+          "height": 1152
+        },
+        {
+          "id": "shanghai-093",
+          "localKey": "shanghai/093",
+          "width": 2048,
+          "height": 1536
+        },
+        {
+          "id": "shanghai-094",
+          "localKey": "shanghai/094",
+          "width": 1366,
+          "height": 2048
+        },
+        {
+          "id": "shanghai-095",
+          "localKey": "shanghai/095",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-096",
+          "localKey": "shanghai/096",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-097",
+          "localKey": "shanghai/097",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-098",
+          "localKey": "shanghai/098",
+          "width": 1920,
+          "height": 1280
+        },
+        {
+          "id": "shanghai-099",
+          "localKey": "shanghai/099",
+          "width": 2048,
+          "height": 1365
+        },
+        {
+          "id": "shanghai-100",
+          "localKey": "shanghai/100",
+          "width": 2048,
+          "height": 1365
+        }
+      ]
+    }
+  ],
+  "images": {
+    "shanghai/cover": {
+      "width": 2048,
+      "height": 1152,
+      "full": {
+        "src": "/images/albums/shanghai/cover.webp",
+        "width": 2048,
+        "height": 1152,
+        "bytes": 309302
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/cover_thumb.webp",
+        "width": 1200,
+        "height": 675,
+        "bytes": 136690
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/cover_thumb-400.webp",
+          "width": 400,
+          "height": 225,
+          "bytes": 16146
+        },
+        {
+          "src": "/images/albums/shanghai/cover_thumb-800.webp",
+          "width": 800,
+          "height": 450,
+          "bytes": 59788
+        },
+        {
+          "src": "/images/albums/shanghai/cover_thumb.webp",
+          "width": 1200,
+          "height": 675,
+          "bytes": 136690
+        }
+      ]
+    },
+    "shanghai/001": {
+      "width": 2048,
+      "height": 1152,
+      "full": {
+        "src": "/images/albums/shanghai/001.webp",
+        "width": 2048,
+        "height": 1152,
+        "bytes": 421788
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/001_thumb.webp",
+        "width": 1200,
+        "height": 675,
+        "bytes": 131262
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/001_thumb-400.webp",
+          "width": 400,
+          "height": 225,
+          "bytes": 15992
+        },
+        {
+          "src": "/images/albums/shanghai/001_thumb-800.webp",
+          "width": 800,
+          "height": 450,
+          "bytes": 58172
+        },
+        {
+          "src": "/images/albums/shanghai/001_thumb.webp",
+          "width": 1200,
+          "height": 675,
+          "bytes": 131262
+        }
+      ]
+    },
+    "shanghai/002": {
+      "width": 2048,
+      "height": 1152,
+      "full": {
+        "src": "/images/albums/shanghai/002.webp",
+        "width": 2048,
+        "height": 1152,
+        "bytes": 343210
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/002_thumb.webp",
+        "width": 1200,
+        "height": 675,
+        "bytes": 101490
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/002_thumb-400.webp",
+          "width": 400,
+          "height": 225,
+          "bytes": 13418
+        },
+        {
+          "src": "/images/albums/shanghai/002_thumb-800.webp",
+          "width": 800,
+          "height": 450,
+          "bytes": 46378
+        },
+        {
+          "src": "/images/albums/shanghai/002_thumb.webp",
+          "width": 1200,
+          "height": 675,
+          "bytes": 101490
+        }
+      ]
+    },
+    "shanghai/003": {
+      "width": 1367,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/003.webp",
+        "width": 1367,
+        "height": 2048,
+        "bytes": 460436
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/003_thumb.webp",
+        "width": 801,
+        "height": 1200,
+        "bytes": 136114
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/003_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 18000
+        },
+        {
+          "src": "/images/albums/shanghai/003_thumb-800.webp",
+          "width": 534,
+          "height": 800,
+          "bytes": 63998
+        },
+        {
+          "src": "/images/albums/shanghai/003_thumb.webp",
+          "width": 801,
+          "height": 1200,
+          "bytes": 136114
+        }
+      ]
+    },
+    "shanghai/004": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/004.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 545702
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/004_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 174420
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/004_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 20644
+        },
+        {
+          "src": "/images/albums/shanghai/004_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 81204
+        },
+        {
+          "src": "/images/albums/shanghai/004_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 174420
+        }
+      ]
+    },
+    "shanghai/005": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/005.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 474352
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/005_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 142198
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/005_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 17426
+        },
+        {
+          "src": "/images/albums/shanghai/005_thumb-800.webp",
+          "width": 800,
+          "height": 534,
+          "bytes": 64204
+        },
+        {
+          "src": "/images/albums/shanghai/005_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 142198
+        }
+      ]
+    },
+    "shanghai/006": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/006.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 771958
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/006_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 257796
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/006_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 30878
+        },
+        {
+          "src": "/images/albums/shanghai/006_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 110978
+        },
+        {
+          "src": "/images/albums/shanghai/006_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 257796
+        }
+      ]
+    },
+    "shanghai/007": {
+      "width": 1367,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/007.webp",
+        "width": 1367,
+        "height": 2048,
+        "bytes": 640932
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/007_thumb.webp",
+        "width": 801,
+        "height": 1200,
+        "bytes": 182910
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/007_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 18844
+        },
+        {
+          "src": "/images/albums/shanghai/007_thumb-800.webp",
+          "width": 534,
+          "height": 800,
+          "bytes": 75964
+        },
+        {
+          "src": "/images/albums/shanghai/007_thumb.webp",
+          "width": 801,
+          "height": 1200,
+          "bytes": 182910
+        }
+      ]
+    },
+    "shanghai/008": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/008.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 683040
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/008_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 223812
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/008_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 26014
+        },
+        {
+          "src": "/images/albums/shanghai/008_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 97686
+        },
+        {
+          "src": "/images/albums/shanghai/008_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 223812
+        }
+      ]
+    },
+    "shanghai/009": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/009.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 151586
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/009_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 49858
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/009_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 7746
+        },
+        {
+          "src": "/images/albums/shanghai/009_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 25162
+        },
+        {
+          "src": "/images/albums/shanghai/009_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 49858
+        }
+      ]
+    },
+    "shanghai/010": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/010.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 316182
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/010_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 90402
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/010_thumb-400.webp",
+          "width": 266,
+          "height": 400,
+          "bytes": 13686
+        },
+        {
+          "src": "/images/albums/shanghai/010_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 43504
+        },
+        {
+          "src": "/images/albums/shanghai/010_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 90402
+        }
+      ]
+    },
+    "shanghai/011": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/011.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 546102
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/011_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 232880
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/011_thumb-400.webp",
+          "width": 400,
+          "height": 266,
+          "bytes": 30742
+        },
+        {
+          "src": "/images/albums/shanghai/011_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 111986
+        },
+        {
+          "src": "/images/albums/shanghai/011_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 232880
+        }
+      ]
+    },
+    "shanghai/012": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/012.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 279940
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/012_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 99764
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/012_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 12948
+        },
+        {
+          "src": "/images/albums/shanghai/012_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 46100
+        },
+        {
+          "src": "/images/albums/shanghai/012_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 99764
+        }
+      ]
+    },
+    "shanghai/013": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/013.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 680818
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/013_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 215860
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/013_thumb-400.webp",
+          "width": 266,
+          "height": 400,
+          "bytes": 26708
+        },
+        {
+          "src": "/images/albums/shanghai/013_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 96736
+        },
+        {
+          "src": "/images/albums/shanghai/013_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 215860
+        }
+      ]
+    },
+    "shanghai/014": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/014.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 692592
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/014_thumb.webp",
+        "width": 799,
+        "height": 1200,
+        "bytes": 209478
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/014_thumb-400.webp",
+          "width": 266,
+          "height": 400,
+          "bytes": 25782
+        },
+        {
+          "src": "/images/albums/shanghai/014_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 95648
+        },
+        {
+          "src": "/images/albums/shanghai/014_thumb.webp",
+          "width": 799,
+          "height": 1200,
+          "bytes": 209478
+        }
+      ]
+    },
+    "shanghai/015": {
+      "width": 2048,
+      "height": 1152,
+      "full": {
+        "src": "/images/albums/shanghai/015.webp",
+        "width": 2048,
+        "height": 1152,
+        "bytes": 376906
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/015_thumb.webp",
+        "width": 1200,
+        "height": 675,
+        "bytes": 126908
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/015_thumb-400.webp",
+          "width": 400,
+          "height": 225,
+          "bytes": 16156
+        },
+        {
+          "src": "/images/albums/shanghai/015_thumb-800.webp",
+          "width": 800,
+          "height": 450,
+          "bytes": 56210
+        },
+        {
+          "src": "/images/albums/shanghai/015_thumb.webp",
+          "width": 1200,
+          "height": 675,
+          "bytes": 126908
+        }
+      ]
+    },
+    "shanghai/016": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/016.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 850372
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/016_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 223982
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/016_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 23112
+        },
+        {
+          "src": "/images/albums/shanghai/016_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 91176
+        },
+        {
+          "src": "/images/albums/shanghai/016_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 223982
+        }
+      ]
+    },
+    "shanghai/017": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/017.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 304750
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/017_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 105290
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/017_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 13892
+        },
+        {
+          "src": "/images/albums/shanghai/017_thumb-800.webp",
+          "width": 800,
+          "height": 534,
+          "bytes": 47748
+        },
+        {
+          "src": "/images/albums/shanghai/017_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 105290
+        }
+      ]
+    },
+    "shanghai/018": {
+      "width": 1280,
+      "height": 1001,
+      "full": {
+        "src": "/images/albums/shanghai/018.webp",
+        "width": 1280,
+        "height": 1001,
+        "bytes": 101788
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/018_thumb.webp",
+        "width": 1200,
+        "height": 938,
+        "bytes": 86168
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/018_thumb-400.webp",
+          "width": 400,
+          "height": 313,
+          "bytes": 14734
+        },
+        {
+          "src": "/images/albums/shanghai/018_thumb-800.webp",
+          "width": 800,
+          "height": 626,
+          "bytes": 46320
+        },
+        {
+          "src": "/images/albums/shanghai/018_thumb.webp",
+          "width": 1200,
+          "height": 938,
+          "bytes": 86168
+        }
+      ]
+    },
+    "shanghai/019": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/019.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 641026
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/019_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 140580
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/019_thumb-400.webp",
+          "width": 400,
+          "height": 266,
+          "bytes": 17252
+        },
+        {
+          "src": "/images/albums/shanghai/019_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 60444
+        },
+        {
+          "src": "/images/albums/shanghai/019_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 140580
+        }
+      ]
+    },
+    "shanghai/020": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/020.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 186060
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/020_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 55006
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/020_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 9214
+        },
+        {
+          "src": "/images/albums/shanghai/020_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 26656
+        },
+        {
+          "src": "/images/albums/shanghai/020_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 55006
+        }
+      ]
+    },
+    "shanghai/021": {
+      "width": 2048,
+      "height": 1152,
+      "full": {
+        "src": "/images/albums/shanghai/021.webp",
+        "width": 2048,
+        "height": 1152,
+        "bytes": 156566
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/021_thumb.webp",
+        "width": 1200,
+        "height": 675,
+        "bytes": 63450
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/021_thumb-400.webp",
+          "width": 400,
+          "height": 225,
+          "bytes": 9758
+        },
+        {
+          "src": "/images/albums/shanghai/021_thumb-800.webp",
+          "width": 800,
+          "height": 450,
+          "bytes": 30828
+        },
+        {
+          "src": "/images/albums/shanghai/021_thumb.webp",
+          "width": 1200,
+          "height": 675,
+          "bytes": 63450
+        }
+      ]
+    },
+    "shanghai/022": {
+      "width": 2048,
+      "height": 1254,
+      "full": {
+        "src": "/images/albums/shanghai/022.webp",
+        "width": 2048,
+        "height": 1254,
+        "bytes": 541950
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/022_thumb.webp",
+        "width": 1200,
+        "height": 735,
+        "bytes": 105372
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/022_thumb-400.webp",
+          "width": 400,
+          "height": 245,
+          "bytes": 10748
+        },
+        {
+          "src": "/images/albums/shanghai/022_thumb-800.webp",
+          "width": 800,
+          "height": 490,
+          "bytes": 37296
+        },
+        {
+          "src": "/images/albums/shanghai/022_thumb.webp",
+          "width": 1200,
+          "height": 735,
+          "bytes": 105372
+        }
+      ]
+    },
+    "shanghai/023": {
+      "width": 2048,
+      "height": 1343,
+      "full": {
+        "src": "/images/albums/shanghai/023.webp",
+        "width": 2048,
+        "height": 1343,
+        "bytes": 307902
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/023_thumb.webp",
+        "width": 1200,
+        "height": 787,
+        "bytes": 123638
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/023_thumb-400.webp",
+          "width": 400,
+          "height": 262,
+          "bytes": 17360
+        },
+        {
+          "src": "/images/albums/shanghai/023_thumb-800.webp",
+          "width": 800,
+          "height": 525,
+          "bytes": 58632
+        },
+        {
+          "src": "/images/albums/shanghai/023_thumb.webp",
+          "width": 1200,
+          "height": 787,
+          "bytes": 123638
+        }
+      ]
+    },
+    "shanghai/024": {
+      "width": 1356,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/024.webp",
+        "width": 1356,
+        "height": 2048,
+        "bytes": 546710
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/024_thumb.webp",
+        "width": 794,
+        "height": 1200,
+        "bytes": 217416
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/024_thumb-400.webp",
+          "width": 265,
+          "height": 400,
+          "bytes": 32236
+        },
+        {
+          "src": "/images/albums/shanghai/024_thumb-800.webp",
+          "width": 529,
+          "height": 800,
+          "bytes": 107384
+        },
+        {
+          "src": "/images/albums/shanghai/024_thumb.webp",
+          "width": 794,
+          "height": 1200,
+          "bytes": 217416
+        }
+      ]
+    },
+    "shanghai/025": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/025.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 372488
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/025_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 145416
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/025_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 20164
+        },
+        {
+          "src": "/images/albums/shanghai/025_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 69692
+        },
+        {
+          "src": "/images/albums/shanghai/025_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 145416
+        }
+      ]
+    },
+    "shanghai/026": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/026.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 291114
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/026_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 107624
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/026_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 14984
+        },
+        {
+          "src": "/images/albums/shanghai/026_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 50540
+        },
+        {
+          "src": "/images/albums/shanghai/026_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 107624
+        }
+      ]
+    },
+    "shanghai/027": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/027.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 322006
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/027_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 126174
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/027_thumb-400.webp",
+          "width": 400,
+          "height": 266,
+          "bytes": 19318
+        },
+        {
+          "src": "/images/albums/shanghai/027_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 61956
+        },
+        {
+          "src": "/images/albums/shanghai/027_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 126174
+        }
+      ]
+    },
+    "shanghai/028": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/028.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 283280
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/028_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 101388
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/028_thumb-400.webp",
+          "width": 266,
+          "height": 400,
+          "bytes": 13842
+        },
+        {
+          "src": "/images/albums/shanghai/028_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 48874
+        },
+        {
+          "src": "/images/albums/shanghai/028_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 101388
+        }
+      ]
+    },
+    "shanghai/029": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/029.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 755964
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/029_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 212324
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/029_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 28292
+        },
+        {
+          "src": "/images/albums/shanghai/029_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 96038
+        },
+        {
+          "src": "/images/albums/shanghai/029_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 212324
+        }
+      ]
+    },
+    "shanghai/030": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/030.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 264860
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/030_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 102016
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/030_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 14480
+        },
+        {
+          "src": "/images/albums/shanghai/030_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 50176
+        },
+        {
+          "src": "/images/albums/shanghai/030_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 102016
+        }
+      ]
+    },
+    "shanghai/031": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/031.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 373230
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/031_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 150176
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/031_thumb-400.webp",
+          "width": 266,
+          "height": 400,
+          "bytes": 21736
+        },
+        {
+          "src": "/images/albums/shanghai/031_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 73586
+        },
+        {
+          "src": "/images/albums/shanghai/031_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 150176
+        }
+      ]
+    },
+    "shanghai/032": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/032.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 338406
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/032_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 130808
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/032_thumb-400.webp",
+          "width": 266,
+          "height": 400,
+          "bytes": 16894
+        },
+        {
+          "src": "/images/albums/shanghai/032_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 61268
+        },
+        {
+          "src": "/images/albums/shanghai/032_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 130808
+        }
+      ]
+    },
+    "shanghai/033": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/033.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 600272
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/033_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 124206
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/033_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 10562
+        },
+        {
+          "src": "/images/albums/shanghai/033_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 39966
+        },
+        {
+          "src": "/images/albums/shanghai/033_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 124206
+        }
+      ]
+    },
+    "shanghai/034": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/034.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 601970
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/034_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 118052
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/034_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 11834
+        },
+        {
+          "src": "/images/albums/shanghai/034_thumb-800.webp",
+          "width": 534,
+          "height": 800,
+          "bytes": 43786
+        },
+        {
+          "src": "/images/albums/shanghai/034_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 118052
+        }
+      ]
+    },
+    "shanghai/035": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/035.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 344440
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/035_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 120920
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/035_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 16930
+        },
+        {
+          "src": "/images/albums/shanghai/035_thumb-800.webp",
+          "width": 534,
+          "height": 800,
+          "bytes": 57824
+        },
+        {
+          "src": "/images/albums/shanghai/035_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 120920
+        }
+      ]
+    },
+    "shanghai/036": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/036.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 346636
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/036_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 132438
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/036_thumb-400.webp",
+          "width": 266,
+          "height": 400,
+          "bytes": 18424
+        },
+        {
+          "src": "/images/albums/shanghai/036_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 62736
+        },
+        {
+          "src": "/images/albums/shanghai/036_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 132438
+        }
+      ]
+    },
+    "shanghai/037": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/037.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 261030
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/037_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 102812
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/037_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 15152
+        },
+        {
+          "src": "/images/albums/shanghai/037_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 50562
+        },
+        {
+          "src": "/images/albums/shanghai/037_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 102812
+        }
+      ]
+    },
+    "shanghai/038": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/038.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 381648
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/038_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 84726
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/038_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 12952
+        },
+        {
+          "src": "/images/albums/shanghai/038_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 40798
+        },
+        {
+          "src": "/images/albums/shanghai/038_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 84726
+        }
+      ]
+    },
+    "shanghai/039": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/039.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 139986
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/039_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 48190
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/039_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 6430
+        },
+        {
+          "src": "/images/albums/shanghai/039_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 22074
+        },
+        {
+          "src": "/images/albums/shanghai/039_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 48190
+        }
+      ]
+    },
+    "shanghai/040": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/040.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 210736
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/040_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 79588
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/040_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 10822
+        },
+        {
+          "src": "/images/albums/shanghai/040_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 38964
+        },
+        {
+          "src": "/images/albums/shanghai/040_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 79588
+        }
+      ]
+    },
+    "shanghai/041": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/041.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 402176
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/041_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 105808
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/041_thumb-400.webp",
+          "width": 400,
+          "height": 266,
+          "bytes": 15300
+        },
+        {
+          "src": "/images/albums/shanghai/041_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 50418
+        },
+        {
+          "src": "/images/albums/shanghai/041_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 105808
+        }
+      ]
+    },
+    "shanghai/042": {
+      "width": 2048,
+      "height": 1152,
+      "full": {
+        "src": "/images/albums/shanghai/042.webp",
+        "width": 2048,
+        "height": 1152,
+        "bytes": 259054
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/042_thumb.webp",
+        "width": 1200,
+        "height": 675,
+        "bytes": 98800
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/042_thumb-400.webp",
+          "width": 400,
+          "height": 225,
+          "bytes": 17960
+        },
+        {
+          "src": "/images/albums/shanghai/042_thumb-800.webp",
+          "width": 800,
+          "height": 450,
+          "bytes": 51674
+        },
+        {
+          "src": "/images/albums/shanghai/042_thumb.webp",
+          "width": 1200,
+          "height": 675,
+          "bytes": 98800
+        }
+      ]
+    },
+    "shanghai/043": {
+      "width": 2048,
+      "height": 1152,
+      "full": {
+        "src": "/images/albums/shanghai/043.webp",
+        "width": 2048,
+        "height": 1152,
+        "bytes": 188202
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/043_thumb.webp",
+        "width": 1200,
+        "height": 675,
+        "bytes": 75138
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/043_thumb-400.webp",
+          "width": 400,
+          "height": 225,
+          "bytes": 17008
+        },
+        {
+          "src": "/images/albums/shanghai/043_thumb-800.webp",
+          "width": 800,
+          "height": 450,
+          "bytes": 42862
+        },
+        {
+          "src": "/images/albums/shanghai/043_thumb.webp",
+          "width": 1200,
+          "height": 675,
+          "bytes": 75138
+        }
+      ]
+    },
+    "shanghai/044": {
+      "width": 2048,
+      "height": 1152,
+      "full": {
+        "src": "/images/albums/shanghai/044.webp",
+        "width": 2048,
+        "height": 1152,
+        "bytes": 224430
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/044_thumb.webp",
+        "width": 1200,
+        "height": 675,
+        "bytes": 99360
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/044_thumb-400.webp",
+          "width": 400,
+          "height": 225,
+          "bytes": 19942
+        },
+        {
+          "src": "/images/albums/shanghai/044_thumb-800.webp",
+          "width": 800,
+          "height": 450,
+          "bytes": 54416
+        },
+        {
+          "src": "/images/albums/shanghai/044_thumb.webp",
+          "width": 1200,
+          "height": 675,
+          "bytes": 99360
+        }
+      ]
+    },
+    "shanghai/045": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/045.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 215506
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/045_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 85514
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/045_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 15532
+        },
+        {
+          "src": "/images/albums/shanghai/045_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 45518
+        },
+        {
+          "src": "/images/albums/shanghai/045_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 85514
+        }
+      ]
+    },
+    "shanghai/046": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/046.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 158830
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/046_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 73208
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/046_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 16166
+        },
+        {
+          "src": "/images/albums/shanghai/046_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 42844
+        },
+        {
+          "src": "/images/albums/shanghai/046_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 73208
+        }
+      ]
+    },
+    "shanghai/047": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/047.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 486082
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/047_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 186466
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/047_thumb-400.webp",
+          "width": 400,
+          "height": 266,
+          "bytes": 27572
+        },
+        {
+          "src": "/images/albums/shanghai/047_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 93022
+        },
+        {
+          "src": "/images/albums/shanghai/047_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 186466
+        }
+      ]
+    },
+    "shanghai/048": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/048.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 515204
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/048_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 121034
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/048_thumb-400.webp",
+          "width": 266,
+          "height": 400,
+          "bytes": 15310
+        },
+        {
+          "src": "/images/albums/shanghai/048_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 52002
+        },
+        {
+          "src": "/images/albums/shanghai/048_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 121034
+        }
+      ]
+    },
+    "shanghai/049": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/049.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 684734
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/049_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 222058
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/049_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 31514
+        },
+        {
+          "src": "/images/albums/shanghai/049_thumb-800.webp",
+          "width": 800,
+          "height": 534,
+          "bytes": 106828
+        },
+        {
+          "src": "/images/albums/shanghai/049_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 222058
+        }
+      ]
+    },
+    "shanghai/050": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/050.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 508700
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/050_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 191908
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/050_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 28078
+        },
+        {
+          "src": "/images/albums/shanghai/050_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 95492
+        },
+        {
+          "src": "/images/albums/shanghai/050_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 191908
+        }
+      ]
+    },
+    "shanghai/051": {
+      "width": 1366,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/051.webp",
+        "width": 1366,
+        "height": 2048,
+        "bytes": 216110
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/051_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 86186
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/051_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 13704
+        },
+        {
+          "src": "/images/albums/shanghai/051_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 42782
+        },
+        {
+          "src": "/images/albums/shanghai/051_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 86186
+        }
+      ]
+    },
+    "shanghai/052": {
+      "width": 2048,
+      "height": 1366,
+      "full": {
+        "src": "/images/albums/shanghai/052.webp",
+        "width": 2048,
+        "height": 1366,
+        "bytes": 292856
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/052_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 109634
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/052_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 18384
+        },
+        {
+          "src": "/images/albums/shanghai/052_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 55942
+        },
+        {
+          "src": "/images/albums/shanghai/052_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 109634
+        }
+      ]
+    },
+    "shanghai/053": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/053.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 156098
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/053_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 68038
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/053_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 15380
+        },
+        {
+          "src": "/images/albums/shanghai/053_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 39550
+        },
+        {
+          "src": "/images/albums/shanghai/053_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 68038
+        }
+      ]
+    },
+    "shanghai/054": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/054.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 499780
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/054_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 201702
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/054_thumb-400.webp",
+          "width": 400,
+          "height": 266,
+          "bytes": 30036
+        },
+        {
+          "src": "/images/albums/shanghai/054_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 100916
+        },
+        {
+          "src": "/images/albums/shanghai/054_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 201702
+        }
+      ]
+    },
+    "shanghai/055": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/055.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 553462
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/055_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 215416
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/055_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 28914
+        },
+        {
+          "src": "/images/albums/shanghai/055_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 102988
+        },
+        {
+          "src": "/images/albums/shanghai/055_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 215416
+        }
+      ]
+    },
+    "shanghai/056": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/056.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 432794
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/056_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 177736
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/056_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 25922
+        },
+        {
+          "src": "/images/albums/shanghai/056_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 89852
+        },
+        {
+          "src": "/images/albums/shanghai/056_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 177736
+        }
+      ]
+    },
+    "shanghai/057": {
+      "width": 1921,
+      "height": 1280,
+      "full": {
+        "src": "/images/albums/shanghai/057.webp",
+        "width": 1921,
+        "height": 1280,
+        "bytes": 332768
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/057_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 169720
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/057_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 25822
+        },
+        {
+          "src": "/images/albums/shanghai/057_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 86530
+        },
+        {
+          "src": "/images/albums/shanghai/057_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 169720
+        }
+      ]
+    },
+    "shanghai/058": {
+      "width": 1920,
+      "height": 1280,
+      "full": {
+        "src": "/images/albums/shanghai/058.webp",
+        "width": 1920,
+        "height": 1280,
+        "bytes": 171690
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/058_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 94474
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/058_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 20314
+        },
+        {
+          "src": "/images/albums/shanghai/058_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 55714
+        },
+        {
+          "src": "/images/albums/shanghai/058_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 94474
+        }
+      ]
+    },
+    "shanghai/059": {
+      "width": 1920,
+      "height": 1280,
+      "full": {
+        "src": "/images/albums/shanghai/059.webp",
+        "width": 1920,
+        "height": 1280,
+        "bytes": 150018
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/059_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 83638
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/059_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 17650
+        },
+        {
+          "src": "/images/albums/shanghai/059_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 49020
+        },
+        {
+          "src": "/images/albums/shanghai/059_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 83638
+        }
+      ]
+    },
+    "shanghai/060": {
+      "width": 2048,
+      "height": 1366,
+      "full": {
+        "src": "/images/albums/shanghai/060.webp",
+        "width": 2048,
+        "height": 1366,
+        "bytes": 125430
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/060_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 57610
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/060_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 13848
+        },
+        {
+          "src": "/images/albums/shanghai/060_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 34512
+        },
+        {
+          "src": "/images/albums/shanghai/060_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 57610
+        }
+      ]
+    },
+    "shanghai/061": {
+      "width": 2048,
+      "height": 1366,
+      "full": {
+        "src": "/images/albums/shanghai/061.webp",
+        "width": 2048,
+        "height": 1366,
+        "bytes": 142000
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/061_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 55678
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/061_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 8838
+        },
+        {
+          "src": "/images/albums/shanghai/061_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 27670
+        },
+        {
+          "src": "/images/albums/shanghai/061_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 55678
+        }
+      ]
+    },
+    "shanghai/062": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/062.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 177828
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/062_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 66320
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/062_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 9460
+        },
+        {
+          "src": "/images/albums/shanghai/062_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 31248
+        },
+        {
+          "src": "/images/albums/shanghai/062_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 66320
+        }
+      ]
+    },
+    "shanghai/063": {
+      "width": 1280,
+      "height": 1920,
+      "full": {
+        "src": "/images/albums/shanghai/063.webp",
+        "width": 1280,
+        "height": 1920,
+        "bytes": 147268
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/063_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 69980
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/063_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 9352
+        },
+        {
+          "src": "/images/albums/shanghai/063_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 33132
+        },
+        {
+          "src": "/images/albums/shanghai/063_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 69980
+        }
+      ]
+    },
+    "shanghai/064": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/064.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 142398
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/064_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 55548
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/064_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 9030
+        },
+        {
+          "src": "/images/albums/shanghai/064_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 27282
+        },
+        {
+          "src": "/images/albums/shanghai/064_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 55548
+        }
+      ]
+    },
+    "shanghai/065": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/065.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 209424
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/065_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 91164
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/065_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 16702
+        },
+        {
+          "src": "/images/albums/shanghai/065_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 48284
+        },
+        {
+          "src": "/images/albums/shanghai/065_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 91164
+        }
+      ]
+    },
+    "shanghai/066": {
+      "width": 1280,
+      "height": 853,
+      "full": {
+        "src": "/images/albums/shanghai/066.webp",
+        "width": 1280,
+        "height": 853,
+        "bytes": 146076
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/066_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 121472
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/066_thumb-400.webp",
+          "width": 400,
+          "height": 266,
+          "bytes": 25428
+        },
+        {
+          "src": "/images/albums/shanghai/066_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 72052
+        },
+        {
+          "src": "/images/albums/shanghai/066_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 121472
+        }
+      ]
+    },
+    "shanghai/067": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/067.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 128552
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/067_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 53474
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/067_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 9696
+        },
+        {
+          "src": "/images/albums/shanghai/067_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 28630
+        },
+        {
+          "src": "/images/albums/shanghai/067_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 53474
+        }
+      ]
+    },
+    "shanghai/068": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/068.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 271292
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/068_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 102106
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/068_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 14418
+        },
+        {
+          "src": "/images/albums/shanghai/068_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 48652
+        },
+        {
+          "src": "/images/albums/shanghai/068_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 102106
+        }
+      ]
+    },
+    "shanghai/069": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/069.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 70072
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/069_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 29690
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/069_thumb-400.webp",
+          "width": 400,
+          "height": 266,
+          "bytes": 5850
+        },
+        {
+          "src": "/images/albums/shanghai/069_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 16602
+        },
+        {
+          "src": "/images/albums/shanghai/069_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 29690
+        }
+      ]
+    },
+    "shanghai/070": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/070.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 179782
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/070_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 44050
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/070_thumb-400.webp",
+          "width": 266,
+          "height": 400,
+          "bytes": 5654
+        },
+        {
+          "src": "/images/albums/shanghai/070_thumb-800.webp",
+          "width": 534,
+          "height": 800,
+          "bytes": 18460
+        },
+        {
+          "src": "/images/albums/shanghai/070_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 44050
+        }
+      ]
+    },
+    "shanghai/071": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/071.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 119646
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/071_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 43346
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/071_thumb-400.webp",
+          "width": 400,
+          "height": 266,
+          "bytes": 6658
+        },
+        {
+          "src": "/images/albums/shanghai/071_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 21032
+        },
+        {
+          "src": "/images/albums/shanghai/071_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 43346
+        }
+      ]
+    },
+    "shanghai/072": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/072.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 200290
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/072_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 71404
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/072_thumb-400.webp",
+          "width": 266,
+          "height": 400,
+          "bytes": 10976
+        },
+        {
+          "src": "/images/albums/shanghai/072_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 34946
+        },
+        {
+          "src": "/images/albums/shanghai/072_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 71404
+        }
+      ]
+    },
+    "shanghai/073": {
+      "width": 2048,
+      "height": 1152,
+      "full": {
+        "src": "/images/albums/shanghai/073.webp",
+        "width": 2048,
+        "height": 1152,
+        "bytes": 389496
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/073_thumb.webp",
+        "width": 1200,
+        "height": 675,
+        "bytes": 51080
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/073_thumb-400.webp",
+          "width": 400,
+          "height": 225,
+          "bytes": 2694
+        },
+        {
+          "src": "/images/albums/shanghai/073_thumb-800.webp",
+          "width": 800,
+          "height": 450,
+          "bytes": 11774
+        },
+        {
+          "src": "/images/albums/shanghai/073_thumb.webp",
+          "width": 1200,
+          "height": 675,
+          "bytes": 51080
+        }
+      ]
+    },
+    "shanghai/074": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/074.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 86804
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/074_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 35900
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/074_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 6208
+        },
+        {
+          "src": "/images/albums/shanghai/074_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 18314
+        },
+        {
+          "src": "/images/albums/shanghai/074_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 35900
+        }
+      ]
+    },
+    "shanghai/075": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/075.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 54758
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/075_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 21456
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/075_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 4360
+        },
+        {
+          "src": "/images/albums/shanghai/075_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 11634
+        },
+        {
+          "src": "/images/albums/shanghai/075_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 21456
+        }
+      ]
+    },
+    "shanghai/076": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/076.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 165362
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/076_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 49704
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/076_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 7430
+        },
+        {
+          "src": "/images/albums/shanghai/076_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 23720
+        },
+        {
+          "src": "/images/albums/shanghai/076_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 49704
+        }
+      ]
+    },
+    "shanghai/077": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/077.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 94126
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/077_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 31638
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/077_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 5178
+        },
+        {
+          "src": "/images/albums/shanghai/077_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 15816
+        },
+        {
+          "src": "/images/albums/shanghai/077_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 31638
+        }
+      ]
+    },
+    "shanghai/078": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/078.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 212142
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/078_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 71546
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/078_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 11602
+        },
+        {
+          "src": "/images/albums/shanghai/078_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 35594
+        },
+        {
+          "src": "/images/albums/shanghai/078_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 71546
+        }
+      ]
+    },
+    "shanghai/079": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/079.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 177798
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/079_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 72946
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/079_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 14378
+        },
+        {
+          "src": "/images/albums/shanghai/079_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 40928
+        },
+        {
+          "src": "/images/albums/shanghai/079_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 72946
+        }
+      ]
+    },
+    "shanghai/080": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/080.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 195260
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/080_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 76516
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/080_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 11668
+        },
+        {
+          "src": "/images/albums/shanghai/080_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 36804
+        },
+        {
+          "src": "/images/albums/shanghai/080_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 76516
+        }
+      ]
+    },
+    "shanghai/081": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/081.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 160896
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/081_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 68662
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/081_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 13386
+        },
+        {
+          "src": "/images/albums/shanghai/081_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 37548
+        },
+        {
+          "src": "/images/albums/shanghai/081_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 68662
+        }
+      ]
+    },
+    "shanghai/082": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/082.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 64836
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/082_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 31332
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/082_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 8324
+        },
+        {
+          "src": "/images/albums/shanghai/082_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 19034
+        },
+        {
+          "src": "/images/albums/shanghai/082_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 31332
+        }
+      ]
+    },
+    "shanghai/083": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/083.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 128592
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/083_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 57538
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/083_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 10874
+        },
+        {
+          "src": "/images/albums/shanghai/083_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 31256
+        },
+        {
+          "src": "/images/albums/shanghai/083_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 57538
+        }
+      ]
+    },
+    "shanghai/084": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/084.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 42676
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/084_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 17190
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/084_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 3530
+        },
+        {
+          "src": "/images/albums/shanghai/084_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 9570
+        },
+        {
+          "src": "/images/albums/shanghai/084_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 17190
+        }
+      ]
+    },
+    "shanghai/085": {
+      "width": 2048,
+      "height": 1496,
+      "full": {
+        "src": "/images/albums/shanghai/085.webp",
+        "width": 2048,
+        "height": 1496,
+        "bytes": 48430
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/085_thumb.webp",
+        "width": 1200,
+        "height": 877,
+        "bytes": 21650
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/085_thumb-400.webp",
+          "width": 400,
+          "height": 292,
+          "bytes": 4474
+        },
+        {
+          "src": "/images/albums/shanghai/085_thumb-800.webp",
+          "width": 800,
+          "height": 585,
+          "bytes": 11612
+        },
+        {
+          "src": "/images/albums/shanghai/085_thumb.webp",
+          "width": 1200,
+          "height": 877,
+          "bytes": 21650
+        }
+      ]
+    },
+    "shanghai/086": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/086.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 83298
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/086_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 39242
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/086_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 9258
+        },
+        {
+          "src": "/images/albums/shanghai/086_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 22732
+        },
+        {
+          "src": "/images/albums/shanghai/086_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 39242
+        }
+      ]
+    },
+    "shanghai/087": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/087.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 140172
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/087_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 63334
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/087_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 13606
+        },
+        {
+          "src": "/images/albums/shanghai/087_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 36158
+        },
+        {
+          "src": "/images/albums/shanghai/087_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 63334
+        }
+      ]
+    },
+    "shanghai/088": {
+      "width": 2048,
+      "height": 1366,
+      "full": {
+        "src": "/images/albums/shanghai/088.webp",
+        "width": 2048,
+        "height": 1366,
+        "bytes": 98518
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/088_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 40436
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/088_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 7158
+        },
+        {
+          "src": "/images/albums/shanghai/088_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 21850
+        },
+        {
+          "src": "/images/albums/shanghai/088_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 40436
+        }
+      ]
+    },
+    "shanghai/089": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/089.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 121276
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/089_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 49316
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/089_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 8136
+        },
+        {
+          "src": "/images/albums/shanghai/089_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 26878
+        },
+        {
+          "src": "/images/albums/shanghai/089_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 49316
+        }
+      ]
+    },
+    "shanghai/090": {
+      "width": 1365,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/090.webp",
+        "width": 1365,
+        "height": 2048,
+        "bytes": 717996
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/090_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 245114
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/090_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 29834
+        },
+        {
+          "src": "/images/albums/shanghai/090_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 110326
+        },
+        {
+          "src": "/images/albums/shanghai/090_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 245114
+        }
+      ]
+    },
+    "shanghai/091": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/091.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 989258
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/091_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 341110
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/091_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 37440
+        },
+        {
+          "src": "/images/albums/shanghai/091_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 150356
+        },
+        {
+          "src": "/images/albums/shanghai/091_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 341110
+        }
+      ]
+    },
+    "shanghai/092": {
+      "width": 2048,
+      "height": 1152,
+      "full": {
+        "src": "/images/albums/shanghai/092.webp",
+        "width": 2048,
+        "height": 1152,
+        "bytes": 662306
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/092_thumb.webp",
+        "width": 1200,
+        "height": 675,
+        "bytes": 202320
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/092_thumb-400.webp",
+          "width": 400,
+          "height": 224,
+          "bytes": 20496
+        },
+        {
+          "src": "/images/albums/shanghai/092_thumb-800.webp",
+          "width": 800,
+          "height": 449,
+          "bytes": 84226
+        },
+        {
+          "src": "/images/albums/shanghai/092_thumb.webp",
+          "width": 1200,
+          "height": 675,
+          "bytes": 202320
+        }
+      ]
+    },
+    "shanghai/093": {
+      "width": 2048,
+      "height": 1536,
+      "full": {
+        "src": "/images/albums/shanghai/093.webp",
+        "width": 2048,
+        "height": 1536,
+        "bytes": 712766
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/093_thumb.webp",
+        "width": 1200,
+        "height": 900,
+        "bytes": 228264
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/093_thumb-400.webp",
+          "width": 400,
+          "height": 300,
+          "bytes": 29772
+        },
+        {
+          "src": "/images/albums/shanghai/093_thumb-800.webp",
+          "width": 800,
+          "height": 600,
+          "bytes": 106706
+        },
+        {
+          "src": "/images/albums/shanghai/093_thumb.webp",
+          "width": 1200,
+          "height": 900,
+          "bytes": 228264
+        }
+      ]
+    },
+    "shanghai/094": {
+      "width": 1366,
+      "height": 2048,
+      "full": {
+        "src": "/images/albums/shanghai/094.webp",
+        "width": 1366,
+        "height": 2048,
+        "bytes": 768794
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/094_thumb.webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 264822
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/094_thumb-400.webp",
+          "width": 267,
+          "height": 400,
+          "bytes": 31764
+        },
+        {
+          "src": "/images/albums/shanghai/094_thumb-800.webp",
+          "width": 533,
+          "height": 800,
+          "bytes": 116840
+        },
+        {
+          "src": "/images/albums/shanghai/094_thumb.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 264822
+        }
+      ]
+    },
+    "shanghai/095": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/095.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 481718
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/095_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 172246
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/095_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 23814
+        },
+        {
+          "src": "/images/albums/shanghai/095_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 84010
+        },
+        {
+          "src": "/images/albums/shanghai/095_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 172246
+        }
+      ]
+    },
+    "shanghai/096": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/096.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 380430
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/096_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 138840
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/096_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 19856
+        },
+        {
+          "src": "/images/albums/shanghai/096_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 67134
+        },
+        {
+          "src": "/images/albums/shanghai/096_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 138840
+        }
+      ]
+    },
+    "shanghai/097": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/097.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 265520
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/097_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 80082
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/097_thumb-400.webp",
+          "width": 400,
+          "height": 266,
+          "bytes": 9654
+        },
+        {
+          "src": "/images/albums/shanghai/097_thumb-800.webp",
+          "width": 800,
+          "height": 534,
+          "bytes": 35794
+        },
+        {
+          "src": "/images/albums/shanghai/097_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 80082
+        }
+      ]
+    },
+    "shanghai/098": {
+      "width": 1920,
+      "height": 1280,
+      "full": {
+        "src": "/images/albums/shanghai/098.webp",
+        "width": 1920,
+        "height": 1280,
+        "bytes": 112910
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/098_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 58982
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/098_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 12474
+        },
+        {
+          "src": "/images/albums/shanghai/098_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 32648
+        },
+        {
+          "src": "/images/albums/shanghai/098_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 58982
+        }
+      ]
+    },
+    "shanghai/099": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/099.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 375796
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/099_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 120624
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/099_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 19298
+        },
+        {
+          "src": "/images/albums/shanghai/099_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 59086
+        },
+        {
+          "src": "/images/albums/shanghai/099_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 120624
+        }
+      ]
+    },
+    "shanghai/100": {
+      "width": 2048,
+      "height": 1365,
+      "full": {
+        "src": "/images/albums/shanghai/100.webp",
+        "width": 2048,
+        "height": 1365,
+        "bytes": 215328
+      },
+      "thumbnail": {
+        "src": "/images/albums/shanghai/100_thumb.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 75552
+      },
+      "thumbnails": [
+        {
+          "src": "/images/albums/shanghai/100_thumb-400.webp",
+          "width": 400,
+          "height": 267,
+          "bytes": 12828
+        },
+        {
+          "src": "/images/albums/shanghai/100_thumb-800.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 37998
+        },
+        {
+          "src": "/images/albums/shanghai/100_thumb.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 75552
+        }
+      ]
+    }
+  }
+}

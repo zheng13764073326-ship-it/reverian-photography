@@ -13,15 +13,9 @@
   function showFonts() {
     for (const slot of fonts.splice(0)) slot.replaceWith(slot.content);
   }
-  // Some mobile browsers omit connection hints. Use the actual navigation
-  // time as a fallback, and release fonts promptly so text never flashes late.
+  // Release album fonts immediately so first-time visitors see the real typeface right away.
   const slow = limited || (!connection && performance.now() > 1400);
-  let fontTimer;
-  if (!slow || navigator.serviceWorker?.controller) showFonts();
-  else {
-    fontTimer = setTimeout(showFonts, 1200);
-    window.addEventListener('beforeprint', showFonts);
-  }
+  showFonts();
   const mobile = matchMedia('(max-width: 520px)');
   const limit = slow ? 2 : 3;
   let observer, viewport, timer;
@@ -55,10 +49,7 @@
   function pump() {
     clearTimeout(timer);
     if (document.hidden || viewer?.open) return;
-    if (fonts.length && ready) {
-      clearTimeout(fontTimer);
-      showFonts();
-    }
+    if (fonts.length) showFonts();
     if (!near.size) {
       // Warm a single photograph beyond a long essay, respecting data saver.
       if (slow && ready && !save && !active.size && pending.has(photos[1]) && scrollY < innerHeight) {
