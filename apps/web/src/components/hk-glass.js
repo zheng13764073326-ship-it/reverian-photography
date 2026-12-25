@@ -8,7 +8,6 @@ export function makeLens(root, panel, canvas, reduced) {
     tx = 0.24,
     ty = 0.11;
   let waves = [],
-    texture = null,
     w = 0,
     h = 0,
     visible = true,
@@ -16,18 +15,10 @@ export function makeLens(root, panel, canvas, reduced) {
   const clock = () => performance.now() * 0.001;
   const F = `#version 300 es
  precision highp float;
- uniform sampler2D srcA;
- uniform vec4 view,ring0,ring1;
+ uniform vec4 ring0,ring1;
  uniform vec2 size,light;
  uniform float corner,ratio;
- const float paper=1.;
  out vec4 color;
- // Local light scattered back from the print, sampled in its original colour space.
- vec3 radiance(vec2 px, float width){
-   vec2 a=view.xy+px*view.zw;
-   float lod=log2(max(1.,width*view.z*float(textureSize(srcA,0).x)));
-   return textureLod(srcA,a,lod).rgb;
- }
  // An outgoing crest followed by a shallower, slower wake.
  vec4 ripple(vec2 p,vec4 k){
    if(k.w<=0.)return vec4(0.);
@@ -47,49 +38,36 @@ export function makeLens(root, panel, canvas, reduced) {
    vec2 rel=p-size*.5, q=abs(rel)-size*.5+corner;
    float d=max(0.,corner-length(max(q,0.))-min(max(q.x,q.y),0.));
    vec2 n=sign(rel)*(max(q.x,q.y)>0.?normalize(max(q,0.)):q.x>q.y?vec2(1.,0.):vec2(0.,1.));
-   float width=clamp(size.y*.105,8.,15.);
-   // Rounded, polished edge. Snell refraction from air into clear crown glass.
+   float width=clamp(size.y*.115,9.,16.);
+   // Rounded, polished edge on uniform warm paper (#f4f1e9) with no cover color spill.
    float slope=pow(clamp(1.-d/width,0.,1.),1.82)*.992;
    vec3 normal=vec3(n*slope,sqrt(1.-slope*slope));
-   vec3 ray=refract(vec3(0.,0.,-1.),normal,1./1.51);
    vec4 wave=ripple(p,ring0)+ripple(p,ring1);
-   vec2 shift=ray.xy/max(.4,-ray.z)*(width*2.25)+wave.xy;
-   vec2 tap=p+shift-rel*.014;
-   float blur=mix(2.1,mix(16.,13.,paper),smoothstep(0.,width*1.8,d))*(1.-.54*wave.w);
-   vec2 o=vec2(.58,.22)*blur, t=vec2(-o.y,o.x)*.82;
-   vec3 lightField=radiance(tap,blur)*.28+.18*(radiance(tap+o,blur)+radiance(tap-o,blur)+radiance(tap+t,blur)+radiance(tap-t,blur));
-   if(d<width){
-     lightField.r=mix(lightField.r,radiance(tap-.034*shift,blur).r,slope);
-     lightField.b=mix(lightField.b,radiance(tap+.045*shift,blur).b,slope);
-   }
-   float luma=dot(lightField,vec3(.25,.61,.14));
-   vec3 reflected=lightField+(.31*(lightField-luma));
-   vec3 film=vec3(.965,.953,.921);
-   vec3 col=mix(film,reflected,.25-.12*uv.y)+.042;
-   // Broad overhead reflection, narrow glints and a dark band inside the rolled lip.
+   vec3 paperBase=vec3(.9569,.9451,.9137);
+   vec3 col=mix(paperBase,vec3(.985,.979,.962),.14*(1.-uv.y));
+   // Subtle neutral overhead sheen, crisp bevel glints and a gentle inner rim band.
    vec2 spot=light*.46+vec2(.11,-.19);
    float gleam=exp(-sq((uv.x-spot.x+.18*uv.y)/.27)-sq((uv.y-spot.y)/.95));
    float reverse=exp(-sq((uv.x-.85-.1*light.x+.1*uv.y)/.19)-sq((uv.y-1.)/.82));
-   col+=vec3(1.,.975,.914)*gleam*mix(.078,.064,paper)+vec3(.044,.061,.07)*reverse;
+   col+=vec3(1.,.992,.975)*gleam*.052-vec3(.018,.018,.016)*reverse;
    vec2 sun=normalize(vec2(-.69,-.82)+(light-.38)*.73);
    float nl=dot(n,sun);
-   float fresnel=.041*slope+.959*pow(1.-normal.z,5.);
+   float fresnel=.045*slope+.955*pow(1.-normal.z,5.);
    float glint=pow(abs(nl),9.);
    float sliver=exp(-sq((d-1.)/1.08));
    float inside=exp(-sq((d-width*.49)/(.22*width)));
-   float band=exp(-sq((d-width*.35)/(.23*width)));
-   float window=.4+.6*abs(cos(uv.x*6.8+uv.y*1.9-1.7*light.x));
-   float key=clamp(.22+.53*nl+1.23*glint,0.,1.)*window;
-   col=mix(col,lightField,(.19+.135*paper)*slope);
-   col*=1.-band*(.08+.26*(1.-paper))*(.68-.35*nl);
-   col+=vec3(1.,.99,.963)*((sliver*.52+fresnel*.65)*key+.1*sliver);
-   col+=vec3(.95,.99,1.)*(.018+.25*glint+.065*max(0.,-nl))*inside*window;
-   col+=vec3(1.,.98,.90)*(.045+.19*key)*exp(-d*.13)*max(0.,-nl);
-   float arc=exp(-sq((d-2.3)/1.25))*pow(max(0.,-nl),4.)*(.18+.82*uv.x);
-   col+=arc*vec3(.29,.323,.32);
-   col+=wave.z*mix(vec3(.18,.195,.21),vec3(.192,.184,.175),paper)+wave.w*vec3(.016,.018,.02);
+   float band=exp(-sq((d-width*.36)/(.24*width)));
+   float window=.42+.58*abs(cos(uv.x*6.8+uv.y*1.9-1.7*light.x));
+   float key=clamp(.24+.53*nl+1.2*glint,0.,1.)*window;
+   col*=1.-band*.115*(.72-.35*nl);
+   col+=vec3(1.,.996,.986)*((sliver*.58+fresnel*.72)*key+.14*sliver);
+   col+=vec3(.99,.995,1.)*(.022+.24*glint+.06*max(0.,-nl))*inside*window;
+   col+=vec3(1.,.992,.97)*(.038+.16*key)*exp(-d*.13)*max(0.,-nl);
+   float arc=exp(-sq((d-2.3)/1.25))*pow(max(0.,-nl),4.)*(.2+.8*uv.x);
+   col+=arc*vec3(.16,.16,.155);
+   col+=wave.z*vec3(.16,.156,.148)+wave.w*vec3(.015,.015,.014);
    float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))-.5;
-   color=vec4(col+grain*.006,1.);
+   color=vec4(clamp(col+grain*.005,0.,1.),1.);
  }`;
   function init() {
     const V = `#version 300 es
@@ -118,9 +96,8 @@ export function makeLens(root, panel, canvas, reduced) {
     gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pr));
     gl.useProgram(pr);
-    for (const l of ['srcA', 'view', 'ring0', 'ring1', 'size', 'light', 'corner', 'ratio'])
+    for (const l of ['ring0', 'ring1', 'size', 'light', 'corner', 'ratio'])
       loc[l] = gl.getUniformLocation(pr, l);
-    gl.uniform1i(loc.srcA, 0);
     ok = true;
   }
   function fallback() {
@@ -128,27 +105,8 @@ export function makeLens(root, panel, canvas, reduced) {
     canvas.hidden = true;
     panel.classList.remove('gpu');
   }
-  function use(img) {
-    let tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    for (let n of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, n, gl.CLAMP_TO_EDGE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    if (gl.getError() !== gl.NO_ERROR) {
-      gl.deleteTexture(tex);
-      throw Error('Texture unavailable');
-    }
-    return tex;
-  }
-  function offset() {
-    // Mirror the lower half of the print onto the supporting surface.
-    const coverage = Math.min(0.62, Math.max(0.32, (h * 2.4) / w));
-    return [0.008, 0.52 + coverage * 0.5, 0.984 / w, -coverage / h];
-  }
   function refresh() {
-    if (!ok || !texture) return;
+    if (!ok) return;
     const r = panel.getBoundingClientRect();
     w = r.width;
     h = r.height;
@@ -164,16 +122,14 @@ export function makeLens(root, panel, canvas, reduced) {
     gl.uniform1f(loc.ratio, dpi);
     gl.uniform2f(loc.size, w, h);
     gl.uniform1f(loc.corner, parseFloat(getComputedStyle(panel).borderRadius));
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.uniform4fv(loc.view, offset());
     request();
   }
   function request() {
-    if (!raf && visible && ok && texture) raf = requestAnimationFrame(draw);
+    if (!raf && visible && ok) raf = requestAnimationFrame(draw);
   }
   function draw() {
     raf = 0;
-    if (!ok || !w || !visible || !texture) return;
+    if (!ok || !w || !visible) return;
     const t = clock();
     waves = waves.filter((a) => t - a.start < 1.19);
     for (let i = 0; i < 2; i++) {
@@ -192,7 +148,7 @@ export function makeLens(root, panel, canvas, reduced) {
   }
   function point(x, y, strength = 1) {
     if (reduced.matches || !visible) return;
-    if (ok && texture) {
+    if (ok) {
       waves.unshift({x, y, start: clock(), power: strength});
       waves.length = Math.min(2, waves.length);
       request();
@@ -204,24 +160,11 @@ export function makeLens(root, panel, canvas, reduced) {
       el.addEventListener('animationend', () => el.remove(), {once: true});
     }
   }
-  let cover;
-  function photo(img) {
-    cover = img;
-    if (!ok) return;
-    try {
-      const next = use(img);
-      if (texture) gl.deleteTexture(texture);
-      texture = next;
-      refresh();
-    } catch {
-      fallback();
-    }
-  }
   function setup() {
     try {
       init();
       if (!ok) fallback();
-      else if (cover) photo(cover);
+      else refresh();
     } catch {
       fallback();
     }
@@ -229,7 +172,6 @@ export function makeLens(root, panel, canvas, reduced) {
   setup();
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
-    texture = null;
     fallback();
   });
   canvas.addEventListener('webglcontextrestored', setup);
@@ -258,19 +200,13 @@ export function makeLens(root, panel, canvas, reduced) {
     request();
   });
   return {
-    photo,
     point,
     destroy() {
       io.disconnect();
       ro.disconnect();
       if (raf) cancelAnimationFrame(raf);
-      if (gl) {
-        if (texture) gl.deleteTexture(texture);
-        if (pr) gl.deleteProgram(pr);
-      }
-      texture = null;
+      if (gl && pr) gl.deleteProgram(pr);
       ok = false;
-      cover = null;
     },
   };
 }

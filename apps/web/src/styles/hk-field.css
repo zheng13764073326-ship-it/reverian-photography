@@ -11,12 +11,13 @@ button{font:inherit;border:0;padding:0;background:none;display:inline-grid;place
 button:focus-visible,input:focus-visible{outline:2px solid var(--warm);outline-offset:4px}
 button svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none;transition:opacity .18s,transform .28s cubic-bezier(.2,1.6,.5,1);}
 
-.spill,.lens{display:none}
+.spill{display:none}
 .player{position:relative;isolation:isolate;width:100%;--r:32px;display:grid;align-items:center;grid-template-columns:auto auto 1fr 44px 56px 44px 1.45fr minmax(21%,16fr) .6fr 44px 44px;min-height:var(--bar);border-radius:var(--r);padding:0 2.4cqw 0 3.3cqw;touch-action:pan-y pinch-zoom;
- box-shadow:0 16px 28px -22px rgba(28,46,52,.22),0 4px 10px -6px rgba(21,41,52,.09),0 1px 2px rgba(28,48,68,.06)}
+ box-shadow:0 18px 29px -21px #1c2e3442,0 6px 10px -6px #1529341c,0 1px 2px #1c304418}
 .optics,.lip,.lens,.fake{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.optics{z-index:-1;clip-path:inset(0 round var(--r));border-radius:inherit;overflow:hidden;background:var(--paper,#f4f1e9)}
-.lip{border-radius:inherit;border:1px solid rgba(217,212,201,.78);box-shadow:inset 0 1px 1px rgba(255,255,255,.72),inset 0 -1px 3px rgba(38,39,34,.04)}
+.optics{z-index:-1;clip-path:inset(0 round var(--r));border-radius:inherit;overflow:hidden;background:linear-gradient(155deg,rgba(255,255,255,.55),rgba(244,241,233,.45));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.player.gpu .optics{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.lip{border-radius:inherit;box-shadow:inset 1px 1px 1.8px #ffffffd8,inset -.5px -.7px 1px #fff9ea99,inset 0 -2px 6px rgba(38,39,34,.08)}
 .fake i{position:absolute;display:block;width:60px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 7px #fff2,0 0 5px #dcf5eb44 inset,0 0 1px 1px #fff3;transform:translate(-50%,-50%);animation:swell 1s ease-out both}
 @keyframes swell{from{transform:translate(-50%,-50%) scale(.12);opacity:.9}to{transform:translate(-50%,-50%) scale(11);opacity:0}}
 

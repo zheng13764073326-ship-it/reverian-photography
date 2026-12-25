@@ -1,4 +1,5 @@
 import {localizedText} from '../lib/localized-text';
+import {makeLens} from './hk-glass.js';
 import sheets from '../styles/hk-field.css?raw';
 
 const tag = 'hk-field-recording';
@@ -51,6 +52,7 @@ class HongKongRecording extends HTMLElement {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)'),
       events = new AbortController();
     const watch = (el, t, f) => el.addEventListener(t, f, {signal: events.signal});
+    const lens = makeLens(root, player, $('.lens'), reduced);
     const label = (el, txt) => {
       const translated = localizedText(txt);
       el.setAttribute('aria-label', translated);
@@ -59,6 +61,7 @@ class HongKongRecording extends HTMLElement {
     const clamp = (v, l = 0, h = 1) => Math.min(Math.max(l, v), h);
     const fmt = (v) => [Math.floor(v / 60), Math.floor(v % 60)].map((t) => ('0' + t).slice(-2)).join(':');
     let toastTimer,
+      gesture = null,
       volBefore = 1;
     function toast(msg) {
       const out = $('.toast');
@@ -261,6 +264,37 @@ class HongKongRecording extends HTMLElement {
     $('.volume-wrap').onfocusout = (e) => {
       if (!$('.volume-wrap').contains(e.relatedTarget)) pop(false);
     };
+    player.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.button !== 0 || e.target.closest('.volume-pop')) return;
+        const r = player.getBoundingClientRect();
+        if (e.pointerType === 'touch') {
+          gesture = {x: e.clientX, y: e.clientY};
+          return;
+        }
+        lens.point(e.clientX - r.x, e.clientY - r.y);
+      },
+      {passive: true}
+    );
+    player.addEventListener(
+      'pointerup',
+      (e) => {
+        if (!gesture) return;
+        let r = player.getBoundingClientRect();
+        if (Math.hypot(gesture.x - e.clientX, gesture.y - e.clientY) < 10 || e.target === pos)
+          lens.point(e.clientX - r.x, e.clientY - r.y);
+        gesture = null;
+      },
+      {passive: true}
+    );
+    player.addEventListener('pointercancel', () => (gesture = null));
+    player.addEventListener('click', (e) => {
+      if (e.detail !== 0 || !e.target.closest('button')) return;
+      let box = e.target.closest('button').getBoundingClientRect(),
+        r = player.getBoundingClientRect();
+      lens.point(box.left + box.width / 2 - r.x, box.top + box.height / 2 - r.y);
+    });
     watch(root, 'keydown', (e) => {
       if (e.key === 'Escape' && !popup.hidden) {
         pop(false);
@@ -279,6 +313,7 @@ class HongKongRecording extends HTMLElement {
       a.pause();
       cancelAnimationFrame(played);
       clearTimeout(toastTimer);
+      lens.destroy();
       this.dispose = null;
     };
   }
