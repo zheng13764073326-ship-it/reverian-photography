@@ -70,6 +70,17 @@ class HongKongRecording extends HTMLElement {
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => (out.hidden = true), 2300);
     }
+    // Use the album's responsive cover as the only source of reflected light.
+    const cover = this.closest('.album-detail')?.querySelector('#album-arrival-cover img[data-album-cover]');
+    if (cover) {
+      const reflect = () => {
+        if (!cover.naturalWidth || !cover.currentSrc) return;
+        $('.spill').style.backgroundImage = 'url(' + JSON.stringify(cover.currentSrc) + ')';
+        lens.photo(cover);
+      };
+      watch(cover, 'load', reflect);
+      if (cover.complete) reflect();
+    }
     let played = 0,
       drag = false,
       duration = 89.28;
