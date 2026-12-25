@@ -8,15 +8,62 @@ const large = document.createElement("img");
 large.id = "large";
 large.decoding = "async";
 $("large-slot").replaceWith(large);
-const viewer=$("viewer"), paper=viewer.querySelector(".print-wrap");
+const viewer=$("viewer"), paper=viewer.querySelector(".print-wrap"), postcard=$("postcard");
+const printFront=postcard.querySelector(".print-front"), printBack=postcard.querySelector(".print-back");
+const postcardSerial=$("postcard-serial"), postcardYear=$("postcard-year");
 const setDownload=bindPhotoDownload(viewer);
 const pad=number=>String(number).padStart(2,"0");
 const motionAllowed=()=>!matchMedia("(prefers-reduced-motion: reduce)").matches;
-let scene, selected=0, desired=0, revision=0, movement=null, leaving=false;
+let scene, currentYear=editions[0].year, selected=0, desired=0, revision=0, movement=null, leaving=false;
+let flipped=false, autoFlipTimer=0, flipGlintTimer=0;
+const seenKey=year=>"reverian-memory-tree-postcard-"+year;
+function hasSeenPostcard(year){
+  try{return localStorage.getItem(seenKey(year))==="1";}catch{return false;}
+}
+function markSeenPostcard(year){
+  try{localStorage.setItem(seenKey(year),"1");}catch{}
+}
+function cancelAutoFlip(){
+  clearTimeout(autoFlipTimer);autoFlipTimer=0;
+}
+function setFlipped(next,instant=false){
+  cancelAutoFlip();
+  if(next)markSeenPostcard(currentYear);
+  const changed=flipped!==next;
+  flipped=next;
+  if(instant)postcard.classList.add("no-transition");
+  postcard.classList.toggle("is-flipped",next);
+  printFront.setAttribute("aria-hidden",String(next));
+  printFront.inert=next;
+  printBack.setAttribute("aria-hidden",String(!next));
+  printBack.inert=!next;
+  if(instant){
+    void postcard.offsetHeight;
+    postcard.classList.remove("no-transition");
+  }else if(changed&&motionAllowed()){
+    clearTimeout(flipGlintTimer);
+    postcard.classList.remove("is-flipping");
+    void postcard.offsetWidth;
+    postcard.classList.add("is-flipping");
+    flipGlintTimer=setTimeout(()=>postcard.classList.remove("is-flipping"),920);
+  }
+}
+function scheduleFirstAutoFlip(token){
+  cancelAutoFlip();
+  if(hasSeenPostcard(currentYear))return;
+  autoFlipTimer=setTimeout(()=>{
+    autoFlipTimer=0;
+    if(token!==revision||leaving||!viewer.open||flipped)return;
+    setFlipped(true);
+  },750);
+}
 function fillPhoto(i) {
   selected=i;desired=i;
   const p=photos[i];
-  $("pos").textContent=pad(i+1)+" / "+photos.length;
+  const serial=pad(i+1)+" / "+photos.length;
+  $("pos").textContent=serial;
+  if(postcardSerial)postcardSerial.textContent="No. "+serial;
+  if(postcardYear)postcardYear.textContent=String(currentYear);
   const image=$("large"),thumbnail=$("film").children[i].querySelector("img");
   image.width=p.w;image.height=p.h;image.alt="REVERIAN "+pad(i+1);
   // Keep the preview and decoded print in the same box, even on a cold cache.
@@ -31,6 +78,7 @@ function fillPhoto(i) {
 }
 function interrupt() {
   revision++;
+  cancelAutoFlip();
   if(movement){movement.cancel();movement=null;}
   return revision;
 }
@@ -48,15 +96,26 @@ function foldedFrame(origin) {
   return {transform:"perspective(1000px) translate("+dx+"px,"+dy+"px) rotateZ("+(origin.rotation||0)+"rad) rotateY(-45deg) scale("+scale+")",clipPath:"inset(7% 13% 10% 13%)",opacity:.9};
 }
 const unfolded={transform:"perspective(1000px) translate(0,0) rotateZ(0) rotateY(0) scale(1)",clipPath:"inset(0%)",opacity:1};
-function presentPhoto(i) {
-  interrupt();leaving=false;fillPhoto(i);
-  viewer.classList.remove("returning");if(!viewer.open)viewer.showModal();
+async function presentPhoto(i) {
+  const token=interrupt();leaving=false;
+  const origin=scene.frame(i);
+  setFlipped(false,true);
+  fillPhoto(i);
+  viewer.classList.remove("returning");
+  const opening=!viewer.open;
+  if(opening)viewer.showModal();
   scene.markFocused(i);viewer.querySelector(".close").focus({preventScroll:true});
+  if(opening&&motionAllowed()){
+    await animatePaper([foldedFrame(origin),unfolded],600,"cubic-bezier(.22,.8,.25,1)");
+    if(token!==revision||leaving||!viewer.open)return;
+  }
+  scheduleFirstAutoFlip(token);
 }
 async function switchPhoto(step) {
   if(leaving||!viewer.open)return;
   const token=interrupt(),next=(desired+step+photos.length)%photos.length;
   desired=next;
+  if(flipped)setFlipped(false,true);
   const dir=Math.sign(step);
   await animatePaper([unfolded,{opacity:0,transform:"perspective(1200px) translateX("+(-dir*16)+"%) translateZ(-190px) rotateY("+(dir*13)+"deg)"}],215,"ease-in");
   if(token!==revision)return;
@@ -66,6 +125,7 @@ async function switchPhoto(step) {
 async function leaveViewer(free=false) {
   if(!viewer.open||leaving)return;
   const token=interrupt();leaving=true;
+  if(flipped)setFlipped(false,true);
   viewer.classList.add("returning");
   await animatePaper([unfolded,foldedFrame(scene.frame(selected))],540,"cubic-bezier(.43,.02,.68,.5)");
   if(token!==revision)return;
@@ -112,14 +172,22 @@ viewer.addEventListener("keydown",e=>{
   if(!["ArrowLeft","ArrowRight"].includes(e.key))return;
   e.preventDefault();switchPhoto(e.key==="ArrowLeft"?-1:1);
 });
-let touchStart;
-$("large").addEventListener("touchstart",e=>{touchStart=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
-$("large").addEventListener("touchcancel",()=>{touchStart=null;});
-$("large").addEventListener("touchend",e=>{
+let touchStart,swiped=false;
+postcard.addEventListener("touchstart",e=>{swiped=false;touchStart=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
+postcard.addEventListener("touchcancel",()=>{touchStart=null;});
+postcard.addEventListener("touchend",e=>{
   if(!touchStart)return;
   const dx=e.changedTouches[0].clientX-touchStart[0],dy=e.changedTouches[0].clientY-touchStart[1];touchStart=null;
-  if(Math.abs(dx)>44&&Math.abs(dx)>1.6*Math.abs(dy))switchPhoto(dx<0?1:-1);
+  if(Math.abs(dx)>44&&Math.abs(dx)>1.6*Math.abs(dy)){swiped=true;switchPhoto(dx<0?1:-1);}
 },{passive:true});
+for(const btn of postcard.querySelectorAll("[data-flip-postcard]")){
+  btn.addEventListener("click",e=>{e.stopPropagation();if(!leaving&&viewer.open)setFlipped(!flipped);});
+}
+postcard.addEventListener("click",e=>{
+  if(leaving||!viewer.open||swiped||window.getSelection()?.toString())return;
+  if(e.target.closest?.("button,a"))return;
+  setFlipped(!flipped);
+});
 
 const soundtrack = (() => {
   const audio = document.getElementById("soundtrack");
@@ -885,6 +953,7 @@ function createWinterSky(canvas) {
   function replaceEdition(){
     const edition=nextEdition;
     nextEdition=null;
+    currentYear=edition.year;
     photos=edition.photos;
     particleColors=edition.palette;
     renderer.recolor();
@@ -1018,7 +1087,7 @@ function createWinterSky(canvas) {
       morphTime+=dt;const f=min(1,morphTime/morphDuration);spread=mix(startSpread,target,smooth(f));changing=true;
       if(f===1){morphDuration=0;spread=target;hero.dataset.phase=target?"cloud":"tree";if(nextEdition)replaceEdition();else regrouping=false;}
     }
-    if(playing){time+=step*(viewer.open?.42:1);if(pointerId===null&&hover<0&&time>holdUntil)angle+=dt*mix(.09,.045,spread);}
+    if(playing){time+=step*(viewer.open?.42:1);if(!viewer.open&&pointerId===null&&hover<0&&time>holdUntil)angle+=dt*mix(.09,.045,spread);}
     if(pointerId===null&&abs(drift)>.0002){angle+=drift*dt*43;drift*=Math.exp(-dt*7);changing=true;}
     if(abs(pointer.goal-pointer.strength)>.005){pointer.strength=mix(pointer.strength,pointer.goal,min(1,dt*9));changing=true;}
     if(playing||changing||dirty)render();

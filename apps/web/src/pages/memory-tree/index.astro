@@ -84,7 +84,7 @@ const photoJSON = JSON.stringify(editions.map(e => ({...e, photos:e.photos.map(p
 <button type="button" class="sound-toggle music glass" aria-label="播放音乐"><span aria-hidden="true">♪</span></button>
 <div class="stage" id="stage"><div class="polar-night" aria-hidden="true"></div><canvas id="weather" aria-hidden="true"></canvas><canvas id="field" aria-hidden="true"></canvas><canvas id="tree" tabindex="0" role="group" aria-label="点击树身或按回车看作品，左右拖动或按方向键转动，空格展开所有照片自由选片。"></canvas>
 <div class="greeting" id="greeting">
-  <span lang="en">Merry Christmas</span>
+  <span lang="en">Season's Greetings</span>
   <div class="signature">—　<span id="year">{editions[0].year}</span>　—
     {editions.length>1 && <select id="years" aria-label="年份">{editions.map(e=><option value={e.year}>{e.year}</option>)}</select>}
   </div>
@@ -94,7 +94,41 @@ const photoJSON = JSON.stringify(editions.map(e => ({...e, photos:e.photos.map(p
 <div class="film glass" id="film" aria-label="照片索引" inert></div>
 </div>
 <dialog class="viewer" id="viewer" aria-labelledby="pos"><div class="viewer-layout"><div class="dialogbar"><span>REVERIAN <i>/</i> <span id="pos">01 / {photos.length}</span></span><button type="button" class="sound-toggle" aria-label="播放音乐"><span aria-hidden="true">♪</span></button><PhotoDownload/><button class="close tree-return" aria-label="关闭照片并回到树上">回到树上 <svg><use href="#closeIcon"/></svg></button></div>
-<div class="print-wrap" tabindex="0"><div class="print-front"><span id="large-slot"></span></div></div>
+<div class="print-wrap" tabindex="0">
+  <div class="postcard-card" id="postcard">
+    <div class="print-front">
+      <span id="large-slot"></span>
+      <span class="postcard-sheen" aria-hidden="true"></span>
+      <button type="button" class="postcard-flip-btn" data-flip-postcard aria-label="翻转查看明信片背面" title="翻转明信片"><svg aria-hidden="true"><use href="#turn"/></svg></button>
+    </div>
+    <section class="print-back" aria-label="明信片背面祝福" aria-hidden="true" inert>
+      <div class="postcard-back-inner">
+        <div class="postcard-ornament" aria-hidden="true"><span class="ornament-rule"></span><span class="ornament-star">✦</span><span class="ornament-rule"></span></div>
+        <div class="postcard-message">
+          <p>这是我在 2026 年最喜欢的 16 张照片。</p>
+          <p>或许，其中一张已经以明信片的形式，来到了你的手中。</p>
+        </div>
+        <p class="postcard-wish" lang="en">Happy New Year.</p>
+        <div class="postcard-signoff">
+          <span class="postcard-signature" lang="en">— REVERIAN</span>
+          <span class="postcard-seal" aria-hidden="true">
+            <svg viewBox="0 0 44 44" focusable="false">
+              <circle cx="22" cy="22" r="20" fill="#7c2831" stroke="#b9935a" stroke-width="1"/>
+              <circle cx="22" cy="22" r="15.5" fill="none" stroke="rgba(241,226,193,.42)" stroke-width=".75"/>
+              <path d="M22 12.2c.9 5.8 3.2 8.1 9 9-5.8.9-8.1 3.2-9 9-.9-5.8-3.2-8.1-9-9 5.8-.9 8.1-3.2 9-9Z" fill="#e9d2a2"/>
+            </svg>
+          </span>
+        </div>
+        <footer class="postcard-meta">
+          <span id="postcard-serial">No. 01 / {photos.length}</span>
+          <span>REVERIAN · <span id="postcard-year">{editions[0].year}</span></span>
+        </footer>
+      </div>
+      <span class="postcard-sheen" aria-hidden="true"></span>
+      <button type="button" class="postcard-flip-btn" data-flip-postcard aria-label="翻回照片正面" title="翻回正面"><svg aria-hidden="true"><use href="#turn"/></svg></button>
+    </section>
+  </div>
+</div>
 <div class="viewer-tools"><button class="round prev" aria-label="上一张"><svg><use href="#chev"/></svg></button><button id="choose"><svg><use href="#grid"/></svg>自由选片</button><button class="round next" aria-label="下一张"><svg><use href="#chev"/></svg></button></div></div></dialog>
 
 </main>
