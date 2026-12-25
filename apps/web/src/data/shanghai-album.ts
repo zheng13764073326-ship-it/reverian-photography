@@ -49,6 +49,7 @@ const chapters: AlbumChapter<AlbumPhoto>[] = data.chapters.map((chapter) => ({
   title: chapter.title,
   enTitle: chapter.enTitle,
   intro: chapter.intro,
+  coverPhotoId: (chapter as {coverPhotoId?: string}).coverPhotoId,
   photos: chapter.photos.map((item): AlbumPhoto => {
     const photo = makePhoto(
       item.id,

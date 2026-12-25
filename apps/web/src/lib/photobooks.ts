@@ -22,7 +22,7 @@ function bookEntry(album:Album, number:string) {
   const description=(album.excerpt || album.intro || album.preface[0]?.children.map(span=>span.text).join('') || '').trim();
   const excerpt=description.match(/^.{8,66}?[。！？]/u)?.[0] ?? (description.length>58 ? description.slice(0,57)+'…' : description);
   return {album, number, title, english, cloth, count, excerpt,
-    year:albumPeriod(album,true), period:albumPeriod(album), href:'/albums/'+album.slug+'/',
+    year:albumPeriod(album,true), period:albumPeriod(album,album.slug==='shanghai'), href:'/albums/'+album.slug+'/',
     depth: Math.min(8,3+Math.round(count/10))};
 }
 export type BookEntry=ReturnType<typeof bookEntry>;

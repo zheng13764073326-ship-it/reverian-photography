@@ -79,7 +79,12 @@ export function albumPages(albums: Album[]) {
       {album, previous: albums[i-1], next: albums[i+1]},
       ...children.map(({chapterId, album: child}, j) => ({
         album: child, previous: children[j-1]?.album, next: children[j+1]?.album,
-        parent: {title: album.title, href: '/albums/' + album.slug + '/#' + chapterId},
+        parent: {
+          title: album.title,
+          href: '/albums/' + album.slug + '/#' + chapterId,
+          chapterIndex: j + 1,
+          chapterTotal: children.length,
+        },
       })),
     ];
   });
