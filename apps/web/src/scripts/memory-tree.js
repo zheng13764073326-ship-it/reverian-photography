@@ -57,6 +57,18 @@ function scheduleFirstAutoFlip(token){
     setFlipped(true);
   },750);
 }
+function sizePostcard(p) {
+  if(!p)return;
+  const ratio=p.w/p.h;
+  const small=window.innerWidth<=700, short=window.innerHeight<=580&&!small;
+  const padPx=Math.round(Math.min(18,Math.max(10,window.innerWidth*0.0135)))*2+2;
+  const maxW=Math.max(160,(small?Math.min(window.innerWidth*0.96,530):short?Math.min(window.innerWidth*0.94,750):Math.min(window.innerWidth*0.94,900))-padPx);
+  const maxH=Math.max(160,Math.min(window.innerHeight*(small?0.65:short?0.55:0.70),780));
+  const w=Math.round(Math.min(maxW,maxH*ratio));
+  const h=Math.round(w/ratio);
+  large.style.width=w+"px";
+  large.style.height=h+"px";
+}
 function fillPhoto(i) {
   selected=i;desired=i;
   const p=photos[i];
@@ -66,8 +78,9 @@ function fillPhoto(i) {
   if(postcardYear)postcardYear.textContent=String(currentYear);
   const image=$("large"),thumbnail=$("film").children[i].querySelector("img");
   image.width=p.w;image.height=p.h;image.alt="REVERIAN "+pad(i+1);
-  // Keep the preview and decoded print in the same box, even on a cold cache.
+  // Lock exact final display dimensions before loading so thumbnail -> full never jumps.
   image.style.aspectRatio=p.w+" / "+p.h;
+  sizePostcard(p);
   if(thumbnail.complete&&thumbnail.naturalWidth){
     image.src=thumbnail.currentSrc;
     const full=new Image();full.fetchPriority="high";full.src=p.full;
@@ -76,6 +89,7 @@ function fillPhoto(i) {
   setDownload(p.full,p.downloadCode);
   paper.scrollTop=0;viewer.scrollTop=0;
 }
+window.addEventListener("resize",()=>{if(viewer.open)sizePostcard(photos[selected]);});
 function interrupt() {
   revision++;
   cancelAutoFlip();
