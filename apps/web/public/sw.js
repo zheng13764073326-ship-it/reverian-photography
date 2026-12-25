@@ -1,6 +1,6 @@
 // Lightweight cache-first / stale-while-revalidate Service Worker for weak networks.
 // Never intercepts /api/* or /audio/* (preserves Range audio and live API semantics).
-const VERSION = 'reverian-v10';
+const VERSION = 'reverian-v11';
 const PAGE_CACHE = `${VERSION}-pages`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const PHOTO_CACHE = `${VERSION}-photos`;
@@ -97,7 +97,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. HTML navigations & HTML prefetch requests (no query string): Stale-While-Revalidate.
+  // 3. HTML navigations & HTML prefetch requests (no query string):
+  // Network-First with a fast 1.5s timeout fallback to cache so deploys show immediately
+  // on normal connections while weak/offline networks still fall back to cache quickly.
   const isHtml =
     request.mode === 'navigate' ||
     (request.headers.get('accept') || '').includes('text/html');
@@ -106,7 +108,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.open(PAGE_CACHE).then(async (cache) => {
         const hit = await cache.match(cacheKey);
-        const update = fetch(request)
+        const networkPromise = fetch(request)
           .then((response) => {
             if (
               response.ok &&
@@ -118,12 +120,17 @@ self.addEventListener('fetch', (event) => {
             return response;
           })
           .catch(() => undefined);
-        if (hit) {
-          event.waitUntil(update);
-          return hit;
+
+        if (!hit) {
+          const fresh = await networkPromise;
+          return fresh || Response.error();
         }
-        const fresh = await update;
-        return fresh || Response.error();
+
+        const timeout = new Promise((resolve) => setTimeout(() => resolve(undefined), 1500));
+        const fast = await Promise.race([networkPromise, timeout]);
+        if (fast) return fast;
+        event.waitUntil(networkPromise);
+        return hit;
       })
     );
   }
