@@ -568,10 +568,10 @@
       "intro": "我总觉得，四季是一座城市最温柔的计时方式。\n\n春天的花期很短，夏日的午后却总是漫长。\n等到熟悉的街道再次铺满金黄，才意识到，又是一年将尽。\n\n那些曾经以为会一直重复的日常，\n也在不知不觉中成为了回忆。\n\n而这，便是我所生活的上海。",
       "photos": [
         {
-          "id": "shanghai-086",
-          "localKey": "shanghai/086",
+          "id": "shanghai-088",
+          "localKey": "shanghai/088",
           "width": 2048,
-          "height": 1365
+          "height": 1366
         },
         {
           "id": "shanghai-087",
@@ -580,10 +580,10 @@
           "height": 1365
         },
         {
-          "id": "shanghai-088",
-          "localKey": "shanghai/088",
+          "id": "shanghai-086",
+          "localKey": "shanghai/086",
           "width": 2048,
-          "height": 1366
+          "height": 1365
         },
         {
           "id": "shanghai-089",
