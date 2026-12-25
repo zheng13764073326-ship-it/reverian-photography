@@ -3,11 +3,23 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {essayCatalog,essayHref,validateEssay} from '../apps/web/src/lib/essay-catalog.ts';
 const first=JSON.parse(await readFile(new URL('../apps/web/src/data/essays/01-a-generation-without-meaning.json',import.meta.url),'utf8'));
+const secondIssue=JSON.parse(await readFile(new URL('../apps/web/src/data/essays/02-before-2027-opening-bell.json',import.meta.url),'utf8'));
 test('new essay data gets its own stable route and sorts ahead without changing existing content',()=>{
  const second={...first,id:'second-essay',issueNumber:'NO. 02',date:'2026-12-01'};
  const input=[first,second],snapshot=JSON.stringify(input),catalog=essayCatalog(input);
  assert.equal(catalog[0].id,'second-essay');assert.equal(essayHref(catalog[0]),'/essays/second-essay/');
  assert.equal(essayHref(catalog[1]),'/essays/a-generation-without-meaning/');assert.equal(JSON.stringify(input),snapshot);
+});
+test('second issue validates as a text-only memo sorted ahead of NO. 01',()=>{
+ const catalog=essayCatalog([first,secondIssue]);
+ assert.equal(catalog[0].id,'before-2027-opening-bell');
+ assert.equal(catalog[0].issueNumber,'NO. 02');
+ assert.equal(catalog[0].coverImage,undefined);
+ assert.equal(catalog[0].layout,'memo');
+ assert.equal(catalog[0].content[0].type,'list');
+ assert.equal('items' in catalog[0].content[0]?catalog[0].content[0].items.length:0,8);
+ assert.equal(catalog[1].id,'a-generation-without-meaning');
+ assert.equal(catalog[1].title,'人的剩余价值');
 });
 test('invalid or colliding essay URLs and dates fail the build instead of silently hiding an article',()=>{
  assert.throws(()=>essayCatalog([first,first]),/Duplicate/);

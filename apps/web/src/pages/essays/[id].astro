@@ -10,23 +10,25 @@ import {essayDate,type Essay} from '../../lib/essay-catalog';
 export function getStaticPaths(){return essays.map(essay=>({params:{id:essay.id},props:{essay}}));}
 interface Props {essay:Essay}
 const {essay}=Astro.props;
-const cover=essayImage(essay.coverImage.src);
+const cover=essay.coverImage?essayImage(essay.coverImage.src):undefined;
 const share=cover?await getImage({src:cover,width:Math.max(1,Math.min(cover.width,1200,Math.floor(2400*cover.width/cover.height))),format:'webp',quality:82}):undefined;
+const isMemo=essay.layout==='memo';
+const colophonNote=essay.closingNote||(essay.location?`写于${essay.location} · ${essayDate(essay.date)}`:undefined);
 ---
 <EssayLayout title={essay.title} description={essay.excerpt} article date={essay.date} shareImage={share?.src}>
- <main id="essay-main" class="essay-site" tabindex="-1">
-  <EssayReadingProgress/>
-  <article class="essay-reader" aria-labelledby="essay-title">
+ <main id="essay-main" class:list={['essay-site',isMemo&&'essay-is-memo']} tabindex="-1">
+  {!isMemo&&<EssayReadingProgress/>}
+  <article class:list={['essay-reader',isMemo&&'essay-reader-memo']} aria-labelledby="essay-title">
    <header class="essay-article-head">
-    <p class="essay-issue-number">{essay.issueNumber}</p>
+    <p class="essay-issue-number">{isMemo?<>{essay.issueNumber} · <time datetime={essay.date}>{essayDate(essay.date)}</time></>:essay.issueNumber}</p>
     <h1 id="essay-title" tabindex="-1">{essay.title}</h1>
     <p class="essay-subtitle">{essay.subtitle}</p>
    </header>
-   <EssayImage image={essay.coverImage}/>
+   {essay.coverImage&&<EssayImage image={essay.coverImage}/>}
    <div class="essay-content">
-    {essay.content.map(block=>block.type==='image'?<EssayImage image={block}/>:block.type==='heading'?<h2 class="essay-chapter essay-text-block"><EssayInline text={block.text}/></h2>:block.type==='quote'?<blockquote class="essay-quote essay-text-block"><p><EssayInline text={block.text}/></p></blockquote>:<p class="essay-paragraph essay-text-block"><EssayInline text={block.text}/></p>)}
+    {essay.content.map(block=>block.type==='image'?<EssayImage image={block}/>:block.type==='heading'?<h2 class="essay-chapter essay-text-block"><EssayInline text={block.text}/></h2>:block.type==='quote'?<blockquote class="essay-quote essay-text-block"><p><EssayInline text={block.text}/></p></blockquote>:block.type==='list'?<ol class="essay-memo-list essay-text-block">{block.items.map((item,index)=><li class="essay-memo-item"><span class="essay-memo-index" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><span class="essay-memo-text"><EssayInline text={item}/></span></li>)}</ol>:<p class="essay-paragraph essay-text-block"><EssayInline text={block.text}/></p>)}
    </div>
-   <footer class="essay-colophon essay-text-block"><p>{essay.closingNote||`写于${essay.location} · ${essayDate(essay.date)}`}</p><EssayActions/></footer>
+   <footer class="essay-colophon essay-text-block">{colophonNote&&<p>{colophonNote}</p>}<EssayActions/></footer>
   </article>
  </main>
 </EssayLayout>

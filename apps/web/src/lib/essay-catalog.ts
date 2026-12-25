@@ -1,6 +1,6 @@
 export interface EssayImage {src:string;alt:string;monochrome?:boolean;caption?:string;sideNote?:{heading:string;paragraphs:string[]}}
-export type EssayBlock={type:'paragraph'|'heading'|'quote';text:string}|({type:'image'}&EssayImage);
-export interface Essay {id:string;issueNumber:string;title:string;subtitle:string;date:string;location:string;readTime:number;excerpt:string;coverImage:EssayImage;content:EssayBlock[];closingNote?:string}
+export type EssayBlock={type:'paragraph'|'heading'|'quote';text:string}|{type:'list';items:string[]}|({type:'image'}&EssayImage);
+export interface Essay {id:string;issueNumber:string;title:string;subtitle:string;date:string;location?:string;readTime:number;excerpt:string;coverImage?:EssayImage;content:EssayBlock[];closingNote?:string;layout?:'standard'|'memo'}
 
 const record=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 const text=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0;
@@ -10,18 +10,22 @@ function image(v:unknown):v is EssayImage{
 }
 export function validateEssay(value:unknown):Essay{
  if(!record(value))throw Error('Essay must be an object');
- for(const key of ['id','issueNumber','title','subtitle','date','location','excerpt'])if(!text(value[key]))throw Error(`Essay is missing ${key}`);
+ for(const key of ['id','issueNumber','title','subtitle','date','excerpt'])if(!text(value[key]))throw Error(`Essay is missing ${key}`);
+ if(value.location!==undefined&&!text(value.location))throw Error('Essay location must be text');
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.id as string))throw Error('Essay id must be a lowercase URL slug');
  if(!/^NO\. \d{2,}$/.test(value.issueNumber as string))throw Error('Essay issueNumber must use NO. 01 format');
  const date=value.date as string;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)throw Error('Essay date must be a real YYYY-MM-DD date');
  if(!Number.isInteger(value.readTime)||Number(value.readTime)<=0)throw Error('Essay readTime must be positive minutes');
- if(!image(value.coverImage))throw Error('Essay coverImage must name an image inside the issue asset folder');
+ if(value.coverImage!==undefined&&!image(value.coverImage))throw Error('Essay coverImage must name an image inside the issue asset folder');
  if(value.closingNote!==undefined&&!text(value.closingNote))throw Error('Essay closingNote must be text');
+ if(value.layout!==undefined&&value.layout!=='standard'&&value.layout!=='memo')throw Error('Essay layout must be standard or memo');
  if(!Array.isArray(value.content)||!value.content.length)throw Error('Essay content is empty');
  for(const block of value.content){
-  if(!record(block)||!(['paragraph','heading','quote','image'] as unknown[]).includes(block.type))throw Error('Unknown essay content block');
-  if(block.type==='image'?!image(block):!text(block.text))throw Error('Invalid essay content block');
+  if(!record(block)||!(['paragraph','heading','quote','image','list'] as unknown[]).includes(block.type))throw Error('Unknown essay content block');
+  if(block.type==='image'){if(!image(block))throw Error('Invalid essay content block');}
+  else if(block.type==='list'){if(!Array.isArray(block.items)||!block.items.length||!block.items.every(text))throw Error('Invalid essay content block');}
+  else if(!text(block.text))throw Error('Invalid essay content block');
  }
  return value as unknown as Essay;
 }
