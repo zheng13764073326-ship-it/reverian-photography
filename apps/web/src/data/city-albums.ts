@@ -81,7 +81,25 @@ export const albumTaglines: Record<string, string> = {
   'macau-2025': '一条窄巷的距离，隔着两个时代。',
   'zhuhai-2025': '海天相接处，藏着南国的温柔。',
   'taipei-not-yet-2026': '与一座素未谋面的城市，共度了一夜。',
+  'hong-kong-victoria/daylight-breeze': '海风吹散了高楼的压迫感，低垂的积云把维港晒成一片透亮的蓝。',
+  'hong-kong-victoria/neon-reverie': '夜色收拢了高楼的轮廓，密集的霓虹把雨后街面染成一片潮湿的暖金。',
+  'shanghai/sunlit-momentum': '晴空之下，长风掠过黄浦江，整座城市沐浴在金色的日光里。',
+  'shanghai/gilded-night': '当最后一缕日光从楼宇间褪去，上海迎来了属于自己的第二个白昼。',
+  'shanghai/fleeting-streets': '沿着街道一直走，在某个路口等一束光，或是被一个陌生人的背影吸引。',
+  'shanghai/chambers-of-shadow': '有些梦，是在清醒的时候做的。',
+  'shanghai/seasons-in-passing': '我总觉得，四季是一座城市最温柔的计时方式。',
+  'suzhou-2025': '在飞檐与高楼之间，寻找一座城市新旧交错的模样。',
+  'suzhou-yangchenghu': '晴光洒落湖面，舟影停泊岸边。',
+  'guangzhou-deep-alleys-2026': '初见广州的骑楼，总忍不住生出几分异乡人的好奇。',
+  'guangzhou-riverbank-2026': '登高望远时，南方的季风正裹挟着珠江的水汽，温热而湿润地拂过衣角。',
 };
+
+export function albumTagline(album: Pick<Album, 'slug' | 'tagline' | 'excerpt' | 'intro'>): string {
+  const direct = (album.tagline || albumTaglines[album.slug] || '').trim();
+  if (direct) return direct;
+  const fallback = (album.excerpt || album.intro || '').trim().replace(/\s+/g, ' ');
+  return fallback.match(/^.{6,66}?[。！？]/u)?.[0] ?? fallback;
+}
 
 const homeSet = new Set<string>(homeAlbumOrder);
 const orderIndex = new Map<string, number>(archiveAlbumOrder.map((slug, index) => [slug, index]));

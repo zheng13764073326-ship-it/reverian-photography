@@ -11,6 +11,7 @@ import HongKongField from './HongKongField.astro';
 import PhotographerNote from './PhotographerNote.astro';
 import RichText from './RichText.astro';
 import {albumPeriod, chapterAlbums} from '../lib/album-chapters';
+import {albumTagline} from '../data/city-albums';
 import type {Album, Photo as AlbumPhoto, RichText as AlbumText} from '../lib/types';
 import {imageUrl} from '../lib/images';
 import {hasPhotoStory} from '../lib/photo-stories';
@@ -46,6 +47,7 @@ if(flatPhotos.length){
 }
 const {frames:photoCount,stories}=getArchiveStats([album]);
 const related=next || previous;
+const relatedExcerpt=related ? albumTagline(related) : '';
 const titleParts=album.title.includes('·') ? album.title.split(/\s*·\s*/)
  : album.title.startsWith(album.city+' ') ? [album.city,album.title.slice(album.city.length).trim()] : [album.title];
 const splitTitle=titleParts.length===2 && titleParts[0]===album.city;
@@ -89,7 +91,7 @@ const splitTitle=titleParts.length===2 && titleParts[0]===album.city;
    {related?<div class="related-album">
     <h2 class="related-heading">{next?'下一本影集':'另一本影集'}</h2>
     <AlbumCard album={related} sizes="(max-width: 760px) calc(100vw - 40px), 580px"/>
-    {related.excerpt&&<p class="related-excerpt">{related.excerpt}</p>}
+    {relatedExcerpt&&<p class="related-excerpt">{relatedExcerpt}</p>}
    </div>:<a class="return-stories" href="/albums/" data-archive-return><span class="eyebrow">PHOTO ARCHIVE</span><span>回到<span data-return-label>全部影集</span> <span aria-hidden="true">↗</span></span></a>}
   </nav>
  </article>

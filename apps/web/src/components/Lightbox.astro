@@ -346,7 +346,8 @@ paper.addEventListener('touchend',event=>{
  #paper-stamp text{fill:currentColor;font-family:var(--serif);font-weight:400;font-style:normal}
  #paper-stamp .stamp-name{font-size:12px}
  #paper-stamp .stamp-caption{font-size:10px}
- #paper-story{font-family:var(--serif-zh);font-size:var(--type-reading);font-weight:400;line-height:var(--leading-reading);max-width:36em;width:100%;margin:auto;min-height:0;overflow-y:auto;overflow-wrap:anywhere;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bfb39e transparent;touch-action:pan-y;cursor:text}
+ #paper-story{font-family:var(--serif-zh);font-size:clamp(18px,1.75vw,24px);font-weight:400;line-height:1.9;letter-spacing:.03em;max-width:30em;width:100%;margin:auto;min-height:0;overflow-y:auto;overflow-wrap:anywhere;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bfb39e transparent;touch-action:pan-y;cursor:text}
+ #paper-story:lang(en){font-family:var(--serif);letter-spacing:.01em;line-height:1.75}
  #paper-story p{font:inherit;white-space:pre-line;margin:0 0 var(--gap-paragraph)}
  #paper-story p:last-child{margin-bottom:0}
  #paper-story strong{font-weight:600}
@@ -355,6 +356,7 @@ paper.addEventListener('touchend',event=>{
  #lightbox.paper-view .paper-reset,#lightbox.paper-view .paper-reset #photo-paper{transition:none}
  @media(max-width:600px){
   #lightbox.paper-view #paper-back{gap:16px}
+  #paper-story{font-size:17px;line-height:1.85;max-width:none}
  }
  @media(max-height:500px){
   #lightbox.paper-view #paper-back{padding-block:12px;padding-inline:clamp(20px,7%,56px);gap:8px}
