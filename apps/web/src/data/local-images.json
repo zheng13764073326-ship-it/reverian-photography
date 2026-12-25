@@ -1916,5 +1916,42 @@
       }
     ],
     "lqip": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAADwAwCdASoYABAAPxFysFAsJqSisAgBgCIJZQAASeKDH2Tbq3U2QlYAAOIzVu31SiTyspDKYw06THK7vrNb5s3V/T2uw7oGpq+YzZRAFpovFGGRWWxvrnRkcN0SEaizd1xsvl9M68UeIHTBW1CRXr1TiQ5C8PsqyI5Y/WcyLZBL8OCMIiWAAA=="
+  },
+  "kuala-lumpur/mural-street": {
+    "width": 1024,
+    "height": 682,
+    "full": {
+      "src": "/images/albums/kuala-lumpur/mural-street-full.webp",
+      "width": 1024,
+      "height": 682,
+      "bytes": 217440
+    },
+    "thumbnail": {
+      "src": "/images/albums/kuala-lumpur/mural-street-1024.webp",
+      "width": 1024,
+      "height": 682,
+      "bytes": 186204
+    },
+    "thumbnails": [
+      {
+        "src": "/images/albums/kuala-lumpur/mural-street-400.webp",
+        "width": 400,
+        "height": 266,
+        "bytes": 34020
+      },
+      {
+        "src": "/images/albums/kuala-lumpur/mural-street-800.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 113906
+      },
+      {
+        "src": "/images/albums/kuala-lumpur/mural-street-1024.webp",
+        "width": 1024,
+        "height": 682,
+        "bytes": 186204
+      }
+    ],
+    "lqip": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAACwBACdASoYABAAPu1iqU2ppaOiMAgBMB2JYwC7AywYb5n4TjRjHH5zU1bTZUwAAP7sU45lzeadojMQQISDJ1QcbkIrB+SQok7iZNzneHzOrFBeTBu2IsqsjakRJGmV3294NnsBkCGsf/YIzEz19VUKI2gH+EDcmFcJ21VrepOXa/CCrt6QDVwk3gT7ioNFDBQB4ykAdlk76z75o1i2il/iDFGBwAAA"
   }
 }

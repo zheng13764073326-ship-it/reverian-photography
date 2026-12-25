@@ -2,6 +2,7 @@ import { createClient } from "@sanity/client";
 import { demo } from "../data/demo";
 import {groupCityAlbums, orderArchiveAlbums} from '../data/city-albums';
 import {shanghaiAlbum} from '../data/shanghai-album';
+import localImages from '../data/local-images.json';
 import { canPublishPhoto } from "./publishing";
 import type {
   Content,
@@ -144,7 +145,32 @@ async function loadContent(): Promise<Content> {
     mode: "sanity",
     photos,
     albums: (() => {
-      const grouped = groupCityAlbums(albums);
+      const klExtraMeta = (localImages as Record<string, {width:number;height:number;lqip?:string;full:{src:string}}>)['kuala-lumpur/mural-street'];
+      const klExtraPhoto = klExtraMeta ? {
+        id: 'kl-mural-street-2026',
+        src: klExtraMeta.full.src,
+        title: '吉隆坡 · 街头涂鸦',
+        alt: '吉隆坡街头的彩色涂鸦壁画前，路人与坐在路边的身影交错。',
+        location: {city: '吉隆坡', country: '马来西亚'},
+        tags: ['吉隆坡', '街头'],
+        sections: [],
+        featured: false,
+        isPublic: true,
+        image: {
+          localKey: 'kuala-lumpur/mural-street',
+          url: klExtraMeta.full.src,
+          width: klExtraMeta.width,
+          height: klExtraMeta.height,
+          lqip: klExtraMeta.lqip,
+        },
+      } : undefined;
+      const withExtras = albums.map((album) => {
+        if (album.slug !== 'kuala-lumpur-2026' || !klExtraPhoto) return album;
+        const existing = album.photos || [];
+        if (existing.some((p) => p.id === klExtraPhoto.id)) return album;
+        return {...album, photos: [...existing, klExtraPhoto]};
+      });
+      const grouped = groupCityAlbums(withExtras);
       const merged = grouped.some((a) => a.slug === shanghaiAlbum.slug) ? grouped : [shanghaiAlbum, ...grouped];
       return orderArchiveAlbums(merged);
     })(),
