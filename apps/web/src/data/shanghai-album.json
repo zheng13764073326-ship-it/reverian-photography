@@ -20,10 +20,10 @@
       "intro": "晴空之下，长风掠过黄浦江，\n整座城市沐浴在金色的日光里。\n\n江岸绵延，群楼林立，\n远洋而来的风吹过百年的建筑，也吹向尚未落成的天际线。\n\n置身其间，仿佛仍能感受到一个黄金年代对于未来的无限想象。",
       "photos": [
         {
-          "id": "shanghai-015",
-          "localKey": "shanghai/015",
+          "id": "shanghai-020",
+          "localKey": "shanghai/020",
           "width": 2048,
-          "height": 1152
+          "height": 1365
         },
         {
           "id": "shanghai-002",
@@ -134,10 +134,10 @@
           "height": 1365
         },
         {
-          "id": "shanghai-020",
-          "localKey": "shanghai/020",
+          "id": "shanghai-015",
+          "localKey": "shanghai/015",
           "width": 2048,
-          "height": 1365
+          "height": 1152
         },
         {
           "id": "shanghai-021",
