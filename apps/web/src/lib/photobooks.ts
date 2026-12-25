@@ -1,6 +1,7 @@
 import type {Album} from './types';
 import {albumPeriod} from './album-chapters.ts';
 import {getArchiveStats} from './archive-stats.ts';
+import {albumTaglines} from '../data/city-albums.ts';
 
 // Editorial binding choices only. Photographs, titles, dates and routes come from the archive.
 const bindings: Record<string, [string,string]> = {
@@ -19,8 +20,9 @@ function bookEntry(album:Album, number:string) {
   const [english,cloth]=bindings[album.city] ?? [album.slug.split('-')[0], '#374f4c'];
   const count=getArchiveStats([album]).frames;
   const title=album.title;
+  const tagline=(album.tagline || albumTaglines[album.slug] || '').trim();
   const description=(album.excerpt || album.intro || album.preface[0]?.children.map(span=>span.text).join('') || '').trim();
-  const excerpt=description.match(/^.{8,66}?[。！？]/u)?.[0] ?? (description.length>58 ? description.slice(0,57)+'…' : description);
+  const excerpt=tagline || (description.match(/^.{8,66}?[。！？]/u)?.[0] ?? (description.length>58 ? description.slice(0,57)+'…' : description));
   return {album, number, title, english, cloth, count, excerpt,
     year:albumPeriod(album,true), period:albumPeriod(album,album.slug==='shanghai'), href:'/albums/'+album.slug+'/',
     depth: Math.min(8,3+Math.round(count/10))};

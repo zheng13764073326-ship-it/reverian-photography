@@ -57,6 +57,7 @@ export interface Album<T extends PhotoItem = AlbumPhoto> {
   homeOrder?: 1 | 2 | 3;
   enSubtitle?: string;
   coverImage?: string;
+  tagline?: string;
   intro?: string;
   showOnHome?: boolean;
   id: string;

@@ -23,7 +23,7 @@ export function mountLibrary(root:HTMLElement) {
   const find=(id?:string)=>books.find(a=>a.dataset.key===id);
   let current=books[0];
   let moving=0,frame=0,scrollTimer=0,suppress=0,hoverLock=0;
-  let animation:Animation|undefined;
+  let animation:Animation|undefined,excerptAnimation:Animation|undefined;
   let drag:{id:number;x:number;y:number;start:number;t:number;last:number;speed:number;active:boolean}|undefined;
   let reveal:IntersectionObserver|undefined;
   const preview=bookPreview(dialog,books,notes,chooseIndex,()=>{
@@ -61,9 +61,11 @@ export function mountLibrary(root:HTMLElement) {
     if(changed)preview.render(pos);
     if(fade&&changed&&!reduced.matches&&typeof note.animate==='function'){
       animation?.cancel();
+      excerptAnimation?.cancel();
       const content=note.querySelector('.book-identity')!;
-      animation=content.animate([{opacity:.2,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:270,easing:'ease-out'});
-      note.querySelector('.book-excerpt')?.animate([{opacity:.1},{opacity:1}],{duration:285});
+      const excerpt=note.querySelector('.book-excerpt');
+      animation=content.animate([{opacity:.2,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
+      excerptAnimation=excerpt?.animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});
     }
   }
   function locate(book:HTMLAnchorElement,focus=false){
@@ -212,7 +214,7 @@ export function mountLibrary(root:HTMLElement) {
     if(!history.state?.photobook?.opening)save();
     // Keep the cover in the outgoing snapshot. A restored page resets its dialog in pageshow.
     if(!dialog.hasAttribute('data-entering'))preview.reset();
-    cancelMove();drag=undefined;animation?.cancel();reveal?.disconnect();
+    cancelMove();drag=undefined;animation?.cancel();excerptAnimation?.cancel();reveal?.disconnect();
     if(!event.persisted)abort.abort();
   },{signal});
   if(!restored&&!reduced.matches&&'IntersectionObserver' in window&&typeof rail.animate==='function'){
