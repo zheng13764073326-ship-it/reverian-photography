@@ -139,7 +139,7 @@ function previewSource(a:HTMLAnchorElement){
  return candidates?.split(',')[0]?.trim().split(/\s+/)[0]||a.dataset.fallbackSrc||thumbnail?.dataset.src||a.href;
 }
 let links:HTMLAnchorElement[]=[],index=0,returnFocus:HTMLElement|null=null,overflow='',locked=false;
-let generation=0,autoFlip:ReturnType<typeof setTimeout>|undefined,entrance:Animation|undefined,flipped=false,isStory=false;
+let generation=0,entrance:Animation|undefined,flipped=false,isStory=false;
 let frontHeight=0,backHeight=0,frontWidth=0,backWidth=0;
 new ResizeObserver(sizePaper).observe(canvas);
 // Only construct text nodes: captions and metadata never become HTML.
@@ -154,7 +154,7 @@ function writeStory(caption:string){
  const parts=caption.trim().split(/\r?\n\s*\r?\n/);
  parts.forEach(part=>{const p=document.createElement('p');writeCaption(p,part);story.append(p);});
 }
-function cancelSequence(){generation++;clearTimeout(autoFlip);autoFlip=undefined;entrance?.cancel();entrance=undefined;}
+function cancelSequence(){generation++;entrance?.cancel();entrance=undefined;}
 function setFace(value:boolean){
  flipped=value;paper.classList.toggle('is-flipped',value);
  if(!value&&back.contains(document.activeElement))(isStory?flip:close).focus({preventScroll:true});
@@ -172,9 +172,8 @@ function sizePaper(){
  frontWidth=w;backWidth=innerHeight<=500?availableWidth:w;
  stage.style.width=`${flipped?backWidth:frontWidth}px`;stage.style.height=`${flipped?backHeight:frontHeight}px`;
 }
-async function present(source?:DOMRect,turnToStory=isStory,direction=0){
+async function present(source?:DOMRect,direction=0){
  if(!dialog.open)return;
- const token=generation;
  sizePaper();
  if(!reduced.matches){
   const rect=stage.getBoundingClientRect();
@@ -182,9 +181,6 @@ async function present(source?:DOMRect,turnToStory=isStory,direction=0){
   entrance=stage.animate([{transform:from,opacity:source?1:.85},{transform:'none',opacity:1}],{duration:source?180:220,easing:'cubic-bezier(.22,1,.36,1)'});
   try{await entrance.finished;}catch{return;}
  }
- if(token!==generation||!dialog.open)return;
- // Hold the enlarged photograph before turning the paper over.
- if(!expanded&&isStory&&turnToStory)autoFlip=setTimeout(()=>{if(token===generation&&dialog.open&&isStory)setFace(true);},300);
 }
 function preferredSource(a:HTMLAnchorElement){
  const medium=a.dataset.fallbackSrc;
@@ -244,8 +240,8 @@ function update(ready?:HTMLImageElement,direction=1){
 }
 async function step(delta:number){
  if(!dialog.open||links.length<2)return;
- const turnToStory=flipped,request=++navigation;
- clearNotice();clearTimeout(autoFlip);autoFlip=undefined;
+ const request=++navigation;
+ clearNotice();
  targetIndex=(targetIndex+delta+links.length)%links.length;
  const nextIndex=targetIndex,a=links[nextIndex];
  dialog.setAttribute('aria-busy','true');
@@ -258,7 +254,7 @@ async function step(delta:number){
   clearNotice();
   photos.cancelPendingExcept(target);
   previews.cancelPendingExcept(preview);
-  index=nextIndex;update(ready,Math.sign(delta));void present(undefined,turnToStory,Math.sign(delta));
+  index=nextIndex;update(ready,Math.sign(delta));void present(undefined,Math.sign(delta));
  }catch{
   if(request!==navigation||!dialog.open)return;
   clearNotice();status.textContent='照片暂未载入，请重新切换重试。';status.hidden=false;
