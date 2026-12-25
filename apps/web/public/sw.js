@@ -1,6 +1,6 @@
 // Lightweight cache-first / stale-while-revalidate Service Worker for weak networks.
 // Never intercepts /api/* or /audio/* (preserves Range audio and live API semantics).
-const VERSION = 'reverian-v8';
+const VERSION = 'reverian-v9';
 const PAGE_CACHE = `${VERSION}-pages`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const PHOTO_CACHE = `${VERSION}-photos`;

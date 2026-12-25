@@ -1,0 +1,204 @@
+---
+import RichText from './RichText.astro';
+import type {RichText as RichTextValue} from '../lib/types';
+
+interface Props {
+  preface?: RichTextValue;
+  intro?: string;
+}
+
+const {preface = [], intro} = Astro.props;
+const hasPreface = (preface ?? []).length > 0;
+const paragraphs = hasPreface
+  ? []
+  : (intro ?? '')
+      .split(/\r?\n\s*\r?\n/)
+      .map((block) => block.split(/\r?\n/).map((line) => line.trim()).filter(Boolean))
+      .filter((lines) => lines.length > 0);
+---
+{(hasPreface || paragraphs.length > 0) && (
+  <section class="photographer-note" aria-label="影集序言">
+    <p class="note-eyebrow">PHOTOGRAPHER'S NOTE</p>
+    <div class="note-body">
+      {hasPreface ? (
+        <RichText value={preface} />
+      ) : (
+        <div class="prose">
+          {paragraphs.map((lines) => {
+            const plainLength = lines.join('').length;
+            return (
+              <p data-long={plainLength > 56 ? '' : undefined}>
+                {lines.map((line, index) => (
+                  <>
+                    {index > 0 && <br class="desktop-br" />}
+                    {line}
+                  </>
+                ))}
+              </p>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  </section>
+)}
+<script is:inline>
+  (() => {
+    const lang = (document.documentElement.lang || '').toLowerCase();
+    if (!lang.startsWith('zh')) return;
+    const note = document.currentScript?.previousElementSibling;
+    if (!(note instanceof HTMLElement) || !note.classList.contains('photographer-note')) return;
+    const splitLong = (sentence) => {
+      if (sentence.length <= 36) return [sentence];
+      const mid = sentence.length / 2;
+      let best = -1, bestDist = Infinity;
+      for (let i = 8; i < sentence.length - 8; i++) {
+        const ch = sentence[i];
+        if (ch === '；' || ch === '，' || ch === '——') {
+          const d = Math.abs(i - mid);
+          if (d < bestDist) { bestDist = d; best = i + 1; }
+        }
+      }
+      return best > 0 ? [sentence.slice(0, best), sentence.slice(best)] : [sentence];
+    };
+    for (const p of note.querySelectorAll('.prose p')) {
+      if (p.querySelector('br, a, strong, em')) continue;
+      const text = (p.textContent || '').trim();
+      if (text.length <= 24) continue;
+      const raw = text.match(/[^。！？]+[。！？]+[」』”’）]*/g);
+      if (!raw || raw.join('') !== text) continue;
+      const merged = [];
+      for (const s of raw) {
+        if (merged.length && merged[merged.length - 1].length + s.length <= 26) {
+          merged[merged.length - 1] += s;
+        } else {
+          merged.push(s);
+        }
+      }
+      const lines = merged.flatMap(splitLong);
+      if (lines.length < 2) continue;
+      const frag = document.createDocumentFragment();
+      lines.forEach((line, i) => {
+        if (i > 0) {
+          const br = document.createElement('br');
+          br.className = 'desktop-br';
+          frag.append(br);
+        }
+        frag.append(document.createTextNode(line));
+      });
+      p.replaceChildren(frag);
+    }
+  })();
+</script>
+
+<style>
+  .photographer-note {
+    max-width: 680px;
+    margin: 64px auto;
+    text-align: center;
+  }
+
+  .note-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 0 0 24px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #817A6D;
+  }
+
+  .note-eyebrow::before,
+  .note-eyebrow::after {
+    content: "";
+    flex: 0 0 36px;
+    height: 1px;
+    background: rgba(180, 163, 132, 0.55);
+  }
+
+  .note-body {
+    font-family: var(--serif-zh);
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.9;
+    letter-spacing: 0.045em;
+    color: #403D36;
+  }
+
+  .note-body:lang(en) {
+    font-family: var(--serif);
+    letter-spacing: 0.01em;
+  }
+
+  .note-body :global(.prose) {
+    font: inherit;
+    color: inherit;
+    max-width: none;
+  }
+
+  .note-body :global(.prose p) {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    text-wrap: balance;
+    line-break: strict;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  .note-body :global(.prose p[data-long]) {
+    text-wrap: pretty;
+  }
+
+  .note-body :global(.prose p + p) {
+    margin-top: 16px;
+  }
+
+  .desktop-br {
+    display: inline;
+  }
+
+  @media (max-width: 768px) {
+    .photographer-note {
+      max-width: none;
+      margin: 40px 0;
+      text-align: left;
+    }
+
+    .note-eyebrow {
+      justify-content: flex-start;
+      margin-bottom: 18px;
+      font-size: 11px;
+    }
+
+    .note-eyebrow::before,
+    .note-eyebrow::after {
+      display: none;
+    }
+
+    .note-body {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.9;
+      letter-spacing: 0.03em;
+      color: #403D36;
+    }
+
+    .note-body :global(.prose p) {
+      text-wrap: pretty;
+    }
+
+    .note-body :global(.prose p + p) {
+      margin-top: 14px;
+    }
+
+    .desktop-br {
+      display: none;
+    }
+  }
+</style>

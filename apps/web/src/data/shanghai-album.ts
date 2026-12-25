@@ -74,7 +74,7 @@ export const shanghaiAlbum: Album = {
   country: data.album.country,
   date: data.album.date,
   endDate: data.album.endDate,
-  excerpt: data.album.intro,
+  excerpt: data.album.intro.replace(/\r?\n\s*\r?\n/g, '\n').replace(/\r?\n/g, ''),
   intro: data.album.intro,
   preface: [],
   cover: {photo: coverPhoto, focusX: 0.5, focusY: 0.5},
