@@ -26,8 +26,8 @@
           "height": 1365
         },
         {
-          "id": "shanghai-002",
-          "localKey": "shanghai/002",
+          "id": "shanghai-001",
+          "localKey": "shanghai/001",
           "width": 2048,
           "height": 1152
         },
@@ -104,8 +104,8 @@
           "height": 2048
         },
         {
-          "id": "shanghai-001",
-          "localKey": "shanghai/001",
+          "id": "shanghai-002",
+          "localKey": "shanghai/002",
           "width": 2048,
           "height": 1152
         },
