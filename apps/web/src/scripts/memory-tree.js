@@ -1078,9 +1078,7 @@ function createWinterSky(canvas) {
     pointerId=null;pointer.goal=e.pointerType==="touch"?0:1;holdUntil=time+1;
     if(!drag){
       const [x,y]=point(e),p=hit(x,y);
-      const level=(y-homeY)/treeH+.51;
-      const onTree=level>-.10&&level<1.08&&abs(x-homeX)<treeH*(.065+treeRadius(level));
-      if(p)openCard(p);else if(target===0&&onTree)scene.browse(0);else toggle();
+      if(p)openCard(p);
     }
     drag=false;hoverAt(null);
   });
@@ -1092,6 +1090,7 @@ function createWinterSky(canvas) {
     if(e.key==="Enter"){e.preventDefault();scene.browse(0);}
   });
   document.addEventListener("keydown",e=>{
+    if($("annualModal") && !$("annualModal").hidden)return;
     if(nextEdition||e.code!=="Space"||e.repeat||viewer.open||e.altKey||e.ctrlKey||e.metaKey)return;
     if(e.target.closest(".site-header,button,a,input,textarea,select")&&e.target!==$("morph"))return;
     e.preventDefault();toggle();
@@ -1122,4 +1121,114 @@ function createWinterSky(canvas) {
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;dirty=true;}).observe(stage);
   document.fonts.ready.then(resize);motionLabel();resize();requestAnimationFrame(animate);
+
+  // Annual Rings ("年轮") hidden easter-egg modal
+  (() => {
+    const dataEl = $("annual-archives");
+    const trigger = $("annualTrigger");
+    const modal = $("annualModal");
+    const closeBtn = $("annualClose");
+    const yearsNav = $("annualYears");
+    const imgEl = $("annualImage");
+    if (!dataEl || !trigger || !modal || !closeBtn || !yearsNav || !imgEl) return;
+
+    const archives = JSON.parse(dataEl.textContent || "[]");
+    if (!archives.length) return;
+    const latestYear = archives.reduce((m, item) => Math.max(m, item.year), archives[0].year);
+    const yearButtons = [...yearsNav.querySelectorAll("[data-annual-year]")];
+    let activeYear = latestYear;
+    let switchTimer = 0;
+    let switchToken = 0;
+    let closeTimer = 0;
+    let opener = null;
+
+    const updateYearButtons = (year) => {
+      yearButtons.forEach(btn => {
+        const active = Number(btn.dataset.annualYear) === year;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+    };
+
+    const loadYearImage = (year, animateFade) => {
+      const entry = archives.find(item => item.year === year) || archives[archives.length - 1];
+      if (!entry) return;
+      activeYear = entry.year;
+      updateYearButtons(activeYear);
+      clearTimeout(switchTimer);
+      const token = ++switchToken;
+
+      const swap = () => {
+        imgEl.alt = `${entry.year} 年度摄影拼图`;
+        if (imgEl.getAttribute("src") === entry.image && imgEl.complete) {
+          requestAnimationFrame(() => { if (token === switchToken) imgEl.classList.remove("is-switching"); });
+          return;
+        }
+        const reveal = () => {
+          if (token !== switchToken) return;
+          requestAnimationFrame(() => { if (token === switchToken) imgEl.classList.remove("is-switching"); });
+        };
+        imgEl.onload = reveal;
+        imgEl.onerror = reveal;
+        imgEl.src = entry.image;
+        if (imgEl.complete) reveal();
+      };
+
+      if (animateFade && !reduced.matches) {
+        imgEl.classList.add("is-switching");
+        switchTimer = window.setTimeout(swap, 175);
+      } else {
+        imgEl.classList.remove("is-switching");
+        swap();
+      }
+    };
+
+    const openAnnual = () => {
+      if (!modal.hidden) return;
+      clearTimeout(closeTimer);
+      opener = document.activeElement;
+      showFilm(false);
+      shell.classList.add("annual-open");
+      modal.hidden = false;
+      loadYearImage(latestYear, false);
+      requestAnimationFrame(() => modal.classList.add("is-open"));
+      closeBtn.focus({preventScroll: true});
+    };
+
+    const closeAnnual = () => {
+      if (modal.hidden) return;
+      clearTimeout(switchTimer);
+      switchToken++;
+      modal.classList.remove("is-open");
+      shell.classList.remove("annual-open");
+      const finish = () => {
+        modal.hidden = true;
+        if (opener && typeof opener.focus === "function") opener.focus({preventScroll: true});
+        opener = null;
+      };
+      if (reduced.matches) finish();
+      else closeTimer = window.setTimeout(finish, 420);
+    };
+
+    trigger.addEventListener("click", (event) => {
+      event.stopPropagation();
+      openAnnual();
+    });
+    closeBtn.addEventListener("click", closeAnnual);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeAnnual();
+    });
+    yearsNav.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-annual-year]");
+      if (!btn) return;
+      const year = Number(btn.dataset.annualYear);
+      if (year !== activeYear) loadYearImage(year, true);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !modal.hidden) {
+        event.preventDefault();
+        closeAnnual();
+      }
+    });
+  })();
 })();
