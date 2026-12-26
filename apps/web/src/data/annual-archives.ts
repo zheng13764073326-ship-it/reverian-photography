@@ -10,6 +10,6 @@ export const annualArchives: AnnualArchive[] = [
   },
   {
     year: 2026,
-    image: '/images/annual/2026.webp',
+    image: '/images/annual/2026.webp?v=2',
   },
 ];
