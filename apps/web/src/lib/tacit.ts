@@ -1,4 +1,4 @@
-export const QUIZ_VERSION = 'reverian-2026-11-v4';
+export const QUIZ_VERSION = 'reverian-2026-12-v5';
 export type TacitQuestion = {
   question: string;
   options: string[];
@@ -113,17 +113,17 @@ export const tacitQuestions: TacitQuestion[] = [
     "explanation": "我会把最后一格留给路边偶遇的、再也不会见第二次的荒诞小景。"
   },
   {
-    "question": "如果能给生活偷偷加一个不起眼的“小程序外挂”，你觉得我最想要哪个？",
+    "question": "如果凌晨两点我还醒着，多半是在做什么？",
     "options": [
-      "去任何城市都能自动导航到没人排队的宝藏小店",
-      "任何熬夜写完东西的第二天都能自动满血复活",
-      "听一遍的歌就能立刻学会弹唱",
-      "给喜欢的瞬间按下“0.5倍速慢放键”，比如日落或深夜看球赛的时刻"
+      "打游戏，总觉得再赢一把就睡",
+      "戴着耳机，慢慢修刚拍完的照片",
+      "漫无目的地刷手机，或者随便写点东西",
+      "打开电脑，还在认真学习"
     ],
     "answers": [
-      1
+      0
     ],
-    "explanation": "我想要的是熬夜写完东西后，第二天也能自动满血复活。"
+    "explanation": "其实多半是在打游戏，而且每次都说再赢一把就睡。"
   },
   {
     "question": "如果现在就能收拾背包出发，我的下一站会是哪里？",
@@ -141,9 +141,10 @@ export const tacitQuestions: TacitQuestion[] = [
 ];
 
 export function tacitResult(score: number): {title: string; message: string} {
-  if (score >= 80) return {title:'默契 / 合焦',message:'每一张都精准合焦。那些没明说的习惯和偏好，原来你早就替我留好景深了。'};
-  if (score >= 40) return {title:'同频 / 测光',message:'测光已经很准了。在很多画面和节奏上，我们不需要刻意对齐就能同频。'};
-  return {title:'初识 / 搜焦',message:'前几张还在反复搜焦——不过答完这十题，你手里拿到的就是我的对焦手册了。'};
+  if (score === 100) return {title:'默契 / 合焦',message:'竟然十道题全对了。这些藏在日常里的小偏爱，谢谢你这么认真地看过我。'};
+  if (score >= 80) return {title:'默契 / 合焦',message:'很难得，这些藏在日常里的小偏爱，你几乎都答对了。谢谢你这么认真地看过我。'};
+  if (score >= 40) return {title:'同频 / 测光',message:'有些地方我们一拍即合，剩下的部分，正好留给以后慢慢聊。'};
+  return {title:'初识 / 搜焦',message:'看来我们还在互相认识的阶段，不过答完这十道题，你大概也算对我略知一二了。'};
 }
 
 export function isInFocus(question: TacitQuestion, picks: number[]): boolean {

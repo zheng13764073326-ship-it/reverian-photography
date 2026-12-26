@@ -3,7 +3,81 @@ import Base from '../layouts/Base.astro';
 import TacitQuiz from '../components/TacitQuiz.astro';
 ---
 <Base title="默契度测试">
-  <div class="container page" data-standalone-quiz>
+  <div class="container page tacit-page" data-standalone-quiz>
+    <nav class="tacit-back-nav" aria-label="返回导航">
+      <a class="tacit-back-link" href="/#about">
+        <svg class="tacit-back-arrow" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M16 10H4M4 10L9.5 4.5M4 10L9.5 15.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="tacit-back-text">返回首页</span>
+      </a>
+    </nav>
     <TacitQuiz/>
   </div>
 </Base>
+
+<style>
+  .tacit-page {
+    padding-top: calc(var(--header) + clamp(20px, 3vw, 36px));
+    padding-bottom: clamp(56px, 8vw, 96px);
+  }
+  .tacit-back-nav {
+    max-width: 640px;
+    margin: 0 auto clamp(24px, 4vw, 44px);
+  }
+  .tacit-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-family: var(--serif-zh);
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: #68655E;
+    text-decoration: none;
+    transition: color 300ms ease-out;
+  }
+  .tacit-back-arrow {
+    flex: none;
+    transition: transform 300ms ease-out;
+  }
+  .tacit-back-text {
+    position: relative;
+    padding-bottom: 2px;
+  }
+  .tacit-back-text::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 300ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tacit-back-link:hover {
+      color: var(--ink);
+    }
+    .tacit-back-link:hover .tacit-back-arrow {
+      transform: translateX(-3px);
+    }
+    .tacit-back-link:hover .tacit-back-text::after {
+      transform: scaleX(1);
+    }
+  }
+  .tacit-back-link:focus-visible {
+    outline: 1.5px solid var(--action);
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tacit-back-link,
+    .tacit-back-arrow,
+    .tacit-back-text::after {
+      transition: none;
+    }
+  }
+</style>
