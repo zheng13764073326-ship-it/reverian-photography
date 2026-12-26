@@ -6,7 +6,7 @@ const {demo=false}=Astro.props;
   <div class="footer-signature">
     {demo&&<span class="footer-demo">演示版 · 照片、地点与文字为占位内容</span>}
     <span class="footer-motto">Per aspera ad astra.</span>
-    <span class="footer-copyright">© {new Date().getFullYear()} REVERIAN · PHOTOGRAPHY</span>
+    <span class="footer-copyright">© {Math.max(2027, new Date().getFullYear())} REVERIAN · PHOTOGRAPHY</span>
   </div>
   <nav class="footer-links" aria-label="页脚导航">
     <a href="#top" class="back-to-top" data-elastic-button data-elastic-gold data-back-to-top aria-label="回到顶部" title="回到顶部"><span class="elastic-button-face"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20V4M4 12l8-8 8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
