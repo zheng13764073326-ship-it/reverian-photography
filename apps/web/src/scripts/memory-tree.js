@@ -15,13 +15,13 @@ const setDownload=bindPhotoDownload(viewer);
 const pad=number=>String(number).padStart(2,"0");
 const motionAllowed=()=>!matchMedia("(prefers-reduced-motion: reduce)").matches;
 let scene, currentYear=editions[0].year, selected=0, desired=0, revision=0, movement=null, leaving=false;
-let flipped=false, autoFlipTimer=0, flipGlintTimer=0;
-const seenKey=year=>"reverian-memory-tree-postcard-"+year;
+let flipped=false, autoFlipTimer=0, flipGlintTimer=0, openedAt=0;
+const seenYears=new Set();
 function hasSeenPostcard(year){
-  try{return localStorage.getItem(seenKey(year))==="1";}catch{return false;}
+  return seenYears.has(year);
 }
 function markSeenPostcard(year){
-  try{localStorage.setItem(seenKey(year),"1");}catch{}
+  seenYears.add(year);
 }
 function cancelAutoFlip(){
   clearTimeout(autoFlipTimer);autoFlipTimer=0;
@@ -97,16 +97,22 @@ function interrupt() {
   return revision;
 }
 async function animatePaper(frames,duration,easing) {
-  if(!motionAllowed())return;
-  const anim=paper.animate(frames,{duration,easing,fill:"both"});
+  if(!motionAllowed()||typeof paper.animate!=="function")return;
+  let anim;
+  try{
+    anim=paper.animate(frames,{duration,easing,fill:"both"});
+  }catch{return;}
   movement=anim;
   try{await anim.finished;}catch{}
   if(movement===anim){anim.cancel();movement=null;}
 }
 function foldedFrame(origin) {
   const rect=paper.getBoundingClientRect();
+  if(!origin||!rect.width||!rect.height||!Number.isFinite(origin.x)||!Number.isFinite(origin.y)){
+    return {transform:"perspective(1000px) scale(.92)",clipPath:"inset(0%)",opacity:0};
+  }
   const dx=origin.x-rect.left-rect.width/2,dy=origin.y-rect.top-rect.height/2;
-  const scale=Math.min(.5,Math.max(.045,origin.w/rect.width));
+  const scale=Math.min(.5,Math.max(.045,(origin.w||rect.width*.18)/rect.width));
   return {transform:"perspective(1000px) translate("+dx+"px,"+dy+"px) rotateZ("+(origin.rotation||0)+"rad) rotateY(-45deg) scale("+scale+")",clipPath:"inset(7% 13% 10% 13%)",opacity:.9};
 }
 const unfolded={transform:"perspective(1000px) translate(0,0) rotateZ(0) rotateY(0) scale(1)",clipPath:"inset(0%)",opacity:1};
@@ -117,7 +123,10 @@ async function presentPhoto(i) {
   fillPhoto(i);
   viewer.classList.remove("returning");
   const opening=!viewer.open;
-  if(opening)viewer.showModal();
+  if(opening){
+    openedAt=performance.now();
+    viewer.showModal();
+  }
   scene.markFocused(i);viewer.querySelector(".close").focus({preventScroll:true});
   if(opening&&motionAllowed()){
     await animatePaper([foldedFrame(origin),unfolded],600,"cubic-bezier(.22,.8,.25,1)");
@@ -198,7 +207,7 @@ for(const btn of postcard.querySelectorAll("[data-flip-postcard]")){
   btn.addEventListener("click",e=>{e.stopPropagation();if(!leaving&&viewer.open)setFlipped(!flipped);});
 }
 postcard.addEventListener("click",e=>{
-  if(leaving||!viewer.open||swiped||window.getSelection()?.toString())return;
+  if(leaving||!viewer.open||swiped||performance.now()-openedAt<360||window.getSelection()?.toString())return;
   if(e.target.closest?.("button,a"))return;
   setFlipped(!flipped);
 });
