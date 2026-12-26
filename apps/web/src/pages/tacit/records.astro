@@ -1,0 +1,634 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="答题记录" description="默契度测试私密答题记录">
+  <div class="container page records-page">
+    <section class="records-shell" id="recordsRoot" aria-label="默契度测试答题记录">
+      <form class="records-lock" data-lock-form>
+        <p class="records-eyebrow"><span aria-hidden="true"></span>PRIVATE ARCHIVE · TACIT<span aria-hidden="true"></span></p>
+        <h1>答题记录</h1>
+        <p class="records-note">仅网站主人凭私密口令查看。</p>
+        <div class="records-field">
+          <input
+            id="records-passcode"
+            name="passcode"
+            type="password"
+            autocomplete="current-password"
+            required
+            placeholder="输入私密口令"
+            aria-label="私密口令"
+          />
+        </div>
+        <label class="records-remember">
+          <input type="checkbox" id="records-remember" name="remember"/>
+          <span>在这台设备上记住口令</span>
+        </label>
+        <button type="submit" class="records-submit" data-unlock-btn>
+          <span>进入查看</span>
+          <svg class="btn-arrow" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 10H16M16 10L10.5 4.5M16 10L10.5 15.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <p class="records-error" role="alert" data-lock-error></p>
+      </form>
+
+      <div class="records-board" data-board hidden>
+        <header class="board-head">
+          <div>
+            <p class="board-eyebrow">PRIVATE ARCHIVE · TACIT</p>
+            <h2>答题记录</h2>
+            <p class="board-summary" data-summary></p>
+          </div>
+          <div class="board-actions">
+            <button type="button" class="board-link" data-refresh>刷新</button>
+            <span class="board-sep" aria-hidden="true">·</span>
+            <button type="button" class="board-link" data-logout>锁定退出</button>
+          </div>
+        </header>
+
+        <div class="board-toolbar">
+          <input
+            type="search"
+            class="board-search"
+            data-search
+            placeholder="按名字或昵称筛选本页记录…"
+            aria-label="按名字或昵称筛选本页记录"
+          />
+        </div>
+
+        <p class="records-error" role="alert" data-board-error></p>
+        <p class="board-status" role="status" data-board-status></p>
+
+        <div class="records-list" data-list></div>
+
+        <nav class="board-pager" aria-label="记录翻页">
+          <button type="button" class="board-link" data-prev disabled>上一页</button>
+          <span class="pager-info" data-page-info>第 1 页</span>
+          <button type="button" class="board-link" data-next disabled>下一页</button>
+        </nav>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  type AnswerItem = {
+    question: string;
+    picked: string[];
+    answer: string[];
+    correct: boolean;
+  };
+  type RecordRow = {
+    id: string;
+    nickname: string;
+    submitted_at: string;
+    version?: string;
+    correct_count: number;
+    total: number;
+    answers: AnswerItem[];
+  };
+
+  const STORAGE_KEY = 'reverian:quiz-records-passcode';
+  const root = document.querySelector<HTMLElement>('#recordsRoot');
+
+  if (root) {
+    const get = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const lockForm = get<HTMLFormElement>('[data-lock-form]');
+    const passInput = get<HTMLInputElement>('#records-passcode');
+    const rememberBox = get<HTMLInputElement>('#records-remember');
+    const unlockBtn = get<HTMLButtonElement>('[data-unlock-btn]');
+    const lockError = get('[data-lock-error]');
+
+    const board = get('[data-board]');
+    const summary = get('[data-summary]');
+    const searchInput = get<HTMLInputElement>('[data-search]');
+    const boardError = get('[data-board-error]');
+    const boardStatus = get('[data-board-status]');
+    const list = get('[data-list]');
+    const refreshBtn = get<HTMLButtonElement>('[data-refresh]');
+    const logoutBtn = get<HTMLButtonElement>('[data-logout]');
+    const prevBtn = get<HTMLButtonElement>('[data-prev]');
+    const nextBtn = get<HTMLButtonElement>('[data-next]');
+    const pageInfo = get('[data-page-info]');
+
+    let passcode = '';
+    let page = 0;
+    let hasMore = false;
+    let totalRecords = 0;
+    let rows: RecordRow[] = [];
+    let busy = false;
+
+    const formatTime = (iso: string) => {
+      try {
+        return new Date(iso).toLocaleString('zh-CN', {
+          timeZone: 'Asia/Shanghai',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        });
+      } catch {
+        return iso;
+      }
+    };
+
+    const renderList = () => {
+      const keyword = searchInput.value.trim().toLowerCase();
+      const filtered = keyword
+        ? rows.filter(row => row.nickname.toLowerCase().includes(keyword))
+        : rows;
+
+      list.replaceChildren();
+      if (!busy && !boardError.textContent && filtered.length === 0) {
+        boardStatus.textContent = keyword ? '没有匹配的名字。' : '还没有答题记录。';
+        return;
+      }
+      if (!busy) boardStatus.textContent = '';
+
+      filtered.forEach(row => {
+        const details = document.createElement('details');
+        details.className = 'record-item';
+
+        const sum = document.createElement('summary');
+        sum.className = 'record-summary';
+
+        const left = document.createElement('span');
+        left.className = 'record-main';
+        const nameEl = document.createElement('strong');
+        nameEl.className = 'record-name';
+        nameEl.textContent = row.nickname;
+        const scoreEl = document.createElement('span');
+        scoreEl.className = 'record-score';
+        scoreEl.dataset.tier = row.correct_count >= 8 ? 'high' : row.correct_count >= 4 ? 'mid' : 'low';
+        scoreEl.textContent = `${row.correct_count} / ${row.total}`;
+        left.append(nameEl, scoreEl);
+
+        const timeEl = document.createElement('time');
+        timeEl.className = 'record-time';
+        timeEl.dateTime = row.submitted_at;
+        timeEl.textContent = formatTime(row.submitted_at);
+
+        sum.append(left, timeEl);
+
+        const ol = document.createElement('ol');
+        ol.className = 'record-answers';
+        (row.answers || []).forEach((ans, idx) => {
+          const li = document.createElement('li');
+          const head = document.createElement('div');
+          head.className = 'ans-head';
+          const num = document.createElement('span');
+          num.textContent = String(idx + 1).padStart(2, '0');
+          const state = document.createElement('span');
+          state.className = ans.correct ? 'ans-focus' : 'ans-miss';
+          state.textContent = ans.correct ? '合焦' : '失焦';
+          head.append(num, state);
+
+          const q = document.createElement('p');
+          q.className = 'ans-q';
+          q.textContent = ans.question;
+
+          const cmp = document.createElement('p');
+          cmp.className = 'ans-cmp';
+          const picked = document.createElement('span');
+          picked.className = ans.correct ? 'ans-focus' : 'ans-miss';
+          picked.textContent = (ans.picked || []).join('、');
+          const mine = document.createElement('strong');
+          mine.className = 'ans-focus';
+          mine.textContent = (ans.answer || []).join('、');
+          cmp.append('TA 选 ', picked, ' · 我选 ', mine);
+
+          li.append(head, q, cmp);
+          ol.append(li);
+        });
+
+        details.append(sum, ol);
+        list.append(details);
+      });
+    };
+
+    const showLock = (message = '') => {
+      passcode = '';
+      rows = [];
+      list.replaceChildren();
+      board.hidden = true;
+      lockForm.hidden = false;
+      lockError.textContent = message;
+      passInput.value = '';
+      passInput.focus({preventScroll: true});
+    };
+
+    const fetchPage = async (targetPage: number, fromUnlock = false) => {
+      if (busy || !passcode) return;
+      busy = true;
+      unlockBtn.disabled = true;
+      refreshBtn.disabled = true;
+      prevBtn.disabled = true;
+      nextBtn.disabled = true;
+      lockError.textContent = '';
+      boardError.textContent = '';
+      boardStatus.textContent = '正在读取记录…';
+
+      try {
+        const res = await fetch(`/api/quiz-records?page=${targetPage}`, {
+          headers: {'X-Quiz-Passcode': passcode},
+          signal: AbortSignal.timeout(15000),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 401) {
+            try { localStorage.removeItem(STORAGE_KEY); } catch {}
+            showLock(data.error || '口令不正确');
+            return;
+          }
+          throw Error(data.error || '暂时无法读取记录');
+        }
+
+        page = targetPage;
+        rows = Array.isArray(data.records) ? data.records : [];
+        hasMore = Boolean(data.hasMore);
+        totalRecords = typeof data.totalRecords === 'number' ? data.totalRecords : rows.length;
+
+        if (fromUnlock && rememberBox.checked) {
+          try { localStorage.setItem(STORAGE_KEY, passcode); } catch {}
+        }
+
+        lockForm.hidden = true;
+        board.hidden = false;
+        summary.textContent = `累计 ${totalRecords} 条记录`;
+        pageInfo.textContent = `第 ${page + 1} 页`;
+        renderList();
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '暂时无法读取记录，请稍后重试。';
+        if (board.hidden) lockError.textContent = msg;
+        else boardError.textContent = msg;
+        boardStatus.textContent = '';
+      } finally {
+        busy = false;
+        unlockBtn.disabled = false;
+        refreshBtn.disabled = false;
+        prevBtn.disabled = page === 0;
+        nextBtn.disabled = !hasMore;
+      }
+    };
+
+    lockForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const val = passInput.value.trim();
+      if (!val) return;
+      passcode = val;
+      void fetchPage(0, true);
+    });
+
+    refreshBtn.addEventListener('click', () => void fetchPage(page));
+    prevBtn.addEventListener('click', () => { if (page > 0) void fetchPage(page - 1); });
+    nextBtn.addEventListener('click', () => { if (hasMore) void fetchPage(page + 1); });
+    searchInput.addEventListener('input', renderList);
+    logoutBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      showLock();
+    });
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        passcode = saved;
+        rememberBox.checked = true;
+        void fetchPage(0, false);
+      } else {
+        passInput.focus({preventScroll: true});
+      }
+    } catch {
+      passInput.focus({preventScroll: true});
+    }
+  }
+</script>
+
+<style>
+  .records-page {
+    padding-top: calc(var(--header) + clamp(24px, 4vw, 48px));
+    padding-bottom: clamp(56px, 8vw, 96px);
+  }
+  .records-shell {
+    --rec-line: rgba(34, 34, 34, 0.12);
+    --rec-gold: rgba(180, 163, 132, 0.55);
+    --rec-focus: var(--action);
+    --rec-miss: #9a601f;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  /* Lock screen */
+  .records-lock {
+    max-width: 520px;
+    margin: clamp(28px, 6vh, 64px) auto;
+    text-align: center;
+  }
+  .records-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 0 0 24px;
+    font: 400 12px/1.4 var(--sans);
+    letter-spacing: 0.22em;
+    color: #817A6D;
+  }
+  .records-eyebrow span {
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    background: var(--rec-gold);
+  }
+  .records-lock h1 {
+    margin: 0 0 14px;
+    font-family: var(--serif-zh);
+    font-size: clamp(26px, 3.2vw, 34px);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+  }
+  .records-note {
+    margin: 0 0 36px;
+    font-family: var(--serif-zh);
+    font-size: 14px;
+    color: #7c776c;
+    letter-spacing: 0.04em;
+  }
+  .records-field {
+    max-width: 300px;
+    margin: 0 auto 20px;
+  }
+  .records-field input {
+    display: block;
+    width: 100%;
+    height: 46px;
+    padding: 8px 4px;
+    text-align: center;
+    border: none;
+    border-bottom: 1px solid rgba(34, 34, 34, 0.24);
+    border-radius: 0;
+    background: transparent;
+    outline: none;
+    font: 400 17px/1.6 var(--serif-zh);
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    transition: border-color 0.25s ease;
+  }
+  .records-field input:focus {
+    border-bottom-color: var(--rec-focus);
+  }
+  .records-remember {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 auto 30px;
+    font-family: var(--serif-zh);
+    font-size: 13px;
+    color: #7c776c;
+    cursor: pointer;
+    user-select: none;
+  }
+  .records-remember input {
+    accent-color: var(--rec-focus);
+    width: 15px;
+    height: 15px;
+  }
+  .records-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 10px 30px;
+    border: 1px solid var(--rec-focus);
+    border-radius: 2px;
+    background: var(--rec-focus);
+    color: var(--paper);
+    font: 400 15px/1.4 var(--serif-zh);
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: background 0.25s ease, opacity 0.2s ease;
+  }
+  .records-submit:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .records-submit:not(:disabled):hover {
+      background: var(--action-hover);
+      border-color: var(--action-hover);
+    }
+  }
+  .records-error {
+    margin: 16px 0 0;
+    font-family: var(--serif-zh);
+    font-size: 13px;
+    color: var(--rec-miss);
+  }
+  .records-error:empty {
+    display: none;
+  }
+
+  /* Unlocked board */
+  .board-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--rec-line);
+  }
+  .board-eyebrow {
+    margin: 0 0 8px;
+    font: 400 11px/1.4 var(--sans);
+    letter-spacing: 0.2em;
+    color: #817A6D;
+  }
+  .board-head h2 {
+    margin: 0;
+    font-family: var(--serif-zh);
+    font-size: clamp(24px, 3vw, 30px);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+  }
+  .board-summary {
+    margin: 6px 0 0;
+    font-family: var(--serif-zh);
+    font-size: 13px;
+    color: #7c776c;
+  }
+  .board-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .board-link {
+    min-height: 44px;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    font-family: var(--serif-zh);
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    color: #68655E;
+    cursor: pointer;
+    transition: color 0.2s ease, opacity 0.2s ease;
+  }
+  .board-link:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .board-link:not(:disabled):hover {
+      color: var(--ink);
+    }
+  }
+  .board-sep {
+    color: rgba(34, 34, 34, 0.25);
+  }
+  .board-toolbar {
+    padding: 18px 0 12px;
+  }
+  .board-search {
+    width: 100%;
+    height: 44px;
+    padding: 8px 2px;
+    border: 0;
+    border-bottom: 1px solid var(--rec-line);
+    border-radius: 0;
+    background: transparent;
+    outline: none;
+    font-family: var(--serif-zh);
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .board-search:focus {
+    border-bottom-color: var(--rec-focus);
+  }
+  .board-status {
+    margin: 24px 0;
+    font-family: var(--serif-zh);
+    font-size: 14px;
+    color: #7c776c;
+    text-align: center;
+  }
+  .board-status:empty {
+    display: none;
+  }
+
+  .records-list {
+    margin-top: 8px;
+  }
+  .records-list :global(.record-item) {
+    border-bottom: 1px solid var(--rec-line);
+  }
+  .records-list :global(.record-summary) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 58px;
+    padding: 16px 2px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .records-list :global(.record-summary::-webkit-details-marker) {
+    display: none;
+  }
+  .records-list :global(.record-main) {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 14px;
+    min-width: 0;
+  }
+  .records-list :global(.record-name) {
+    font-family: var(--serif-zh);
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .records-list :global(.record-score) {
+    font: 400 13px/1 var(--mono);
+    letter-spacing: 0.08em;
+    color: var(--rec-focus);
+    white-space: nowrap;
+  }
+  .records-list :global(.record-score[data-tier="low"]) {
+    color: var(--rec-miss);
+  }
+  .records-list :global(.record-time) {
+    font: 400 12px/1.4 var(--mono);
+    color: #8a8579;
+    white-space: nowrap;
+  }
+
+  .records-list :global(.record-answers) {
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 8px 0 0 14px;
+    border-left: 1px solid var(--rec-gold);
+  }
+  .records-list :global(.record-answers li) {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(34, 34, 34, 0.07);
+  }
+  .records-list :global(.record-answers li:last-child) {
+    border-bottom: 0;
+  }
+  .records-list :global(.ans-head) {
+    display: flex;
+    justify-content: space-between;
+    font: 400 11px/1.4 var(--mono);
+    letter-spacing: 0.12em;
+    color: #938e82;
+    margin-bottom: 6px;
+  }
+  .records-list :global(.ans-q) {
+    margin: 0 0 6px;
+    font-family: var(--serif-zh);
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+  .records-list :global(.ans-cmp) {
+    margin: 0;
+    font-family: var(--serif-zh);
+    font-size: 13px;
+    line-height: 1.65;
+    color: #7c776c;
+  }
+  .records-list :global(.ans-focus) {
+    color: var(--rec-focus);
+  }
+  .records-list :global(.ans-miss) {
+    color: var(--rec-miss);
+  }
+
+  .board-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 28px;
+  }
+  .pager-info {
+    font-family: var(--serif-zh);
+    font-size: 13px;
+    color: #7c776c;
+  }
+
+  @media (max-width: 600px) {
+    .board-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .records-list :global(.record-summary) {
+      flex-direction: column;
+      gap: 4px;
+    }
+  }
+</style>

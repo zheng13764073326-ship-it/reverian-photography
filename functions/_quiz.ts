@@ -11,6 +11,18 @@ export interface QuizEnv {
   QUIZ_DB: {prepare(sql:string):Statement};
   QUIZ_OWNER_ID: string;
   QUIZ_RATE_SECRET: string;
+  QUIZ_ADMIN_PASSCODE?: string;
+}
+export async function equalSecret(a: string, b: string): Promise<boolean> {
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(a)),
+    crypto.subtle.digest('SHA-256', enc.encode(b)),
+  ]);
+  const ba = new Uint8Array(ha), bb = new Uint8Array(hb);
+  let diff = 0;
+  for (let i = 0; i < ba.length; i++) diff |= ba[i] ^ bb[i];
+  return diff === 0;
 }
 export interface QuizContext {request:Request;env:QuizEnv;waitUntil:(promise:Promise<unknown>)=>void}
 export function json(value:unknown,status=200,headers:Record<string,string>={}) {

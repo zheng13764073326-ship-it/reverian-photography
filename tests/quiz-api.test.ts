@@ -52,3 +52,17 @@ test('record reads require a verified owner token; other Sanity users cannot rea
     assert.equal(response.headers.get('Access-Control-Allow-Origin'),'https://reverian-photography.sanity.studio');
   }finally{globalThis.fetch=original;db.close();}
 });
+test('private passcode header grants owner read access while rejecting wrong or unconfigured passcodes',async()=>{
+  const {db,env,context,payload,post}=setup();try{
+    assert.equal((await submit(context(post(payload())))).status,200);
+    const req=(passcode:string)=>new Request('https://site.test/api/quiz-records',{headers:{'X-Quiz-Passcode':passcode,Origin:'https://site.test'}});
+    assert.equal((await records(context(req('secret-123')))).status,503);
+    env.QUIZ_ADMIN_PASSCODE='my-private-pass';
+    assert.equal((await records(context(req('wrong')))).status,401);
+    const ok=await records(context(req('my-private-pass')));
+    assert.equal(ok.status,200);
+    const body=await ok.json() as {totalRecords:number;records:Array<{nickname:string}>};
+    assert.equal(body.totalRecords,1);
+    assert.equal(body.records[0].nickname,'测试昵称');
+  }finally{db.close();}
+});
