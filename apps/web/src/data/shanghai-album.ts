@@ -57,8 +57,10 @@ const chapters: AlbumChapter<AlbumPhoto>[] = data.chapters.map((chapter) => ({
       chapter.title,
       `上海 · ${chapter.title}`,
     );
+    const caption = (item as {caption?: string}).caption;
     return {
       ...photo,
+      caption,
       src: photo.image.url,
       layoutSpan: 'full',
     };
