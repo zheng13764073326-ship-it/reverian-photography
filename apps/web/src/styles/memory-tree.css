@@ -256,9 +256,9 @@ dialog{color:var(--paper);max-height:calc(94 * var(--dialog-vh));overscroll-beha
 .annual-content{
   width:100%;height:100%;
   max-width:960px;
-  display:grid;grid-template-rows:auto minmax(0,1fr);
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
   align-items:center;justify-items:center;
-  gap:clamp(14px,2.4vh,26px);
+  gap:clamp(10px,2vh,22px);
   opacity:0;transform:translateY(10px);
   transition:opacity .46s ease .08s,transform .5s cubic-bezier(.22,1,.36,1) .08s;
 }
@@ -324,7 +324,8 @@ dialog{color:var(--paper);max-height:calc(94 * var(--dialog-vh));overscroll-beha
   display:grid;place-items:center;
 }
 .annual-collage-wrap{
-  width:min(100%,calc(100 * var(--dialog-vh) - 210px),760px);
+  position:relative;
+  width:min(100%,calc(100 * var(--dialog-vh) - 270px),680px);
   max-height:100%;
   aspect-ratio:1/1;
   display:grid;place-items:center;
@@ -341,19 +342,106 @@ dialog{color:var(--paper);max-height:calc(94 * var(--dialog-vh));overscroll-beha
 }
 .annual-collage.is-switching{opacity:0}
 
+/* 2027 growing Annual Rings 50-slot starfield canvas */
+.annual-growing{
+  position:relative;
+  width:100%;height:100%;
+  overflow:hidden;
+  background:#0a1627;
+  box-shadow:0 24px 72px rgba(0,4,10,.66),0 4px 18px rgba(0,0,0,.38);
+  pointer-events:none;user-select:none;
+  opacity:1;
+  transition:opacity 350ms ease;
+}
+.annual-growing.is-switching{opacity:0}
+.annual-stars,.annual-slots,.annual-year-mark{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+}
+.annual-stars{z-index:0}
+.annual-slots{z-index:1}
+.annual-slot{
+  position:absolute;
+  overflow:hidden;
+  background:rgba(20,35,55,.12);
+  box-shadow:inset 0 0 0 .55px rgba(181,203,223,.26);
+}
+.annual-slot::after{
+  content:"";position:absolute;inset:4px;
+  border:1px solid rgba(249,230,178,.27);
+  clip-path:polygon(0 0,8px 0,8px 100%,0 100%,0 0,100% 0,100% 100%,calc(100% - 8px) 100%,calc(100% - 8px) 0);
+  opacity:.48;pointer-events:none;
+}
+.annual-slot.has-frame::after{opacity:0}
+.annual-slot-img{
+  position:absolute;inset:0;z-index:1;
+  width:100%;height:100%;
+  object-fit:cover;
+  display:block;
+  opacity:0;
+  transition:opacity 420ms ease;
+}
+.annual-slot-img.is-loaded{opacity:1}
+.annual-year-mark{
+  z-index:2;
+  filter:drop-shadow(0 0 12px rgba(255,194,92,.18));
+}
+
+.annual-footer{
+  text-align:center;
+  padding-bottom:clamp(2px,1vh,8px);
+}
+.annual-counter{
+  margin:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:12px;
+  font:400 12px/1.4 var(--mono);letter-spacing:.18em;
+  color:#eed5a3;
+}
+.annual-counter-rule{
+  display:inline-block;width:36px;height:1px;
+  background:rgba(180,156,112,.4);
+}
+.annual-counter-total{
+  color:rgba(204,198,186,.66);
+}
+.annual-empty-note{
+  margin:10px 0 0;
+  font-family:var(--serif-zh);
+  font-size:13px;font-weight:400;line-height:1.5;
+  letter-spacing:.22em;padding-left:.22em;
+  color:rgba(218,205,180,.78);
+  transition:opacity 300ms ease;
+}
+.annual-empty-note.is-hidden{
+  opacity:0;visibility:hidden;pointer-events:none;
+}
+
 @media(max-width:700px){
   .annual-modal{
     padding:calc(env(safe-area-inset-top) + 14px) 4vw calc(env(safe-area-inset-bottom) + 18px) 4vw;
   }
-  .annual-header{padding-top:24px}
+  .annual-header{padding-top:20px}
   .annual-collage-wrap{
-    width:min(92vw,calc(100 * var(--dialog-vh) - 220px));
+    width:min(92vw,calc(100 * var(--dialog-vh) - 272px));
   }
+  .annual-counter-rule{width:24px}
+}
+@media(max-height:620px){
+  .annual-content{gap:8px}
+  .annual-header{padding-top:2px}
+  .annual-title{font-size:20px}
+  .annual-subtitle{margin-top:4px;font-size:12px}
+  .annual-years{margin-top:8px}
+  .annual-collage-wrap{
+    width:min(88vw,calc(100 * var(--dialog-vh) - 210px));
+  }
+  .annual-empty-note{margin-top:6px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){
   .annual-trigger-line{animation:none}
   .annual-trigger,.sig-dash i,.sig-dash em,.sig-year,.annual-trigger-hint,
-  .annual-modal,.annual-content,.annual-close,.annual-year-btn,.annual-year-btn::after,.annual-collage{
+  .annual-modal,.annual-content,.annual-close,.annual-year-btn,.annual-year-btn::after,
+  .annual-collage,.annual-growing,.annual-slot-img{
     transition:none;
   }
 }

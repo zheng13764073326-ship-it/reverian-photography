@@ -1130,17 +1130,137 @@ function createWinterSky(canvas) {
     const closeBtn = $("annualClose");
     const yearsNav = $("annualYears");
     const imgEl = $("annualImage");
+    const growingEl = $("annualGrowing");
+    const starsCanvas = $("annualStars");
+    const slotsEl = $("annualSlots");
+    const footerEl = $("annualFooter");
+    const countEl = $("annualCount");
+    const emptyNoteEl = $("annualEmptyNote");
     if (!dataEl || !trigger || !modal || !closeBtn || !yearsNav || !imgEl) return;
 
-    const archives = JSON.parse(dataEl.textContent || "[]");
+    const payload = JSON.parse(dataEl.textContent || "{}");
+    const archives = Array.isArray(payload) ? payload : (payload.archives || []);
     if (!archives.length) return;
-    const latestYear = archives.reduce((m, item) => Math.max(m, item.year), archives[0].year);
+    const totalFrames = Number(payload.totalFrames) || 50;
+    const defaultYear = Number(payload.defaultYear) || archives[archives.length - 1].year;
     const yearButtons = [...yearsNav.querySelectorAll("[data-annual-year]")];
-    let activeYear = latestYear;
+    const slotMap = new Map(
+      slotsEl ? [...slotsEl.querySelectorAll("[data-slot]")].map(el => [Number(el.dataset.slot), el]) : []
+    );
+
+    let activeYear = defaultYear;
     let switchTimer = 0;
     let switchToken = 0;
     let closeTimer = 0;
     let opener = null;
+
+    // Gentle starfield renderer for growing annual rings (2027+)
+    let starBackdrop = null;
+    let twinkles = [];
+    let starRaf = 0;
+    let starRunning = false;
+
+    const initStarfield = () => {
+      if (starBackdrop || !starsCanvas) return;
+      const size = 960;
+      starsCanvas.width = size;
+      starsCanvas.height = size;
+      starBackdrop = document.createElement("canvas");
+      starBackdrop.width = size;
+      starBackdrop.height = size;
+      const g = starBackdrop.getContext("2d");
+      if (!g) return;
+      g.fillStyle = "#0a1627";
+      g.fillRect(0, 0, size, size);
+      g.globalCompositeOperation = "lighter";
+
+      let seed = 78632;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      const glow = (ctx, x, y, r, col, a) => {
+        const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+        grad.addColorStop(0, `rgba(${col},${a})`);
+        grad.addColorStop(1, `rgba(${col},0)`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      };
+
+      for (let i = 0; i < 600; i++) {
+        const x = rnd();
+        const y = .64 - .42 * x + .09 * Math.sin(6 * x) + (rnd() + rnd() + rnd() - 1.5) * .21;
+        glow(g, x * size, y * size, 12 + rnd() * 92, x > .56 ? "23,110,107" : "61,81,140", .008);
+      }
+      for (let i = 0; i < 1400; i++) {
+        const x = rnd() * size;
+        const y = rnd() * size;
+        const r = Math.pow(rnd(), 7);
+        const col = rnd() > .65 ? "255,216,154" : "186,223,255";
+        glow(g, x, y, .7 + 2.1 * r, col, .36 + r * .46);
+        if (r > .93) glow(g, x, y, 7, col, .11);
+      }
+      twinkles = Array.from({length: 28}, () => ({
+        x: rnd() * size,
+        y: rnd() * size,
+        r: 4.5 + rnd() * 5.5,
+        phase: rnd() * Math.PI * 2,
+        speed: .45 + rnd() * .55,
+      }));
+    };
+
+    const drawStarFrame = (now) => {
+      if (!starsCanvas || !starBackdrop) return;
+      const g = starsCanvas.getContext("2d");
+      if (!g) return;
+      g.globalCompositeOperation = "source-over";
+      g.drawImage(starBackdrop, 0, 0);
+      g.globalCompositeOperation = "lighter";
+      const t = now * 0.001;
+      for (const s of twinkles) {
+        const pulse = reduced.matches ? .72 : (.38 + .58 * (.5 + .5 * Math.sin(t * s.speed + s.phase)));
+        const halo = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 2.4);
+        halo.addColorStop(0, `rgba(255,222,162,${.34 * pulse})`);
+        halo.addColorStop(1, "rgba(255,222,162,0)");
+        g.fillStyle = halo;
+        g.fillRect(s.x - s.r * 2.4, s.y - s.r * 2.4, s.r * 4.8, s.r * 4.8);
+
+        g.fillStyle = `rgba(255,234,190,${.55 * pulse})`;
+        g.beginPath();
+        for (let j = 0; j < 8; j++) {
+          const a = j * Math.PI / 4;
+          const rad = j % 2 ? 1.0 : s.r;
+          const px = s.x + Math.cos(a) * rad;
+          const py = s.y + Math.sin(a) * rad;
+          if (j === 0) g.moveTo(px, py); else g.lineTo(px, py);
+        }
+        g.closePath();
+        g.fill();
+      }
+    };
+
+    const stopStars = () => {
+      starRunning = false;
+      cancelAnimationFrame(starRaf);
+      starRaf = 0;
+    };
+
+    const startStars = (shouldAnimate) => {
+      initStarfield();
+      drawStarFrame(performance.now());
+      if (!shouldAnimate || reduced.matches || document.hidden) {
+        stopStars();
+        return;
+      }
+      if (starRunning) return;
+      starRunning = true;
+      const tick = (now) => {
+        if (!starRunning || modal.hidden || document.hidden) {
+          stopStars();
+          return;
+        }
+        drawStarFrame(now);
+        starRaf = requestAnimationFrame(tick);
+      };
+      starRaf = requestAnimationFrame(tick);
+    };
 
     const updateYearButtons = (year) => {
       yearButtons.forEach(btn => {
@@ -1150,7 +1270,73 @@ function createWinterSky(canvas) {
       });
     };
 
-    const loadYearImage = (year, animateFade) => {
+    const renderGrowingEntry = (entry, token) => {
+      if (!growingEl || !slotsEl) return;
+      const seen = new Set();
+      const validFrames = [];
+      for (const frame of entry.frames || []) {
+        const slot = Number(frame.slot);
+        if (!Number.isInteger(slot) || slot < 1 || slot > totalFrames || !frame.src || seen.has(slot)) continue;
+        seen.add(slot);
+        validFrames.push({slot, src: frame.src, alt: frame.alt || "", position: frame.position || "50% 50%"});
+      }
+      const frameBySlot = new Map(validFrames.map(f => [f.slot, f]));
+
+      slotMap.forEach((cell, slotId) => {
+        const frame = frameBySlot.get(slotId);
+        const existing = cell.querySelector("img");
+        if (!frame) {
+          if (existing) existing.remove();
+          cell.classList.remove("has-frame");
+          return;
+        }
+        if (existing && existing.getAttribute("src") === frame.src) {
+          existing.style.objectPosition = frame.position;
+          existing.alt = frame.alt;
+          cell.classList.add("has-frame");
+          if (existing.complete && existing.naturalWidth > 0) existing.classList.add("is-loaded");
+          return;
+        }
+        cell.replaceChildren();
+        const img = document.createElement("img");
+        img.className = "annual-slot-img";
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.draggable = false;
+        img.alt = frame.alt;
+        img.style.objectPosition = frame.position;
+        img.onload = () => {
+          if (token !== switchToken || modal.hidden) return;
+          cell.classList.add("has-frame");
+          requestAnimationFrame(() => img.classList.add("is-loaded"));
+        };
+        img.onerror = () => {
+          img.remove();
+          cell.classList.remove("has-frame");
+        };
+        img.src = frame.src;
+        cell.append(img);
+        if (img.complete && img.naturalWidth > 0) {
+          cell.classList.add("has-frame");
+          img.classList.add("is-loaded");
+        }
+      });
+
+      const count = validFrames.length;
+      if (countEl) countEl.textContent = String(count).padStart(2, "0");
+      if (emptyNoteEl) {
+        const hideNote = count > 0;
+        emptyNoteEl.classList.toggle("is-hidden", hideNote);
+        emptyNoteEl.setAttribute("aria-hidden", String(hideNote));
+      }
+
+      imgEl.hidden = true;
+      growingEl.hidden = false;
+      startStars(count < totalFrames);
+      requestAnimationFrame(() => { if (token === switchToken) growingEl.classList.remove("is-switching"); });
+    };
+
+    const loadYearEntry = (year, animateFade) => {
       const entry = archives.find(item => item.year === year) || archives[archives.length - 1];
       if (!entry) return;
       activeYear = entry.year;
@@ -1159,6 +1345,19 @@ function createWinterSky(canvas) {
       const token = ++switchToken;
 
       const swap = () => {
+        if (token !== switchToken) return;
+        if (entry.kind === "growing") {
+          renderGrowingEntry(entry, token);
+          return;
+        }
+        stopStars();
+        if (growingEl) growingEl.hidden = true;
+        if (countEl) countEl.textContent = String(totalFrames).padStart(2, "0");
+        if (emptyNoteEl) {
+          emptyNoteEl.classList.add("is-hidden");
+          emptyNoteEl.setAttribute("aria-hidden", "true");
+        }
+        imgEl.hidden = false;
         imgEl.alt = `${entry.year} 年度摄影拼图`;
         if (imgEl.getAttribute("src") === entry.image && imgEl.complete) {
           requestAnimationFrame(() => { if (token === switchToken) imgEl.classList.remove("is-switching"); });
@@ -1176,9 +1375,11 @@ function createWinterSky(canvas) {
 
       if (animateFade && !reduced.matches) {
         imgEl.classList.add("is-switching");
+        if (growingEl) growingEl.classList.add("is-switching");
         switchTimer = window.setTimeout(swap, 175);
       } else {
         imgEl.classList.remove("is-switching");
+        if (growingEl) growingEl.classList.remove("is-switching");
         swap();
       }
     };
@@ -1190,7 +1391,7 @@ function createWinterSky(canvas) {
       showFilm(false);
       shell.classList.add("annual-open");
       modal.hidden = false;
-      loadYearImage(latestYear, false);
+      loadYearEntry(defaultYear, false);
       requestAnimationFrame(() => modal.classList.add("is-open"));
       closeBtn.focus({preventScroll: true});
     };
@@ -1199,6 +1400,7 @@ function createWinterSky(canvas) {
       if (modal.hidden) return;
       clearTimeout(switchTimer);
       switchToken++;
+      stopStars();
       modal.classList.remove("is-open");
       shell.classList.remove("annual-open");
       const finish = () => {
@@ -1222,12 +1424,19 @@ function createWinterSky(canvas) {
       const btn = event.target.closest("[data-annual-year]");
       if (!btn) return;
       const year = Number(btn.dataset.annualYear);
-      if (year !== activeYear) loadYearImage(year, true);
+      if (year !== activeYear) loadYearEntry(year, true);
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && !modal.hidden) {
         event.preventDefault();
         closeAnnual();
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopStars();
+      else if (!modal.hidden && growingEl && !growingEl.hidden) {
+        const cur = archives.find(item => item.year === activeYear);
+        if (cur && cur.kind === "growing") startStars((cur.frames || []).length < totalFrames);
       }
     });
   })();

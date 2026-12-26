@@ -7,7 +7,8 @@ import '../../styles/global.css';
 import '../../styles/memory-tree.css';
 import {photoDownloadCode} from '../../lib/photo-download-code';
 import photos from '../../data/selected-works.json';
-import {annualArchives} from '../../data/annual-archives';
+import {annualArchives, DEFAULT_ANNUAL_YEAR, ANNUAL_TOTAL_FRAMES, normalizeAnnualFrames} from '../../data/annual-archives';
+import annual2027Slots from '../../data/annual-2027-slots.json';
 const demo = (import.meta.env.CONTENT_MODE || 'demo') === 'demo';
 // Newest first. Each year has its own 16 prints, lake and eight atlas colours.
 const editions = [{
@@ -16,8 +17,19 @@ const editions = [{
 }];
 if (editions.some(e => e.photos.length !== 16 || e.palette.length !== 8)) throw Error('Expected 16 prints and 8 colours per year');
 const photoJSON = JSON.stringify(editions.map(e => ({...e, photos:e.photos.map(photo => ({...photo, downloadCode:photoDownloadCode(photo.full)}))}))).replace(/</g, '\\u003c');
-const annualJSON = JSON.stringify(annualArchives).replace(/</g, '\\u003c');
-const latestAnnualYear = annualArchives.reduce((max, item) => Math.max(max, item.year), editions[0].year);
+const normalizedAnnualArchives = annualArchives.map(entry =>
+  entry.kind === 'growing' ? {...entry, frames: normalizeAnnualFrames(entry.frames)} : entry
+);
+const defaultAnnualYear = normalizedAnnualArchives.some(item => item.year === DEFAULT_ANNUAL_YEAR)
+  ? DEFAULT_ANNUAL_YEAR
+  : normalizedAnnualArchives[normalizedAnnualArchives.length - 1]?.year ?? editions[0].year;
+const annualJSON = JSON.stringify({
+  defaultYear: defaultAnnualYear,
+  totalFrames: ANNUAL_TOTAL_FRAMES,
+  archives: normalizedAnnualArchives,
+}).replace(/</g, '\\u003c');
+const slotCanvasW = annual2027Slots.width;
+const slotCanvasH = annual2027Slots.height;
 ---
 <!doctype html>
 <html lang="zh-CN" class="memory-tree-page">
@@ -151,19 +163,56 @@ const latestAnnualYear = annualArchives.reduce((max, item) => Math.max(max, item
       <h2 class="annual-title" id="annualTitle">年轮</h2>
       <p class="annual-subtitle">一年一圈，一圈五十帧</p>
       <nav class="annual-years" id="annualYears" aria-label="选择年度">
-        {annualArchives.map((item, idx) => (
+        {normalizedAnnualArchives.map((item, idx) => (
           <>
             {idx > 0 && <span class="annual-year-dot" aria-hidden="true">·</span>}
-            <button type="button" class={`annual-year-btn${item.year === latestAnnualYear ? ' is-active' : ''}`} data-annual-year={item.year} aria-pressed={item.year === latestAnnualYear ? 'true' : 'false'}>{item.year}</button>
+            <button type="button" class={`annual-year-btn${item.year === defaultAnnualYear ? ' is-active' : ''}`} data-annual-year={item.year} aria-pressed={item.year === defaultAnnualYear ? 'true' : 'false'}>{item.year}</button>
           </>
         ))}
       </nav>
     </header>
     <div class="annual-stage">
-      <div class="annual-collage-wrap">
+      <div class="annual-collage-wrap" id="annualCollageWrap">
         <img id="annualImage" class="annual-collage" width="2200" height="2200" alt="年度摄影拼图" loading="lazy" decoding="async" draggable="false"/>
+        <div class="annual-growing" id="annualGrowing" hidden>
+          <canvas class="annual-stars" id="annualStars" aria-hidden="true"></canvas>
+          <div class="annual-slots" id="annualSlots">
+            {annual2027Slots.slots.map(slot => (
+              <div
+                class="annual-slot"
+                data-slot={slot.id}
+                style={`left:${(slot.x / slotCanvasW) * 100}%;top:${(slot.y / slotCanvasH) * 100}%;width:${(slot.width / slotCanvasW) * 100}%;height:${(slot.height / slotCanvasH) * 100}%;`}
+              ></div>
+            ))}
+          </div>
+          <svg class="annual-year-mark" viewBox="0 0 3200 3200" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="annualGold2027" x2="0" y2="1">
+                <stop stop-color="#ffe6b1"/>
+                <stop offset=".55" stop-color="#e9bc81"/>
+                <stop offset="1" stop-color="#bb8458"/>
+              </linearGradient>
+              <path id="annualDigitTwo" d="M0 0H500V429H138V582H500V720H0V291H362V138H0Z"/>
+            </defs>
+            <g fill="url(#annualGold2027)" transform="translate(126 1240)">
+              <use href="#annualDigitTwo"/>
+              <path fill-rule="evenodd" d="M816 0h500v720h-500z M954 138v444h224V138Z"/>
+              <use href="#annualDigitTwo" x="1632"/>
+              <path d="M2448 0h500v720h-138V138h-362Z"/>
+            </g>
+          </svg>
+        </div>
       </div>
     </div>
+    <footer class="annual-footer" id="annualFooter">
+      <p class="annual-counter">
+        <span class="annual-counter-rule" aria-hidden="true"></span>
+        <span class="annual-counter-num" id="annualCount">{ANNUAL_TOTAL_FRAMES}</span>
+        <span class="annual-counter-total">/ {ANNUAL_TOTAL_FRAMES} FRAMES</span>
+        <span class="annual-counter-rule" aria-hidden="true"></span>
+      </p>
+      <p class="annual-empty-note is-hidden" id="annualEmptyNote" aria-hidden="true">这一卷，尚未曝光。</p>
+    </footer>
   </div>
 </div>
 
