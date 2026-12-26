@@ -4,6 +4,7 @@ import {getArchiveStats} from '../lib/archive-stats';
 import {imageUrl} from '../lib/images';
 import type {Album} from '../lib/types';
 import {albumPeriod} from '../lib/album-chapters';
+import {albumTagline} from '../data/city-albums';
 
 interface Props {
  album: Album;
@@ -16,6 +17,7 @@ interface Props {
  arrivalCover?: boolean;
 }
 const {album,lead=false,compact=false,archive=false}=Astro.props;
+const archiveNote=archive ? albumTagline(album) : '';
 const {frames}=getArchiveStats([album]);
 const [city,...parts]=album.title.split(/\s*·\s*/);
 const title=Astro.props.chapter && city===album.city && parts.length ? parts.join(' · ') : album.title;
@@ -38,7 +40,7 @@ const sizes=Astro.props.sizes ?? (lead
  </a>
  {archive&&<div class="album-archive-note">
   <p class="album-origin">{album.country} / {album.city} · {albumPeriod(album,true)}</p>
-  {album.excerpt&&<p>{album.excerpt}</p>}
+  {archiveNote&&<p>{archiveNote}</p>}
  </div>}
 </article>
 
