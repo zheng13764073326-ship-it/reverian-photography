@@ -1133,7 +1133,6 @@ function createWinterSky(canvas) {
     const growingEl = $("annualGrowing");
     const starsCanvas = $("annualStars");
     const slotsEl = $("annualSlots");
-    const footerEl = $("annualFooter");
     const countEl = $("annualCount");
     const emptyNoteEl = $("annualEmptyNote");
     if (!dataEl || !trigger || !modal || !closeBtn || !yearsNav || !imgEl) return;
